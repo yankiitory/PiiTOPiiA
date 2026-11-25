@@ -322,23 +322,33 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 .editor-tabs {
   position: absolute;
   z-index: -1;
-  left: -77px;
+  left: -69px;
   top: 79px;
   display: grid;
   grid-template-rows: repeat(4, 171.75px);
 }
 .editor-tabs button {
-  width: 93px;
+  position: relative;
+  width: 85px;
   height: 171.75px;
   border: 0;
   padding: 0;
+  background: transparent;
+}
+/* The artwork extends under the frame while the clickable area stays exposed. */
+.editor-tabs button::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 177.75px;
+  pointer-events: none;
   background: url('./assets/editor/tabs.png') no-repeat 0 var(--tab-strip, 0px) / 177.75px 687.75px;
-  transition: transform 230ms cubic-bezier(.22,.82,.3,1), width 230ms cubic-bezier(.22,.82,.3,1);
+  transition: filter 180ms ease;
 }
 .editor-tabs button:nth-child(2) { --tab-strip: -171px; }
 .editor-tabs button:nth-child(3) { --tab-strip: -342.75px; }
 .editor-tabs button:nth-child(4) { --tab-strip: -514.5px; }
-.editor-tabs button[aria-pressed="true"] { transform: translateX(-29px); width: 122px; }
+.editor-tabs button[aria-pressed="true"]::before { filter: brightness(1.1) saturate(1.22); }
 
 .editor-title {
   position: absolute;
@@ -402,5 +412,5 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .custom-lace, .custom-plate, .custom-pii, .custom-bubble, .custom-spoon,
-  .custom-fork, .editor-tabs button, .hair-palette { transition: none; }
+  .custom-fork, .editor-tabs button::before, .hair-palette { transition: none; }
 }
