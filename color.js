@@ -4,6 +4,24 @@ const sparklePositions = [
   [79, 10], [83, 54], [89, 29], [92, 45], [97, 18],
 ];
 
+export function showSparkles(sparkles, motion, reducedMotion) {
+  sparkles.replaceChildren();
+  if (reducedMotion) return;
+  sparklePositions.forEach(([x, y], i) => {
+    const star = document.createElement('i');
+    star.style.left = `${x}%`;
+    star.style.top = `${y}%`;
+    star.style.setProperty('--star-size', `${14 + i % 5 * 6}px`);
+    star.style.setProperty('--star-color', ['#f8b8ff', '#fff1b1', '#f9d8ff'][i % 3]);
+    sparkles.append(star);
+    motion(star, [
+      { opacity: 0, transform: 'translate(0, 12px) scale(.1) rotate(-18deg)' },
+      { opacity: 1, transform: 'translate(0, 0) scale(1.15) rotate(10deg)', offset: .25 },
+      { opacity: 0, transform: 'translate(0, -44px) scale(.36) rotate(43deg)' },
+    ], { duration: 660, delay: i % 7 * 48, fill: 'both' }).then(() => star.remove());
+  });
+}
+
 export function createSkinLayer(image) {
   const canvas = document.createElement('canvas');
   canvas.width = image.naturalWidth;
@@ -86,24 +104,6 @@ export function createColorPage(motion, reducedMotion, onDecision) {
     tintFrame = requestAnimationFrame(draw);
   }
 
-  function sparkle() {
-    sparkles.replaceChildren();
-    if (reducedMotion) return;
-    sparklePositions.forEach(([x, y], i) => {
-      const star = document.createElement('i');
-      star.style.left = `${x}%`;
-      star.style.top = `${y}%`;
-      star.style.setProperty('--star-size', `${14 + i % 5 * 6}px`);
-      star.style.setProperty('--star-color', ['#f8b8ff', '#fff1b1', '#f9d8ff'][i % 3]);
-      sparkles.append(star);
-      motion(star, [
-        { opacity: 0, transform: 'translate(0, 12px) scale(.1) rotate(-18deg)' },
-        { opacity: 1, transform: 'translate(0, 0) scale(1.15) rotate(10deg)', offset: .25 },
-        { opacity: 0, transform: 'translate(0, -44px) scale(.36) rotate(43deg)' },
-      ], { duration: 660, delay: i % 7 * 48, fill: 'both' }).then(() => star.remove());
-    });
-  }
-
   function choose(button) {
     if (confirming) return;
     const firstChoice = !selected;
@@ -121,7 +121,7 @@ export function createColorPage(motion, reducedMotion, onDecision) {
       ], { duration: 360, easing: 'ease-out' }));
     }
     tint(colors.get(selected));
-    sparkle();
+    showSparkles(sparkles, motion, reducedMotion);
     if (!firstChoice) return;
 
     confirm.hidden = false;

@@ -164,7 +164,7 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   70% { transform: scaleX(.97) scaleY(1.06) rotate(1deg); }
 }
 .color-sparkles { position: absolute; left: 564px; top: 301px; width: 792px; height: 572px; pointer-events: none; }
-.color-sparkles i {
+.color-sparkles i, .hair-sparkles i {
   position: absolute;
   width: var(--star-size);
   aspect-ratio: 1;
@@ -305,7 +305,6 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   pointer-events: none;
 }
 .palette-frame { display: block; width: 100%; }
-.palette-stars { position: absolute; left: 49px; top: 15px; width: 841px; }
 .editor-active[data-category="hair"] .hair-palette { transform: translateY(0); opacity: 1; }
 
 .custom-editor {
@@ -453,9 +452,10 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   width: 841px;
   height: 207px;
   display: grid;
-  grid-template-columns: 22.7% 20.4% 18.3% 17.6% 21%;
+  grid-template-columns: 191px 171px 155px 148px 176px;
 }
 .palette-actions button {
+  position: relative;
   padding: 0;
   border: 0;
   background: transparent;
@@ -497,3 +497,25 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   filter: drop-shadow(0 4px 8px rgb(146 84 200 / .36));
 }
 .face-eyes { z-index: 2; }
+
+.palette-actions button span {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url('./assets/editor/palette-stars.png') no-repeat var(--palette-offset, 0px) 0 / 841px 207px;
+  transform-origin: 50% var(--palette-origin, 48%);
+}
+.palette-actions button:nth-child(2) { --palette-offset: -191px; --palette-origin: 60%; }
+.palette-actions button:nth-child(3) { --palette-offset: -362px; --palette-origin: 63%; }
+.palette-actions button:nth-child(4) { --palette-offset: -517px; --palette-origin: 68%; }
+.palette-actions button:nth-child(5) { --palette-offset: -665px; --palette-origin: 61%; }
+
+.hair-sparkles {
+  position: absolute;
+  z-index: 3;
+  top: var(--hair-top);
+  left: var(--hair-center);
+  width: var(--hair-width);
+  transform: translateX(-50%);
+  pointer-events: none;
+}

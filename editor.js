@@ -1,3 +1,5 @@
+import { showSparkles } from './color.js';
+
 // Each source PNG contains one eye. The second eye mirrors the same art.
 const eyeWidths = [28, 27, 26, 27, 24, 23, 26, 22, 23, 29, 27, 18];
 const eyeHeights = [66, 66, 67, 67, 65, 62, 64, 62, 63, 65, 62, 62];
@@ -31,7 +33,7 @@ function makeEyePair(index) {
   return pair;
 }
 
-export function connectEditor(page, bubbles, motion) {
+export function connectEditor(page, bubbles, motion, reducedMotion) {
   const editor = page.querySelector('.custom-editor');
   const tabs = [...editor.querySelectorAll('.editor-tabs button')];
   const titles = [...editor.querySelectorAll('[data-title]')];
@@ -50,7 +52,10 @@ export function connectEditor(page, bubbles, motion) {
   const hairLayer = document.createElement('span');
   hairLayer.className = 'face-hair-layer';
   hairLayer.setAttribute('aria-hidden', 'true');
-  face.append(hairLayer);
+  const sparkleLayer = document.createElement('span');
+  sparkleLayer.className = 'hair-sparkles';
+  sparkleLayer.setAttribute('aria-hidden', 'true');
+  face.append(hairLayer, sparkleLayer);
   let selectedHair;
   let renderedHair;
 
@@ -85,7 +90,7 @@ export function connectEditor(page, bubbles, motion) {
     return button;
   });
 
-  async function wearHair(index, color) {
+  async function wearHair(index, color, sparkle = false) {
     const selection = { index, color };
     selectedHair = selection;
     hairButtons.forEach((button, position) => button.setAttribute('aria-pressed', String(position === index)));
@@ -109,12 +114,26 @@ export function connectEditor(page, bubbles, motion) {
     if (previous?.dataset.hair !== image.dataset.hair) previous?.remove();
     renderedHair = image;
     hairLayer.append(image);
+    if (sparkle) {
+      sparkleLayer.style.cssText = image.style.cssText;
+      sparkleLayer.style.aspectRatio = `${image.naturalWidth} / ${image.naturalHeight}`;
+      showSparkles(sparkleLayer, motion, reducedMotion);
+    }
     await motion(image, [{ opacity: 0 }, { opacity: 1 }], { duration: 270, fill: 'none' });
     previous?.remove();
   }
 
   swatches.forEach((button, color) => button.addEventListener('click', () => {
-    if (selectedHair && selectedHair.color !== color) wearHair(selectedHair.index, color);
+    if (!reducedMotion) {
+      const star = button.querySelector('span');
+      const scale = getComputedStyle(star).scale;
+      star.getAnimations().forEach(animation => animation.cancel());
+      star.animate([
+        { scale }, { scale: '.83', offset: .28 },
+        { scale: '1.08', offset: .69 }, { scale: '1' },
+      ], { duration: 360, easing: 'ease-out' });
+    }
+    if (selectedHair && selectedHair.color !== color) wearHair(selectedHair.index, color, true);
   }));
 
   const scrollRange = () => Math.max(0, scroll.scrollHeight - scroll.clientHeight);

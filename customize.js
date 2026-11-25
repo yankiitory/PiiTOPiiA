@@ -11,7 +11,7 @@ export function createCustomizePage(motion, reducedMotion) {
   const bubbles = [...page.querySelectorAll('.custom-bubble')];
   const previews = bubbles.map(bubble => [...bubble.querySelectorAll('.bubble-item')]);
   let ready;
-  connectEditor(page, bubbles, motion);
+  connectEditor(page, bubbles, motion, reducedMotion);
 
   function prepare() {
     ready ??= Promise.all([...page.querySelectorAll('img')].map(image => {
