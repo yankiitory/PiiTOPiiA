@@ -441,7 +441,7 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   left: 76%;
   transform: translate(-50%, -50%) scaleX(-1);
 }
-.pii-character .face-eyes img {
-  top: var(--eye-level);
+.pii-character .face-eyes img { top: var(--eye-level); }
+.eye-option .eye-pair img, .pii-character .face-eyes img {
   filter: drop-shadow(0 3px 7px rgb(146 84 200 / .38));
 }
