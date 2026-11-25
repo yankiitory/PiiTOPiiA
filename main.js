@@ -46,7 +46,7 @@ async function installCursor() {
   }
   window.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse') { hideHand(); return; }
-    hand.style.transform = `translate3d(${event.clientX - 25}px, ${event.clientY - 2}px, 0)`;
+    hand.style.transform = `translate3d(${event.clientX - 28}px, ${event.clientY - 2}px, 0)`;
     hand.hidden = false;
     document.documentElement.classList.add('has-hand-cursor');
   }, { passive: true });
@@ -68,18 +68,63 @@ async function enter() {
   envelopeHit.disabled = false;
 }
 
+async function peelSticker() {
+  if (reducedMotion) {
+    await motion(sticker, [{ opacity: 1 }, { opacity: 0 }]);
+    return;
+  }
+  const width = 280;
+  const stripCount = 56;
+  const stripWidth = width / stripCount;
+  const peel = document.createElement('div');
+  peel.className = 'sticker sticker-peel';
+  peel.style.height = `${width * sticker.naturalHeight / sticker.naturalWidth}px`;
+  const strips = Array.from({ length: stripCount }, (_, index) => {
+    const strip = document.createElement('span');
+    strip.style.width = `${stripWidth + (index < stripCount - 1 ? .55 : 0)}px`;
+    strip.style.backgroundPositionX = `${-index * stripWidth}px`;
+    peel.append(strip);
+    return strip;
+  });
+  sticker.before(peel);
+  sticker.style.visibility = 'hidden';
+
+  // The peel line moves right. Only the released portion bends around it.
+  await new Promise(resolve => {
+    const start = performance.now();
+    function frame(now) {
+      const progress = Math.min((now - start) / 1450, 1);
+      const pull = Math.min(progress / .8, 1);
+      const edge = width * pull * pull * (3 - 2 * pull);
+      const release = Math.max(0, (progress - .8) / .2);
+      const radius = 49 + release * 30;
+      const maxCurl = 1.9;
+      for (const [index, strip] of strips.entries()) {
+        const x = index * stripWidth;
+        const distance = Math.max(0, edge - x);
+        const curl = Math.min(distance / radius, maxCurl);
+        const tail = Math.max(0, distance - radius * maxCurl);
+        const bentX = distance ? edge - radius * Math.sin(curl) - tail * Math.cos(curl) : x;
+        const depth = radius * (1 - Math.cos(curl)) + tail * Math.sin(curl);
+        strip.style.transform = `translate3d(${bentX}px, 0, ${depth}px) rotateY(${curl}rad)`;
+        strip.style.filter = `brightness(${1 - .2 * (1 - Math.cos(curl))})`;
+      }
+      peel.style.transform = `translate3d(${release * 35}px, ${-release * 55}px, ${release * 20}px)`;
+      peel.style.opacity = String(1 - release);
+      if (progress < 1) requestAnimationFrame(frame);
+      else resolve();
+    }
+    requestAnimationFrame(frame);
+  });
+  peel.remove();
+}
+
 envelopeHit.addEventListener('click', async () => {
   if (stage.dataset.state !== 'closed') return;
   envelopeHit.disabled = true;
   // Peel while the full closed envelope is still present.
   stage.dataset.state = 'peeling';
-  await motion(sticker, [
-    { transform: 'perspective(560px) translate3d(0,0,0) rotateX(0deg) rotateY(0deg)', opacity: 1, filter: 'drop-shadow(0 2px 2px #583b7455)', easing: 'ease-in-out' },
-    { transform: 'perspective(560px) translate3d(0,0,0) rotateX(-11deg) rotateY(17deg)', opacity: 1, filter: 'drop-shadow(0 5px 4px #583b7470)', offset: .28 },
-    { transform: 'perspective(560px) translate3d(3px,-3px,5px) rotateX(-25deg) rotateY(41deg)', opacity: 1, filter: 'drop-shadow(1px 13px 8px #583b7455)', offset: .56 },
-    { transform: 'perspective(560px) translate3d(20px,-26px,24px) rotateX(-32deg) rotateY(48deg)', opacity: .9, filter: 'drop-shadow(3px 19px 12px #583b7433)', offset: .73 },
-    { transform: 'perspective(560px) translate3d(70px,-91px,65px) rotateX(-39deg) rotateY(55deg)', opacity: 0, filter: 'drop-shadow(6px 21px 16px #583b7400)' },
-  ], { duration: 1300, easing: 'cubic-bezier(.4,0,.25,1)' });
+  await peelSticker();
   stage.dataset.state = 'opening';
   back.style.opacity = '1';
   front.style.opacity = '1';
