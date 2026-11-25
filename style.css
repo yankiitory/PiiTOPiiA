@@ -321,25 +321,24 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 .editor-frame { position: absolute; inset: 0; width: 100%; }
 .editor-tabs {
   position: absolute;
-  z-index: 1;
-  left: -101.5px;
+  z-index: -1;
+  left: -77px;
   top: 79px;
   display: grid;
   grid-template-rows: repeat(4, 171.75px);
 }
 .editor-tabs button {
-  width: 177.75px;
+  width: 93px;
   height: 171.75px;
   border: 0;
   padding: 0;
   background: url('./assets/editor/tabs.png') no-repeat 0 var(--tab-strip, 0px) / 177.75px 687.75px;
-  transform-origin: 66% 50%;
-  transition: transform 230ms cubic-bezier(.22,.82,.3,1);
+  transition: transform 230ms cubic-bezier(.22,.82,.3,1), width 230ms cubic-bezier(.22,.82,.3,1);
 }
 .editor-tabs button:nth-child(2) { --tab-strip: -171px; }
 .editor-tabs button:nth-child(3) { --tab-strip: -342.75px; }
 .editor-tabs button:nth-child(4) { --tab-strip: -514.5px; }
-.editor-tabs button[aria-pressed="true"] { transform: scaleX(1.12); }
+.editor-tabs button[aria-pressed="true"] { transform: translateX(-29px); width: 122px; }
 
 .editor-title {
   position: absolute;
