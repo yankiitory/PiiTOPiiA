@@ -2,6 +2,21 @@
 const eyeWidths = [28, 27, 26, 27, 24, 23, 26, 22, 23, 29, 27, 18];
 const eyeHeights = [66, 66, 67, 67, 65, 62, 64, 62, 63, 65, 62, 62];
 
+// Width and vertical offset are relative to Pii's face rather than the option box.
+const hairFits = [
+  [162, -31], [109, -8], [121, -16], [125, -17],
+  [142, -38], [180, -34], [124, -43, 55], [185, -42],
+  [114, -24], [105, -20], [118, -28], [106, -17],
+];
+
+function hairImage(index, color) {
+  const image = new Image();
+  image.src = `./assets/editor/hair/${index + 1}-${color + 1}.png`;
+  image.alt = '';
+  image.draggable = false;
+  return image;
+}
+
 function makeEyePair(index) {
   const pair = document.createElement('span');
   pair.className = 'eye-pair';
@@ -30,6 +45,14 @@ export function connectEditor(page, bubbles, motion) {
   let drag;
   let appliedEyes;
   const face = page.querySelector('.custom-pii .pii-face');
+  const palette = page.querySelector('.hair-palette');
+  const swatches = [...palette.querySelectorAll('button')];
+  const hairLayer = document.createElement('span');
+  hairLayer.className = 'face-hair-layer';
+  hairLayer.setAttribute('aria-hidden', 'true');
+  face.append(hairLayer);
+  let selectedHair;
+  let renderedHair;
 
   const emptyBoxes = eyeWidths.map(() => document.createElement('div'));
   const eyeButtons = eyeWidths.map((_, index) => {
@@ -49,6 +72,50 @@ export function connectEditor(page, bubbles, motion) {
     });
     return button;
   });
+
+  const hairButtons = hairFits.map((_, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'hair-option';
+    button.setAttribute('aria-label', `헤어 ${index + 1}`);
+    button.setAttribute('aria-pressed', 'false');
+    const color = index % swatches.length;
+    button.append(hairImage(index, color));
+    button.addEventListener('click', () => wearHair(index, color));
+    return button;
+  });
+
+  async function wearHair(index, color) {
+    const selection = { index, color };
+    selectedHair = selection;
+    hairButtons.forEach((button, position) => button.setAttribute('aria-pressed', String(position === index)));
+    swatches.forEach((button, position) => button.setAttribute('aria-pressed', String(position === color)));
+
+    const image = hairImage(index, color);
+    const [width, top, center = 50] = hairFits[index];
+    image.className = 'face-hair';
+    image.dataset.hair = String(index + 1);
+    image.dataset.color = String(color + 1);
+    image.style.setProperty('--hair-width', `${width}%`);
+    image.style.setProperty('--hair-top', `${top}%`);
+    image.style.setProperty('--hair-center', `${center}%`);
+    await image.decode();
+    if (selectedHair !== selection) return;
+
+    for (const layer of [...hairLayer.children]) {
+      if (layer !== renderedHair) layer.remove();
+    }
+    const previous = renderedHair;
+    if (previous?.dataset.hair !== image.dataset.hair) previous?.remove();
+    renderedHair = image;
+    hairLayer.append(image);
+    await motion(image, [{ opacity: 0 }, { opacity: 1 }], { duration: 270, fill: 'none' });
+    previous?.remove();
+  }
+
+  swatches.forEach((button, color) => button.addEventListener('click', () => {
+    if (selectedHair && selectedHair.color !== color) wearHair(selectedHair.index, color);
+  }));
 
   const scrollRange = () => Math.max(0, scroll.scrollHeight - scroll.clientHeight);
   const thumbRange = () => track.clientHeight - thumb.offsetHeight;
@@ -89,10 +156,12 @@ export function connectEditor(page, bubbles, motion) {
 
   function choose(category) {
     if (category !== page.dataset.category) {
-      boxes.replaceChildren(...(category === 'eye' ? eyeButtons : emptyBoxes));
+      const options = { eye: eyeButtons, hair: hairButtons };
+      boxes.replaceChildren(...(options[category] ?? emptyBoxes));
       scroll.scrollTop = 0;
     }
     page.dataset.category = category;
+    palette.inert = category !== 'hair';
     tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.category === category)));
     titles.forEach(title => { title.hidden = title.dataset.title !== category; });
     updateThumb();
@@ -135,6 +204,7 @@ export function connectEditor(page, bubbles, motion) {
     }
     editor.inert = true;
     page.classList.remove('editor-active');
+    palette.inert = true;
     await motion(editor, [
       { opacity: 1, transform: 'translateX(0) scale(1)' },
       { opacity: 0, transform: 'translateX(340px) scale(.92)' },

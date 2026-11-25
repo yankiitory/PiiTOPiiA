@@ -445,3 +445,55 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 .eye-option .eye-pair img, .pii-character .face-eyes img {
   filter: drop-shadow(0 3px 7px rgb(146 84 200 / .38));
 }
+
+.palette-actions {
+  position: absolute;
+  left: 49px;
+  top: 15px;
+  width: 841px;
+  height: 207px;
+  display: grid;
+  grid-template-columns: 22.7% 20.4% 18.3% 17.6% 21%;
+}
+.palette-actions button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.editor-active[data-category="hair"] .palette-actions button { pointer-events: auto; }
+
+.hair-option {
+  position: relative;
+  border: 0;
+  padding: 0;
+}
+.hair-option img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 82%;
+  height: 75%;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 7px rgb(146 84 200 / .38));
+}
+.hair-option:focus-visible { outline-offset: -7px; border-radius: 35px; }
+.hair-option[aria-pressed="true"] { filter: drop-shadow(0 0 7px rgb(164 104 233 / .6)); }
+
+.face-hair-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.pii-character .face-hair {
+  position: absolute;
+  top: var(--hair-top);
+  left: var(--hair-center);
+  width: var(--hair-width);
+  max-width: none;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 4px 8px rgb(146 84 200 / .36));
+}
+.face-eyes { z-index: 2; }
