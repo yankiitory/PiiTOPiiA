@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="./style.css" />
     <link rel="preload" href="./assets/envelope-closed.png" as="image" />
     <link rel="preload" href="./assets/sticker.png" as="image" />
+    <link rel="preload" href="./assets/color/table-stars.png" as="image" />
     <script type="module" src="./main.js"></script>
   </head>
   <body>
@@ -41,6 +42,10 @@
         </div>
         <section class="scene color-page" aria-label="Pii 컬러 선택" hidden>
           <img class="color-background" src="./assets/color/background.png" alt="" draggable="false">
+          <div class="table-pattern" aria-hidden="true">
+            <img src="./assets/color/table.png" alt="" draggable="false">
+            <div class="table-stars"></div>
+          </div>
           <img class="pii-plate" src="./assets/color/plate.png" alt="" draggable="false">
           <div class="pii-character" aria-label="Pii" role="img">
             <div class="pii-legs"><img src="./assets/color/legs.png" alt="" draggable="false"></div>

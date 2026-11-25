@@ -62,6 +62,7 @@ export function createColorPage(motion, reducedMotion) {
   let selected;
   let current = [255, 255, 255, 0];
   let tintFrame;
+  const pressAnimations = new WeakMap();
 
   function tint(target) {
     cancelAnimationFrame(tintFrame);
@@ -99,16 +100,34 @@ export function createColorPage(motion, reducedMotion) {
     const firstChoice = !selected;
     selected = button.dataset.color;
     buttons.forEach(option => option.setAttribute('aria-pressed', String(button === option)));
-    tint([...colors.get(selected), 1]);
+    const icon = button.querySelector('img');
+    if (!reducedMotion) {
+      const initialScale = getComputedStyle(icon).scale;
+      pressAnimations.get(icon)?.cancel();
+      pressAnimations.set(icon, icon.animate([
+        { scale: initialScale },
+        { scale: '.86 .83', offset: .3 },
+        { scale: '1.035 1.035', offset: .76 },
+        { scale: '1' },
+      ], { duration: 360, easing: 'ease-out' }));
+    }
+    tint(colors.get(selected));
     sparkle();
     if (!firstChoice) return;
 
     confirm.hidden = false;
     decision.hidden = false;
-    motion(favorite, [{ opacity: 1 }, { opacity: 0 }], { duration: 230 }).then(() => {
+    motion(favorite, [
+      { opacity: 1, transform: 'scale(1)' },
+      { opacity: 0, transform: 'scale(.93)' },
+    ], { duration: 245, easing: 'ease-in-out' }).then(() => {
       favorite.hidden = true;
     });
-    motion(confirm, [{ opacity: 0 }, { opacity: 1 }], { duration: 320 });
+    motion(confirm, [
+      { opacity: 0, transform: 'scale(.93)' },
+      { opacity: 1, transform: 'scale(1.025)', offset: .7 },
+      { opacity: 1, transform: 'scale(1)' },
+    ], { duration: 460, delay: 75, fill: 'both' });
     motion(decision, [{ opacity: 0 }, { opacity: 1 }], { duration: 420 });
   }
 
@@ -118,33 +137,35 @@ export function createColorPage(motion, reducedMotion) {
     page.hidden = false;
     skinLayers = [...character.querySelectorAll('img')].map(createSkinLayer);
     colors = new Map(buttons.map(button => [
-      button.dataset.color, sampleStar(button.querySelector('img')),
+      button.dataset.color, [...sampleStar(button.querySelector('img')), 1],
     ]));
+    colors.set('yellow', [253, 255, 210, 0]);
+    const [red, green, blue] = colors.get('pink');
+    colors.set('pink', [red, green - 20, blue - 7, 1]);
   }
 
   async function play() {
     await motion(plate, [
       { opacity: 1, transform: 'translateX(-1550px)' },
-      { opacity: 1, transform: 'translateX(16px)', offset: .84 },
       { opacity: 1, transform: 'translateX(0)' },
-    ], { duration: 1000 });
+    ], { duration: 1230, easing: 'cubic-bezier(.32,.06,.22,1)' });
 
     await Promise.all([
       motion(character, [
-        { opacity: 0, transform: 'translateY(26px) scale(.58,.48)' },
-        { opacity: 1, transform: 'translateY(-8px) scale(1.045,1.08)', offset: .57 },
+        { opacity: 0, transform: 'translateY(20px) scale(.66,.6)' },
+        { opacity: 1, transform: 'translateY(-5px) scale(1.03,1.045)', offset: .63 },
         { opacity: 1, transform: 'translateY(0) scale(1)' },
-      ], { duration: 550 }),
-      motion(prompt, [{ opacity: 0 }, { opacity: 1 }], { duration: 600 }),
+      ], { duration: 715 }),
+      motion(prompt, [{ opacity: 0 }, { opacity: 1 }], { duration: 760 }),
     ]);
     page.classList.add('character-ready');
     buttons.forEach((button, i) => {
       button.classList.add('star-entering');
       motion(button, [
-        { opacity: 0, transform: 'scale(.2) rotate(-12deg)' },
-        { opacity: 1, transform: 'scale(1.12) rotate(5deg)', offset: .68 },
+        { opacity: 0, transform: 'scale(.32) rotate(-9deg)' },
+        { opacity: 1, transform: 'scale(1.075) rotate(3deg)', offset: .68 },
         { opacity: 1, transform: 'scale(1) rotate(0)' },
-      ], { duration: 460, delay: i * 125, fill: 'both' }).then(() => {
+      ], { duration: 580, delay: i * 150, fill: 'both' }).then(() => {
         button.classList.add('star-ready');
         button.disabled = false;
       });

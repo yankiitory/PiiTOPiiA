@@ -83,28 +83,76 @@ async function enter() {
 }
 
 const stickerWidth = 280;
-let peeledSticker;
+let stickerCanvas;
+let drawStickerCurl;
 
 function prepareStickerPeel() {
-  const stripCount = 56;
-  const stripWidth = stickerWidth / stripCount;
-  const peel = document.createElement('div');
-  peel.className = 'sticker sticker-peel';
-  peel.style.visibility = 'hidden';
-  peel.style.height = `${stickerWidth * sticker.naturalHeight / sticker.naturalWidth}px`;
-  const strips = Array.from({ length: stripCount }, (_, index) => {
-    const x = index * stripWidth;
-    const strip = document.createElement('span');
-    Object.assign(strip.style, {
-      width: `${stripWidth + (index < stripCount - 1 ? .55 : 0)}px`,
-      backgroundPositionX: `${-x}px`,
-      transform: `translateX(${x}px)`,
-    });
-    peel.append(strip);
-    return { strip, x };
+  const height = stickerWidth * sticker.naturalHeight / sticker.naturalWidth;
+  const padding = 170;
+  const width = stickerWidth + padding * 2;
+  const canvasHeight = height + padding * 2;
+  const resolution = 2;
+  const perspective = 780;
+  stickerCanvas = document.createElement('canvas');
+  stickerCanvas.className = 'sticker';
+  stickerCanvas.width = width * resolution;
+  stickerCanvas.height = Math.ceil(canvasHeight * resolution);
+  Object.assign(stickerCanvas.style, {
+    width: `${width}px`,
+    height: `${canvasHeight}px`,
+    marginLeft: `${-padding}px`,
+    marginTop: `${-padding}px`,
   });
-  sticker.before(peel);
-  peeledSticker = { peel, strips };
+
+  const context = stickerCanvas.getContext('2d');
+  context.setTransform(resolution, 0, 0, resolution, padding * resolution, padding * resolution);
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(sticker, 0, 0, stickerWidth, height);
+  sticker.replaceWith(stickerCanvas);
+
+  // Project the curling section in strips and keep the unpeeled section flat.
+  drawStickerCurl = (edge, release) => {
+    const radius = 47 + release * 24;
+    const maxCurl = 1.74;
+    const liftX = release * 32;
+    const liftY = -release * 54;
+
+    function project(x) {
+      const distance = edge - x;
+      const curl = Math.min(distance / radius, maxCurl);
+      const tail = Math.max(0, distance - radius * maxCurl);
+      const bentX = edge - radius * Math.sin(curl) - tail * Math.cos(curl);
+      const depth = radius * (1 - Math.cos(curl)) + tail * Math.sin(curl) + release * 16;
+      const scale = perspective / (perspective - depth);
+      return { x: (bentX + liftX - 140) * scale + 140, scale };
+    }
+
+    const sourceScale = sticker.naturalWidth / stickerWidth;
+    context.clearRect(-padding, -padding, width, canvasHeight);
+    const remaining = stickerWidth - edge;
+    if (remaining > 0) {
+      context.drawImage(sticker, edge * sourceScale, 0, remaining * sourceScale,
+        sticker.naturalHeight, edge, 0, remaining, height);
+    }
+    // Paint the lifted sections from the crease towards the edge, nearest last.
+    for (let end = edge; end > 0;) {
+      const start = Math.max(0, end - 2);
+      const left = project(start);
+      const right = project(end);
+      const projectedWidth = right.x - left.x;
+      const scale = (left.scale + right.scale) / 2;
+      const top = height * (1 - scale) / 2 + liftY * scale;
+      if (Math.abs(projectedWidth) > .03) {
+        context.save();
+        context.translate(left.x, top);
+        context.scale(Math.sign(projectedWidth), 1);
+        context.drawImage(sticker, start * sourceScale, 0, (end - start) * sourceScale,
+          sticker.naturalHeight, 0, 0, Math.abs(projectedWidth) + .4, height * scale);
+        context.restore();
+      }
+      end = start;
+    }
+  };
 }
 
 async function peelSticker() {
@@ -112,38 +160,24 @@ async function peelSticker() {
     await motion(sticker, [{ opacity: 1 }, { opacity: 0 }]);
     return;
   }
-  const { peel, strips } = peeledSticker;
-  peel.style.visibility = 'visible';
-  sticker.style.visibility = 'hidden';
 
-  // The peel line moves right. Only the released portion bends around it.
   await new Promise(resolve => {
     let start;
     function frame(now) {
       start ??= now;
       const progress = Math.min((now - start) / 1450, 1);
       const pull = Math.min(progress / .8, 1);
-      const edge = stickerWidth * pull * pull * (3 - 2 * pull);
+      const edge = stickerWidth * (.15 * pull + .85 * pull * pull * (3 - 2 * pull));
       const release = Math.max(0, (progress - .8) / .2);
-      const radius = 49 + release * 30;
-      const maxCurl = 1.9;
-      for (const { strip, x } of strips) {
-        const distance = Math.max(0, edge - x);
-        const curl = Math.min(distance / radius, maxCurl);
-        const tail = Math.max(0, distance - radius * maxCurl);
-        const bentX = distance ? edge - radius * Math.sin(curl) - tail * Math.cos(curl) : x;
-        const depth = radius * (1 - Math.cos(curl)) + tail * Math.sin(curl);
-        strip.style.transform = `translate3d(${bentX}px, 0, ${depth}px) rotateY(${curl}rad)`;
-        strip.style.filter = `brightness(${1 - .2 * (1 - Math.cos(curl))})`;
-      }
-      peel.style.transform = `translate3d(${release * 35}px, ${-release * 55}px, ${release * 20}px)`;
-      peel.style.opacity = String(1 - release);
+      // The initial frame is already painted by the same canvas.
+      if (progress > 0) drawStickerCurl(edge, release);
+      stickerCanvas.style.opacity = String(1 - release);
       if (progress < 1) requestAnimationFrame(frame);
       else resolve();
     }
     requestAnimationFrame(frame);
   });
-  peel.remove();
+  stickerCanvas.remove();
 }
 
 envelopeHit.addEventListener('click', async () => {

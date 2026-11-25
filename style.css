@@ -59,14 +59,6 @@ button:focus-visible { outline: 3px dashed #a56be4; outline-offset: 10px; }
 .hand-cursor { position: fixed; inset: 0 auto auto 0; width: 40px; height: auto; z-index: 100; pointer-events: none; }
 html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 
-.sticker-peel { transform-style: preserve-3d; }
-.sticker-peel span {
-  position: absolute;
-  inset: 0 auto 0 0;
-  transform-origin: left center;
-  background: url('./assets/sticker.png') no-repeat 0 0 / 280px 100%;
-}
-
 .continue-hit {
   position: absolute;
   z-index: 6;
@@ -108,38 +100,45 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 .color-page { isolation: isolate; }
 .color-page img, .color-page canvas { user-select: none; }
 .color-background { position: absolute; inset: 0; width: 100%; height: 100%; }
-.pii-plate { position: absolute; top: 623px; left: 551px; width: 869px; opacity: 0; }
+.pii-plate { position: absolute; top: 623px; left: 535px; width: 850px; opacity: 0; }
 .pii-character {
   position: absolute;
-  left: 640px;
+  left: 620px;
   top: 324px;
-  width: 702px;
+  width: 680px;
   height: 545px;
   transform-origin: 50% 92%;
   opacity: 0;
 }
 .pii-legs, .pii-face { position: absolute; filter: drop-shadow(0 8px 6px rgb(105 118 218 / .28)); }
-.pii-legs { left: 47px; top: 383px; width: 608px; }
+.pii-legs { left: 45.5px; top: 377px; width: 589px; }
 .pii-face { top: 0; left: 0; width: 100%; }
 .pii-character :is(img, canvas) { display: block; width: 100%; height: auto; }
 .character-ready .pii-face { animation: pii-bob 2.5s ease-in-out infinite; }
 @keyframes pii-bob { 50% { transform: translateY(-9px); } }
 
-.color-prompt { position: absolute; left: 460px; top: 110px; width: 1058px; opacity: 0; }
+.color-prompt { position: absolute; left: 484px; top: 116px; width: 952px; opacity: 0; }
 .color-prompt img { position: absolute; inset: 0; width: 100%; }
 .color-star {
   position: absolute;
-  width: 375px;
+  width: 365px;
   border: 0;
   background: transparent;
   padding: 0;
   opacity: 0;
 }
-.color-star img { display: block; width: 100%; pointer-events: none; }
-.star-yellow { left: 82px; top: 371px; }
-.star-green { left: 291px; top: 629px; }
-.star-blue { left: 1307px; top: 629px; }
-.star-pink { left: 1503px; top: 348px; }
+.color-star img {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+  scale: 1;
+  transition: scale 120ms ease-out;
+}
+.color-star:active img { scale: .86 .83; }
+.star-yellow { left: 94px; top: 360px; }
+.star-green { left: 273px; top: 629px; }
+.star-blue { right: 273px; top: 627px; }
+.star-pink { right: 94px; top: 357px; }
 .star-ready img { animation: color-star-pulse 2.2s ease-in-out infinite; }
 .star-green img { animation-delay: -.5s; }
 .star-blue img { animation-delay: -1s; }
@@ -148,16 +147,16 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 
 .color-decision {
   position: absolute;
-  left: 768px;
-  top: 860px;
-  width: 478px;
+  left: 730px;
+  top: 851px;
+  width: 460px;
   animation: decision-wobble 2.2s ease-in-out infinite;
 }
 @keyframes decision-wobble {
   35% { transform: scaleX(1.045) scaleY(.94) rotate(-1deg); }
   70% { transform: scaleX(.97) scaleY(1.06) rotate(1deg); }
 }
-.color-sparkles { position: absolute; left: 585px; top: 301px; width: 807px; height: 572px; pointer-events: none; }
+.color-sparkles { position: absolute; left: 564px; top: 301px; width: 792px; height: 572px; pointer-events: none; }
 .color-sparkles i {
   position: absolute;
   width: var(--star-size);
@@ -175,3 +174,17 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   .character-ready .pii-face, .star-ready img, .color-decision { animation: none; }
 }
 .color-star.star-entering:disabled { visibility: visible; }
+
+/* The table art stays in place while the stars travel one tile per loop. */
+.table-pattern { position: absolute; inset: 636px 0 0; }
+.table-pattern img, .table-stars { position: absolute; inset: 0; width: 100%; height: 100%; }
+.table-stars {
+  --star-tile: 139.785px;
+  background: url('./assets/color/table-stars.png') repeat-x 0 0 / var(--star-tile) 100%;
+  animation: table-star-drift 8s linear infinite;
+}
+@keyframes table-star-drift { to { background-position-x: var(--star-tile); } }
+@media (prefers-reduced-motion: reduce) {
+  .table-pattern { display: none; }
+  .color-star img { transition: none; }
+}
