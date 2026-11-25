@@ -11,7 +11,6 @@ const envelopeHit = document.querySelector('.envelope-hit');
 const letterHit = document.querySelector('.letter-hit');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const openTransform = 'translate(0px, 200px) scale(.86)';
-const wait = ms => new Promise(resolve => setTimeout(resolve, reducedMotion ? Math.min(ms, 80) : ms));
 function motion(element, keyframes, options = {}) {
   const animation = element.animate(keyframes, {
     duration: reducedMotion ? 100 : 850,
@@ -36,13 +35,23 @@ async function installCursor() {
   const hand = new Image();
   hand.src = './assets/cursor.png';
   await hand.decode();
-  const canvas = document.createElement('canvas');
-  canvas.width = 36;
-  canvas.height = 36;
-  const context = canvas.getContext('2d');
-  context.imageSmoothingQuality = 'high';
-  context.drawImage(hand, 0, 0, 36, 34.15);
-  document.documentElement.style.setProperty('--hand-cursor', `url("${canvas.toDataURL()}") 25 2, auto`);
+  hand.className = 'hand-cursor';
+  hand.alt = '';
+  hand.hidden = true;
+  document.body.append(hand);
+
+  function hideHand() {
+    hand.hidden = true;
+    document.documentElement.classList.remove('has-hand-cursor');
+  }
+  window.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse') { hideHand(); return; }
+    hand.style.transform = `translate3d(${event.clientX - 25}px, ${event.clientY - 2}px, 0)`;
+    hand.hidden = false;
+    document.documentElement.classList.add('has-hand-cursor');
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', hideHand);
+  window.addEventListener('blur', hideHand);
 }
 installCursor().catch(() => {});
 
@@ -52,10 +61,9 @@ async function enter() {
   await Promise.all([new Promise(resolve => setTimeout(resolve, 1000)), imagesReady]);
   stage.dataset.state = 'entering';
   await motion(envelope, [
-    { opacity: 1, transform: 'translateY(1100px) rotate(-3deg)' },
-    { opacity: 1, transform: 'translateY(-15px) rotate(.6deg)', offset: .8 },
+    { opacity: 1, transform: 'translateY(870px) rotate(-1deg)' },
     { opacity: 1, transform: 'translateY(0px) rotate(0deg)' },
-  ], { duration: 1100 });
+  ], { duration: 1700, easing: 'cubic-bezier(.38,.12,.22,1)' });
   stage.dataset.state = 'closed';
   envelopeHit.disabled = false;
 }
@@ -66,10 +74,12 @@ envelopeHit.addEventListener('click', async () => {
   // Peel while the full closed envelope is still present.
   stage.dataset.state = 'peeling';
   await motion(sticker, [
-    { transform: 'translate(0,0) rotate(0) rotateY(0)', opacity: 1, filter: 'drop-shadow(0 2px 2px #895ba955)' },
-    { transform: 'translate(-12px,-10px) rotate(-9deg) rotateY(-25deg) skewY(-5deg)', opacity: 1, offset: .35, filter: 'drop-shadow(12px 12px 6px #895ba955)' },
-    { transform: 'translate(60px,-95px) rotate(-24deg) rotateY(-78deg) skewY(-12deg)', opacity: 0, filter: 'drop-shadow(18px 24px 12px #895ba900)' },
-  ], { duration: 650, easing: 'cubic-bezier(.4,0,.25,1)' });
+    { transform: 'perspective(560px) translate3d(0,0,0) rotateX(0deg) rotateY(0deg)', opacity: 1, filter: 'drop-shadow(0 2px 2px #583b7455)', easing: 'ease-in-out' },
+    { transform: 'perspective(560px) translate3d(0,0,0) rotateX(-11deg) rotateY(17deg)', opacity: 1, filter: 'drop-shadow(0 5px 4px #583b7470)', offset: .28 },
+    { transform: 'perspective(560px) translate3d(3px,-3px,5px) rotateX(-25deg) rotateY(41deg)', opacity: 1, filter: 'drop-shadow(1px 13px 8px #583b7455)', offset: .56 },
+    { transform: 'perspective(560px) translate3d(20px,-26px,24px) rotateX(-32deg) rotateY(48deg)', opacity: .9, filter: 'drop-shadow(3px 19px 12px #583b7433)', offset: .73 },
+    { transform: 'perspective(560px) translate3d(70px,-91px,65px) rotateX(-39deg) rotateY(55deg)', opacity: 0, filter: 'drop-shadow(6px 21px 16px #583b7400)' },
+  ], { duration: 1300, easing: 'cubic-bezier(.4,0,.25,1)' });
   stage.dataset.state = 'opening';
   back.style.opacity = '1';
   front.style.opacity = '1';
@@ -101,6 +111,12 @@ letterHit.addEventListener('click', async () => {
   if (stage.dataset.state !== 'open') return;
   letterHit.disabled = true;
   stage.dataset.state = 'extracting';
+  // Lift within the pocket until the bottom of the artwork clears the opening.
+  await motion(paper, [
+    { transform: 'translateY(0px)' },
+    { transform: 'translateY(-425px)' },
+  ], { duration: 720, easing: 'cubic-bezier(.35,.18,.4,1)' });
+
   const scale = stage.clientWidth / 1920;
   const sceneRect = scene.getBoundingClientRect();
   const rect = paper.getBoundingClientRect();
@@ -113,23 +129,21 @@ letterHit.addEventListener('click', async () => {
   paper.getAnimations().forEach(animation => animation.cancel());
   Object.assign(paper.style, {
     left: '0px', top: '0px', width: '1050px', height: '1050px', opacity: '1',
-    zIndex: '1', transformOrigin: '0 0',
+    zIndex: '4', transformOrigin: '0 0',
     transform: `translate(${origin.x}px, ${origin.y}px) scale(${origin.size / 1050})`,
   });
   scene.append(paper);
   const paperFlight = motion(paper, [
     { transform: `translate(${origin.x}px, ${origin.y}px) scale(${origin.size / 1050})` },
-    { transform: 'translate(330px,-390px) scale(.91) rotate(-5deg)', offset: .42 },
+    { transform: 'translate(285px,-425px) scale(.98) rotate(-3deg)', offset: .38 },
     { transform: 'translate(150px,-295px) scale(1.11) rotate(7deg)' },
-  ], { duration: 1500, easing: 'cubic-bezier(.3,.05,.18,1)' });
+  ], { duration: 1050, easing: 'cubic-bezier(.3,.05,.18,1)' });
   const bend = motion(flex, [
     { transform: 'perspective(1300px) rotateX(0deg) skewX(0deg)' },
     { transform: 'perspective(1300px) rotateX(-15deg) skewX(-6deg)', offset: .4 },
     { transform: 'perspective(1300px) rotateX(5deg) skewX(2deg)', offset: .76 },
     { transform: 'perspective(1300px) rotateX(0deg) skewX(0deg)' },
-  ], { duration: 1500 });
-  await wait(590);
-  paper.style.zIndex = '4';
+  ], { duration: 1050 });
   const envelopeShift = motion(envelope, [
     { transform: openTransform },
     { transform: 'translate(270px, 175px) scale(.83) rotate(-6deg)' },
