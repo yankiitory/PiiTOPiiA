@@ -111,7 +111,8 @@ export function connectEditor(page, bubbles, motion, reducedMotion) {
       if (layer !== renderedHair) layer.remove();
     }
     const previous = renderedHair;
-    if (previous?.dataset.hair !== image.dataset.hair) previous?.remove();
+    const changingStyle = previous && previous.dataset.hair !== image.dataset.hair;
+    const previousOpacity = changingStyle ? getComputedStyle(previous).opacity : undefined;
     renderedHair = image;
     hairLayer.append(image);
     if (sparkle) {
@@ -119,7 +120,11 @@ export function connectEditor(page, bubbles, motion, reducedMotion) {
       sparkleLayer.style.aspectRatio = `${image.naturalWidth} / ${image.naturalHeight}`;
       showSparkles(sparkleLayer, motion, reducedMotion);
     }
-    await motion(image, [{ opacity: 0 }, { opacity: 1 }], { duration: 270, fill: 'none' });
+    const fadeIn = motion(image, [{ opacity: 0 }, { opacity: 1 }], { duration: 270, fill: 'none' });
+    const fadeOut = changingStyle
+      ? motion(previous, [{ opacity: previousOpacity }, { opacity: 0 }], { duration: 205, delay: 65, fill: 'both' })
+      : undefined;
+    await Promise.all([fadeIn, fadeOut]);
     previous?.remove();
   }
 

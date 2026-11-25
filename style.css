@@ -486,6 +486,7 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   inset: 0;
   z-index: 1;
   pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgb(146 84 200 / .36));
 }
 .pii-character .face-hair {
   position: absolute;
@@ -494,7 +495,6 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   width: var(--hair-width);
   max-width: none;
   transform: translateX(-50%);
-  filter: drop-shadow(0 4px 8px rgb(146 84 200 / .36));
 }
 .face-eyes { z-index: 2; }
 
@@ -513,9 +513,12 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 .hair-sparkles {
   position: absolute;
   z-index: 3;
+  filter: drop-shadow(0 0 5px #fff) drop-shadow(0 2px 7px rgb(164 84 236 / .76));
   top: var(--hair-top);
   left: var(--hair-center);
   width: var(--hair-width);
   transform: translateX(-50%);
   pointer-events: none;
 }
+
+.hair-sparkles i { width: calc(var(--star-size) * 1.75); }
