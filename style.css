@@ -343,8 +343,9 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   width: 177.75px;
   pointer-events: none;
   background: url('./assets/editor/tabs.png') no-repeat 0 var(--tab-strip, 0px) / 177.75px 687.75px;
-  transition: filter 180ms ease;
+  transition: filter 180ms ease, transform 120ms ease-out;
 }
+.editor-tabs button:active::before { transform: translateX(-3px); }
 .editor-tabs button:nth-child(2) { --tab-strip: -171px; }
 .editor-tabs button:nth-child(3) { --tab-strip: -342.75px; }
 .editor-tabs button:nth-child(4) { --tab-strip: -514.5px; }
