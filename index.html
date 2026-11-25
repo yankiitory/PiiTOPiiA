@@ -13,7 +13,7 @@
     <script type="module" src="./main.js"></script>
   </head>
   <body>
-    <main class="viewport" aria-label="PIITOPIA 초대장">
+    <main class="viewport" aria-label="PIITOPIA">
       <div class="stage" data-state="loading">
         <div class="dots" aria-hidden="true"></div>
         <div class="scene">
@@ -36,6 +36,32 @@
           </div>
           <button class="envelope-hit" aria-label="스티커를 떼고 봉투 열기" disabled></button>
           <button class="letter-hit" aria-label="편지 꺼내서 크게 읽기" disabled></button>
+          <button class="continue-hit continue-envelope" aria-label="봉투에서 Pii 컬러 선택으로 이동" disabled></button>
+          <button class="continue-hit continue-letter" aria-label="편지에서 Pii 컬러 선택으로 이동" disabled></button>
+        </div>
+        <section class="scene color-page" aria-label="Pii 컬러 선택" hidden>
+          <img class="color-background" src="./assets/color/background.png" alt="" draggable="false">
+          <img class="pii-plate" src="./assets/color/plate.png" alt="" draggable="false">
+          <div class="pii-character" aria-label="Pii" role="img">
+            <div class="pii-legs"><img src="./assets/color/legs.png" alt="" draggable="false"></div>
+            <div class="pii-face"><img src="./assets/color/face.png" alt="" draggable="false"></div>
+          </div>
+          <div class="color-prompt" aria-live="polite">
+            <img class="favorite-question" src="./assets/color/question.png" alt="좋아하는 컬러가 뭐야?" draggable="false">
+            <img class="confirm-question" src="./assets/color/confirm-question.png" alt="이 색으로 할까?" draggable="false" hidden>
+          </div>
+          <div class="color-options" role="group" aria-label="Pii 컬러">
+            <button class="color-star star-yellow" data-color="yellow" aria-label="노란색" aria-pressed="false" disabled><img src="./assets/color/yellow.png" alt="" draggable="false"></button>
+            <button class="color-star star-green" data-color="green" aria-label="초록색" aria-pressed="false" disabled><img src="./assets/color/green.png" alt="" draggable="false"></button>
+            <button class="color-star star-blue" data-color="blue" aria-label="하늘색" aria-pressed="false" disabled><img src="./assets/color/blue.png" alt="" draggable="false"></button>
+            <button class="color-star star-pink" data-color="pink" aria-label="분홍색" aria-pressed="false" disabled><img src="./assets/color/pink.png" alt="" draggable="false"></button>
+          </div>
+          <img class="color-decision" src="./assets/color/decision.png" alt="결정" draggable="false" hidden>
+          <div class="color-sparkles" aria-hidden="true"></div>
+        </section>
+        <div class="doors" aria-hidden="true" hidden>
+          <img class="door door-left" src="./assets/door.png" alt="">
+          <img class="door door-right" src="./assets/door.png" alt="">
         </div>
       </div>
     </main>

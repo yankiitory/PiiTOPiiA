@@ -1,3 +1,5 @@
+import { createColorPage } from './color.js';
+
 const stage = document.querySelector('.stage');
 const scene = document.querySelector('.scene');
 const envelope = document.querySelector('.envelope-position');
@@ -7,6 +9,14 @@ const front = document.querySelector('.envelope-front');
 const sticker = document.querySelector('.sticker');
 const paper = document.querySelector('.paper-position');
 const flex = document.querySelector('.paper-flex');
+const letter = document.querySelector('.letter');
+const dots = document.querySelector('.dots');
+const doors = document.querySelector('.doors');
+const [leftDoor, rightDoor] = doors.children;
+const doorsReady = Promise.all([...doors.children].map(door => door.decode()));
+doorsReady.catch(() => {});
+const continueButtons = document.querySelectorAll('.continue-hit');
+const colorHash = '#pii-color';
 const envelopeHit = document.querySelector('.envelope-hit');
 const letterHit = document.querySelector('.letter-hit');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -21,6 +31,9 @@ function motion(element, keyframes, options = {}) {
   });
   return animation.finished;
 }
+const colorPage = createColorPage(motion, reducedMotion);
+colorPage.ready.catch(() => {});
+
 new ResizeObserver(() => {
   stage.style.setProperty('--scene-scale', String(stage.clientWidth / 1920));
 }).observe(stage);
@@ -57,8 +70,9 @@ installCursor().catch(() => {});
 
 async function enter() {
   // The first second always contains only the moving dot background.
-  const imagesReady = Promise.all([...document.querySelectorAll('.scene img')].map(image => image.decode()));
+  const imagesReady = Promise.all([...scene.querySelectorAll('img')].map(image => image.decode()));
   await Promise.all([new Promise(resolve => setTimeout(resolve, 1000)), imagesReady]);
+  if (!reducedMotion) prepareStickerPeel();
   stage.dataset.state = 'entering';
   await motion(envelope, [
     { opacity: 1, transform: 'translateY(870px) rotate(-1deg)' },
@@ -68,39 +82,52 @@ async function enter() {
   envelopeHit.disabled = false;
 }
 
+const stickerWidth = 280;
+let peeledSticker;
+
+function prepareStickerPeel() {
+  const stripCount = 56;
+  const stripWidth = stickerWidth / stripCount;
+  const peel = document.createElement('div');
+  peel.className = 'sticker sticker-peel';
+  peel.style.visibility = 'hidden';
+  peel.style.height = `${stickerWidth * sticker.naturalHeight / sticker.naturalWidth}px`;
+  const strips = Array.from({ length: stripCount }, (_, index) => {
+    const x = index * stripWidth;
+    const strip = document.createElement('span');
+    Object.assign(strip.style, {
+      width: `${stripWidth + (index < stripCount - 1 ? .55 : 0)}px`,
+      backgroundPositionX: `${-x}px`,
+      transform: `translateX(${x}px)`,
+    });
+    peel.append(strip);
+    return { strip, x };
+  });
+  sticker.before(peel);
+  peeledSticker = { peel, strips };
+}
+
 async function peelSticker() {
   if (reducedMotion) {
     await motion(sticker, [{ opacity: 1 }, { opacity: 0 }]);
     return;
   }
-  const width = 280;
-  const stripCount = 56;
-  const stripWidth = width / stripCount;
-  const peel = document.createElement('div');
-  peel.className = 'sticker sticker-peel';
-  peel.style.height = `${width * sticker.naturalHeight / sticker.naturalWidth}px`;
-  const strips = Array.from({ length: stripCount }, (_, index) => {
-    const strip = document.createElement('span');
-    strip.style.width = `${stripWidth + (index < stripCount - 1 ? .55 : 0)}px`;
-    strip.style.backgroundPositionX = `${-index * stripWidth}px`;
-    peel.append(strip);
-    return strip;
-  });
-  sticker.before(peel);
+  const { peel, strips } = peeledSticker;
+  peel.style.visibility = 'visible';
   sticker.style.visibility = 'hidden';
 
   // The peel line moves right. Only the released portion bends around it.
   await new Promise(resolve => {
-    const start = performance.now();
+    let start;
     function frame(now) {
+      start ??= now;
       const progress = Math.min((now - start) / 1450, 1);
       const pull = Math.min(progress / .8, 1);
-      const edge = width * pull * pull * (3 - 2 * pull);
+      const edge = stickerWidth * pull * pull * (3 - 2 * pull);
       const release = Math.max(0, (progress - .8) / .2);
       const radius = 49 + release * 30;
       const maxCurl = 1.9;
-      for (const [index, strip] of strips.entries()) {
-        const x = index * stripWidth;
+      for (const { strip, x } of strips) {
         const distance = Math.max(0, edge - x);
         const curl = Math.min(distance / radius, maxCurl);
         const tail = Math.max(0, distance - radius * maxCurl);
@@ -123,8 +150,12 @@ envelopeHit.addEventListener('click', async () => {
   if (stage.dataset.state !== 'closed') return;
   envelopeHit.disabled = true;
   // Peel while the full closed envelope is still present.
+  const currentGlow = getComputedStyle(envelope).filter;
   stage.dataset.state = 'peeling';
-  await peelSticker();
+  const fadeGlow = motion(envelope, [
+    { filter: currentGlow }, { filter: 'drop-shadow(0 0 0px transparent)' },
+  ], { duration: 480, fill: 'none', easing: 'ease-out' });
+  await Promise.all([peelSticker(), fadeGlow]);
   stage.dataset.state = 'opening';
   back.style.opacity = '1';
   front.style.opacity = '1';
@@ -155,7 +186,11 @@ envelopeHit.addEventListener('click', async () => {
 letterHit.addEventListener('click', async () => {
   if (stage.dataset.state !== 'open') return;
   letterHit.disabled = true;
+  const currentGlow = getComputedStyle(letter).filter;
   stage.dataset.state = 'extracting';
+  const fadeGlow = motion(letter, [
+    { filter: currentGlow }, { filter: 'drop-shadow(0 0 0px transparent)' },
+  ], { duration: 480, fill: 'none', easing: 'ease-out' });
   // Lift within the pocket until the bottom of the artwork clears the opening.
   await motion(paper, [
     { transform: 'translateY(0px)' },
@@ -193,8 +228,55 @@ letterHit.addEventListener('click', async () => {
     { transform: openTransform },
     { transform: 'translate(270px, 175px) scale(.83) rotate(-6deg)' },
   ], { duration: 1050 });
-  await Promise.all([paperFlight, bend, envelopeShift]);
+  await Promise.all([paperFlight, bend, envelopeShift, fadeGlow]);
   stage.dataset.state = 'expanded';
+  continueButtons.forEach(button => { button.disabled = false; });
+  scene.querySelector('.continue-letter').focus({ preventScroll: true });
 });
 
-enter().catch(error => console.error('PIITOPIA assets could not load:', error));
+async function showColorPage() {
+  await colorPage.ready;
+  scene.hidden = true;
+  dots.hidden = true;
+  stage.dataset.state = 'color';
+  colorPage.reveal();
+}
+
+async function openColorPage() {
+  if (stage.dataset.state !== 'expanded') return;
+  continueButtons.forEach(button => { button.disabled = true; });
+  await doorsReady;
+  const currentGlow = getComputedStyle(letter).filter;
+  stage.dataset.state = 'leaving';
+  doors.hidden = false;
+  const leave = motion(scene, [
+    { opacity: 1, filter: 'drop-shadow(0 0 0px transparent)' },
+    { opacity: 1, filter: 'drop-shadow(0 0 30px #c695ff)', offset: .4 },
+    { opacity: 0, filter: 'drop-shadow(0 0 48px #e4ccff)' },
+  ], { duration: 950, easing: 'ease-in-out' });
+  motion(letter, [{ filter: currentGlow }, { filter: 'drop-shadow(0 0 0px transparent)' }], {
+    duration: 500, fill: 'none',
+  });
+  await Promise.all([
+    leave,
+    motion(leftDoor, [{ transform: 'translateX(-100%)' }, { transform: 'translateX(0)' }], { duration: 950 }),
+    motion(rightDoor, [{ transform: 'translateX(100%) scaleX(-1)' }, { transform: 'translateX(0) scaleX(-1)' }], { duration: 950 }),
+    colorPage.ready,
+  ]);
+  history.pushState(null, '', colorHash);
+  await showColorPage();
+  await motion(doors, [{ opacity: 1 }, { opacity: 0 }], { duration: 480 });
+  doors.hidden = true;
+  await colorPage.play();
+}
+
+function reportAssetError(error) {
+  console.error('PIITOPIA assets could not load:', error);
+}
+
+continueButtons.forEach(button => {
+  button.addEventListener('click', () => openColorPage().catch(reportAssetError));
+});
+window.addEventListener('popstate', () => window.location.reload());
+if (location.hash === colorHash) showColorPage().then(colorPage.play).catch(reportAssetError);
+else enter().catch(reportAssetError);
