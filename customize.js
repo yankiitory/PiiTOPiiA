@@ -1,4 +1,5 @@
 import { createSkinLayer } from './color.js';
+import { connectEditor } from './editor.js';
 
 export function createCustomizePage(motion, reducedMotion) {
   const page = document.querySelector('.customize-page');
@@ -10,6 +11,7 @@ export function createCustomizePage(motion, reducedMotion) {
   const bubbles = [...page.querySelectorAll('.custom-bubble')];
   const previews = bubbles.map(bubble => [...bubble.querySelectorAll('.bubble-item')]);
   let ready;
+  connectEditor(page, bubbles, motion);
 
   function prepare() {
     ready ??= Promise.all([...page.querySelectorAll('img')].map(image => {
@@ -61,8 +63,15 @@ export function createCustomizePage(motion, reducedMotion) {
     page.classList.add('character-ready');
     await Promise.all([pop(spoon), pop(fork, 185)]);
     page.classList.add('utensils-ready');
+    for (const item of [spoon, fork]) {
+      item.getAnimations().filter(animation => !animation.animationName).forEach(animation => animation.cancel());
+    }
     await Promise.all(bubbles.map((bubble, index) => pop(bubble, index * 165)));
     page.classList.add('bubbles-ready');
+    for (const bubble of bubbles) {
+      bubble.getAnimations().forEach(animation => animation.cancel());
+      bubble.inert = false;
+    }
     loopPreviews();
   }
 
