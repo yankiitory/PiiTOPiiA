@@ -50,7 +50,7 @@ export function createCustomizePage(motion, reducedMotion) {
         const active = step % frames.length;
         frames.forEach((frame, index) => frame.classList.toggle('is-current', index === active));
       }
-    }, 3000);
+    }, 2600);
   }
 
   async function play() {
@@ -60,6 +60,7 @@ export function createCustomizePage(motion, reducedMotion) {
     await pop(character, 0, 620);
     page.classList.add('character-ready');
     await Promise.all([pop(spoon), pop(fork, 185)]);
+    page.classList.add('utensils-ready');
     await Promise.all(bubbles.map((bubble, index) => pop(bubble, index * 165)));
     page.classList.add('bubbles-ready');
     loopPreviews();

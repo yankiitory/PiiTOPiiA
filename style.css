@@ -198,7 +198,7 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 
 .customize-page {
   isolation: isolate;
-  background: #d4f8e9;
+  background: #d5fcfb;
 }
 .customize-dots { --lavender: #fff; --scene-scale: 1; }
 .custom-lace, .custom-plate, .custom-spoon, .custom-fork, .custom-bubble {
@@ -212,14 +212,23 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 @keyframes custom-plate-spin { to { transform: rotate(1turn); } }
 
 .custom-pii {
-  left: 779.5px;
-  top: 316px;
-  width: 436px;
-  height: 339px;
+  left: 746.8px;
+  top: 290.575px;
+  width: 501.4px;
+  height: 389.85px;
 }
-.custom-pii .pii-legs { left: 30px; top: 237px; width: 376px; }
+.custom-pii .pii-legs { left: 34.5px; top: 272.55px; width: 432.4px; }
 .custom-spoon { left: 528px; top: 404px; width: 253.5px; transform-origin: 50% 75%; }
 .custom-fork { left: 1258px; top: 393px; width: 146.25px; transform-origin: 50% 75%; }
+
+.utensils-ready :is(.custom-spoon, .custom-fork) {
+  animation: utensil-float 4.6s ease-in-out infinite;
+}
+.utensils-ready .custom-fork { animation-delay: -1.5s; }
+@keyframes utensil-float {
+  30% { translate: 0 -8px; rotate: -1.25deg; }
+  70% { translate: 0 4px; rotate: 1.1deg; }
+}
 
 .preview-eyes { left: 56.25px; top: 22.5px; width: 510px; --item-x: 49%; --item-y: 52%; --item-width: 57%; --item-height: 33%; }
 .preview-hair { left: 1350px; top: 18.75px; width: 555px; --item-x: 52%; --item-y: 42%; --item-width: 48%; --item-height: 38%; --float-delay: -.9s; }
@@ -246,11 +255,13 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   height: 100%;
   object-fit: contain;
   opacity: 0;
-  transition: opacity 850ms ease-in-out;
+  filter: drop-shadow(0 5px 7px rgb(100 75 150 / .27));
+  transition: opacity 720ms ease-in-out;
 }
 .bubble-item.is-current { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
-  .plate-ready .custom-plate img, .bubbles-ready .bubble-float { animation: none; }
+  .plate-ready .custom-plate img, .bubbles-ready .bubble-float,
+  .utensils-ready :is(.custom-spoon, .custom-fork) { animation: none; }
   .bubble-item { transition: none; }
 }

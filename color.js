@@ -67,6 +67,7 @@ export function createColorPage(motion, reducedMotion, onDecision) {
   let skinLayers;
   let colors;
   let selected;
+  let confirming = false;
   let current = [255, 255, 255, 0];
   let tintFrame;
   const pressAnimations = new WeakMap();
@@ -104,6 +105,7 @@ export function createColorPage(motion, reducedMotion, onDecision) {
   }
 
   function choose(button) {
+    if (confirming) return;
     const firstChoice = !selected;
     selected = button.dataset.color;
     buttons.forEach(option => option.setAttribute('aria-pressed', String(button === option)));
@@ -140,8 +142,19 @@ export function createColorPage(motion, reducedMotion, onDecision) {
 
   buttons.forEach(button => button.addEventListener('click', () => choose(button)));
 
-  decision.addEventListener('click', () => {
-    if (selected) onDecision(selected);
+  decision.addEventListener('click', async () => {
+    if (!selected || confirming) return;
+    confirming = true;
+    decision.setAttribute('aria-disabled', 'true');
+    if (!reducedMotion) {
+      await motion(decision, [
+        { transform: 'scale(1)' },
+        { transform: 'scale(.86,.82)', offset: .34 },
+        { transform: 'scale(1.04)', offset: .76 },
+        { transform: 'scale(1)' },
+      ], { duration: 320, easing: 'ease-in-out', fill: 'none' });
+    }
+    onDecision(selected);
   });
 
   function getColor(name) {
