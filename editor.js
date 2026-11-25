@@ -1,3 +1,21 @@
+// Each source PNG contains one eye. The second eye mirrors the same art.
+const eyeWidths = [28, 27, 26, 27, 24, 23, 26, 22, 23, 29, 27, 18];
+const eyeHeights = [66, 66, 67, 67, 65, 62, 64, 62, 63, 65, 62, 62];
+
+function makeEyePair(index) {
+  const pair = document.createElement('span');
+  pair.className = 'eye-pair';
+  pair.setAttribute('aria-hidden', 'true');
+  pair.style.setProperty('--eye-width', `${eyeWidths[index]}%`);
+  pair.style.setProperty('--eye-level', `${eyeHeights[index]}%`);
+  const eye = document.createElement('img');
+  eye.src = `./assets/editor/eyes/${index + 1}.png`;
+  eye.alt = '';
+  eye.draggable = false;
+  pair.append(eye, eye.cloneNode());
+  return pair;
+}
+
 export function connectEditor(page, bubbles, motion) {
   const editor = page.querySelector('.custom-editor');
   const tabs = [...editor.querySelectorAll('.editor-tabs button')];
@@ -10,8 +28,27 @@ export function connectEditor(page, bubbles, motion) {
   let phase = 'closed';
   let returnFocus;
   let drag;
+  let appliedEyes;
+  const face = page.querySelector('.custom-pii .pii-face');
 
-  for (let i = 0; i < 12; i++) boxes.append(document.createElement('div'));
+  const emptyBoxes = eyeWidths.map(() => document.createElement('div'));
+  const eyeButtons = eyeWidths.map((_, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'eye-option';
+    button.setAttribute('aria-label', `눈 ${index + 1}`);
+    button.setAttribute('aria-pressed', 'false');
+    button.append(makeEyePair(index));
+    button.addEventListener('click', () => {
+      eyeButtons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+      appliedEyes?.remove();
+      appliedEyes = makeEyePair(index);
+      appliedEyes.classList.add('face-eyes');
+      appliedEyes.dataset.eye = String(index + 1);
+      face.append(appliedEyes);
+    });
+    return button;
+  });
 
   const scrollRange = () => Math.max(0, scroll.scrollHeight - scroll.clientHeight);
   const thumbRange = () => track.clientHeight - thumb.offsetHeight;
@@ -51,7 +88,10 @@ export function connectEditor(page, bubbles, motion) {
   });
 
   function choose(category) {
-    if (category !== page.dataset.category) scroll.scrollTop = 0;
+    if (category !== page.dataset.category) {
+      boxes.replaceChildren(...(category === 'eye' ? eyeButtons : emptyBoxes));
+      scroll.scrollTop = 0;
+    }
     page.dataset.category = category;
     tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.category === category)));
     titles.forEach(title => { title.hidden = title.dataset.title !== category; });

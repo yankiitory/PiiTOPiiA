@@ -390,7 +390,7 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   gap: 8px 7px;
   padding: 2px 0 7px;
 }
-.editor-boxes > div { background: url('./assets/editor/box.png') center / contain no-repeat; }
+.editor-boxes > :is(div, button) { background: url('./assets/editor/box.png') center / contain no-repeat; }
 .editor-track {
   position: absolute;
   top: 107px;
@@ -414,4 +414,34 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 @media (prefers-reduced-motion: reduce) {
   .custom-lace, .custom-plate, .custom-pii, .custom-bubble, .custom-spoon,
   .custom-fork, .editor-tabs button::before, .hair-palette { transition: none; }
+}
+
+
+.eye-option {
+  position: relative;
+  border: 0;
+  padding: 0;
+}
+.eye-option:focus-visible { outline-offset: -7px; border-radius: 35px; }
+.eye-option[aria-pressed="true"] { filter: drop-shadow(0 0 7px rgb(164 104 233 / .6)); }
+.eye-pair {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.eye-pair img, .pii-character .eye-pair img {
+  position: absolute;
+  left: 24%;
+  top: 50%;
+  width: var(--eye-width);
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+.eye-pair img + img, .pii-character .eye-pair img + img {
+  left: 76%;
+  transform: translate(-50%, -50%) scaleX(-1);
+}
+.pii-character .face-eyes img {
+  top: var(--eye-level);
+  filter: drop-shadow(0 3px 7px rgb(146 84 200 / .38));
 }
