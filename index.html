@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#d7ffff" />
+    <meta name="description" content="PIITOPIA에서 도착한 초대장." />
+    <title>PIITOPIA</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="preload" href="./assets/envelope-closed.png" as="image" />
+    <link rel="preload" href="./assets/sticker.png" as="image" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <main class="viewport" aria-label="PIITOPIA 초대장">
+      <div class="stage" data-state="loading">
+        <div class="dots" aria-hidden="true"></div>
+        <div class="scene">
+          <div class="envelope-position">
+            <div class="envelope-art">
+              <img class="envelope-back" src="./assets/envelope-back.png" alt="" draggable="false" />
+              <div class="paper-slot">
+                <div class="paper-position">
+                  <div class="paper-flex">
+                    <img class="letter" src="./assets/letter.png" alt="PIITOPIA에서 온 편지" draggable="false" />
+                  </div>
+                </div>
+              </div>
+              <img class="envelope-front" src="./assets/envelope-front.png" alt="" draggable="false" />
+              <div class="closed-envelope">
+                <img class="envelope-closed" src="./assets/envelope-closed.png" alt="" draggable="false" />
+                <img class="sticker" src="./assets/sticker.png" alt="" draggable="false" />
+              </div>
+            </div>
+          </div>
+          <button class="envelope-hit" aria-label="스티커를 떼고 봉투 열기" disabled></button>
+          <button class="letter-hit" aria-label="편지 꺼내서 크게 읽기" disabled></button>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
