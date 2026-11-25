@@ -150,6 +150,13 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   left: 730px;
   top: 851px;
   width: 460px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.color-decision img {
+  display: block;
+  width: 100%;
   animation: decision-wobble 2.2s ease-in-out infinite;
 }
 @keyframes decision-wobble {
@@ -171,7 +178,7 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
     animation: none;
     filter: drop-shadow(0 0 15px rgb(162 93 255 / .6));
   }
-  .character-ready .pii-face, .star-ready img, .color-decision { animation: none; }
+  .character-ready .pii-face, .star-ready img, .color-decision img { animation: none; }
 }
 .color-star.star-entering:disabled { visibility: visible; }
 
@@ -187,4 +194,63 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 @media (prefers-reduced-motion: reduce) {
   .table-pattern { display: none; }
   .color-star img { transition: none; }
+}
+
+.customize-page {
+  isolation: isolate;
+  background: #d4f8e9;
+}
+.customize-dots { --lavender: #fff; --scene-scale: 1; }
+.custom-lace, .custom-plate, .custom-spoon, .custom-fork, .custom-bubble {
+  position: absolute;
+  opacity: 0;
+}
+.custom-lace { left: 557px; top: 38px; width: 881px; }
+.custom-plate { left: 639px; top: 120px; width: 717px; }
+.custom-plate img, .bubble-frame { display: block; width: 100%; }
+.plate-ready .custom-plate img { animation: custom-plate-spin 24s linear infinite; }
+@keyframes custom-plate-spin { to { transform: rotate(1turn); } }
+
+.custom-pii {
+  left: 779.5px;
+  top: 316px;
+  width: 436px;
+  height: 339px;
+}
+.custom-pii .pii-legs { left: 30px; top: 237px; width: 376px; }
+.custom-spoon { left: 528px; top: 404px; width: 253.5px; transform-origin: 50% 75%; }
+.custom-fork { left: 1258px; top: 393px; width: 146.25px; transform-origin: 50% 75%; }
+
+.preview-eyes { left: 56.25px; top: 22.5px; width: 510px; --item-x: 49%; --item-y: 52%; --item-width: 57%; --item-height: 33%; }
+.preview-hair { left: 1350px; top: 18.75px; width: 555px; --item-x: 52%; --item-y: 42%; --item-width: 48%; --item-height: 38%; --float-delay: -.9s; }
+.preview-bottom { left: 57px; top: 547.5px; width: 513px; --item-x: 52%; --item-y: 50%; --item-width: 52%; --item-height: 29%; --float-delay: -1.6s; }
+.preview-accessory { left: 1387.5px; top: 540px; width: 532.5px; --item-x: 47%; --item-y: 53%; --item-width: 41%; --item-height: 32%; --float-delay: -2.2s; }
+.bubble-float { position: relative; }
+.bubbles-ready .bubble-float { animation: bubble-sway 4.6s ease-in-out var(--float-delay, 0s) infinite; }
+@keyframes bubble-sway {
+  30% { transform: translateY(-5px) scale(1.012, .987) rotate(.55deg); }
+  67% { transform: translateY(3px) scale(.986, 1.012) rotate(-.65deg); }
+}
+.bubble-items {
+  position: absolute;
+  left: var(--item-x);
+  top: var(--item-y);
+  width: var(--item-width);
+  height: var(--item-height);
+  transform: translate(-50%, -50%);
+}
+.bubble-item {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 850ms ease-in-out;
+}
+.bubble-item.is-current { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .plate-ready .custom-plate img, .bubbles-ready .bubble-float { animation: none; }
+  .bubble-item { transition: none; }
 }

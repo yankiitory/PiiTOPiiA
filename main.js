@@ -1,4 +1,5 @@
 import { createColorPage } from './color.js';
+import { createCustomizePage } from './customize.js';
 
 const stage = document.querySelector('.stage');
 const scene = document.querySelector('.scene');
@@ -17,6 +18,7 @@ const doorsReady = Promise.all([...doors.children].map(door => door.decode()));
 doorsReady.catch(() => {});
 const continueButtons = document.querySelectorAll('.continue-hit');
 const colorHash = '#pii-color';
+const customizeHash = '#pii-customize';
 const envelopeHit = document.querySelector('.envelope-hit');
 const letterHit = document.querySelector('.letter-hit');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -31,7 +33,8 @@ function motion(element, keyframes, options = {}) {
   });
   return animation.finished;
 }
-const colorPage = createColorPage(motion, reducedMotion);
+const colorPage = createColorPage(motion, reducedMotion, color => openCustomizePage(color).catch(reportAssetError));
+const customizePage = createCustomizePage(motion, reducedMotion);
 colorPage.ready.catch(() => {});
 
 new ResizeObserver(() => {
@@ -273,16 +276,32 @@ async function showColorPage() {
   scene.hidden = true;
   dots.hidden = true;
   stage.dataset.state = 'color';
-  colorPage.reveal();
+  colorPage.reveal(history.state?.piiColor);
+  customizePage.prepare().catch(() => {});
+}
+
+function closeDoors() {
+  doors.hidden = false;
+  return Promise.all([
+    motion(leftDoor, [{ transform: 'translateX(-100%)' }, { transform: 'translateX(0)' }], { duration: 950 }),
+    motion(rightDoor, [{ transform: 'translateX(100%) scaleX(-1)' }, { transform: 'translateX(0) scaleX(-1)' }], { duration: 950 }),
+  ]);
+}
+
+async function clearDoors() {
+  await motion(doors, [{ opacity: 1 }, { opacity: 0 }], { duration: 480 });
+  doors.hidden = true;
+  for (const panel of [doors, leftDoor, rightDoor]) {
+    panel.getAnimations().forEach(animation => animation.cancel());
+  }
 }
 
 async function openColorPage() {
   if (stage.dataset.state !== 'expanded') return;
   continueButtons.forEach(button => { button.disabled = true; });
-  await doorsReady;
   const currentGlow = getComputedStyle(letter).filter;
   stage.dataset.state = 'leaving';
-  doors.hidden = false;
+  await doorsReady;
   const leave = motion(scene, [
     { opacity: 1, filter: 'drop-shadow(0 0 0px transparent)' },
     { opacity: 1, filter: 'drop-shadow(0 0 30px #c695ff)', offset: .4 },
@@ -291,17 +310,36 @@ async function openColorPage() {
   motion(letter, [{ filter: currentGlow }, { filter: 'drop-shadow(0 0 0px transparent)' }], {
     duration: 500, fill: 'none',
   });
-  await Promise.all([
-    leave,
-    motion(leftDoor, [{ transform: 'translateX(-100%)' }, { transform: 'translateX(0)' }], { duration: 950 }),
-    motion(rightDoor, [{ transform: 'translateX(100%) scaleX(-1)' }, { transform: 'translateX(0) scaleX(-1)' }], { duration: 950 }),
-    colorPage.ready,
-  ]);
+  await Promise.all([leave, closeDoors(), colorPage.ready]);
   history.pushState(null, '', colorHash);
   await showColorPage();
-  await motion(doors, [{ opacity: 1 }, { opacity: 0 }], { duration: 480 });
-  doors.hidden = true;
+  await clearDoors();
   await colorPage.play();
+}
+
+async function showCustomizePage(color) {
+  await Promise.all([customizePage.prepare(), colorPage.ready]);
+  scene.hidden = true;
+  dots.hidden = true;
+  colorPage.page.hidden = true;
+  stage.dataset.state = 'customize';
+  customizePage.reveal(colorPage.getColor(color));
+}
+
+async function openCustomizePage(color) {
+  if (stage.dataset.state !== 'color') return;
+  stage.dataset.state = 'leaving-color';
+  colorPage.page.inert = true;
+  await Promise.all([doorsReady, customizePage.prepare()]);
+  await Promise.all([
+    closeDoors(),
+    motion(colorPage.page, [{ opacity: 1 }, { opacity: 0 }], { duration: 950, easing: 'ease-in-out' }),
+  ]);
+  history.replaceState({ piiColor: color }, '', colorHash);
+  history.pushState({ piiColor: color }, '', customizeHash);
+  await showCustomizePage(color);
+  await clearDoors();
+  await customizePage.play();
 }
 
 function reportAssetError(error) {
@@ -312,5 +350,8 @@ continueButtons.forEach(button => {
   button.addEventListener('click', () => openColorPage().catch(reportAssetError));
 });
 window.addEventListener('popstate', () => window.location.reload());
-if (location.hash === colorHash) showColorPage().then(colorPage.play).catch(reportAssetError);
-else enter().catch(reportAssetError);
+if (location.hash === customizeHash) {
+  showCustomizePage(history.state?.piiColor).then(customizePage.play).catch(reportAssetError);
+} else if (location.hash === colorHash) {
+  showColorPage().then(colorPage.play).catch(reportAssetError);
+} else enter().catch(reportAssetError);

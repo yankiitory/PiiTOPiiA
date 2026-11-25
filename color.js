@@ -4,7 +4,7 @@ const sparklePositions = [
   [79, 10], [83, 54], [89, 29], [92, 45], [97, 18],
 ];
 
-function createSkinLayer(image) {
+export function createSkinLayer(image) {
   const canvas = document.createElement('canvas');
   canvas.width = image.naturalWidth;
   canvas.height = image.naturalHeight;
@@ -45,7 +45,7 @@ function sampleStar(image) {
   return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
 }
 
-export function createColorPage(motion, reducedMotion) {
+export function createColorPage(motion, reducedMotion, onDecision) {
   const page = document.querySelector('.color-page');
   const character = page.querySelector('.pii-character');
   const plate = page.querySelector('.pii-plate');
@@ -55,7 +55,14 @@ export function createColorPage(motion, reducedMotion) {
   const decision = page.querySelector('.color-decision');
   const sparkles = page.querySelector('.color-sparkles');
   const buttons = [...page.querySelectorAll('.color-star')];
-  const ready = Promise.all([...page.querySelectorAll('img')].map(image => image.decode()));
+  const ready = Promise.all([...page.querySelectorAll('img')].map(image => image.decode())).then(() => {
+    colors = new Map(buttons.map(button => [
+      button.dataset.color, [...sampleStar(button.querySelector('img')), 1],
+    ]));
+    colors.set('yellow', [253, 255, 210, 0]);
+    const [red, green, blue] = colors.get('pink');
+    colors.set('pink', [red, green - 20, blue - 7, 1]);
+  });
 
   let skinLayers;
   let colors;
@@ -133,15 +140,25 @@ export function createColorPage(motion, reducedMotion) {
 
   buttons.forEach(button => button.addEventListener('click', () => choose(button)));
 
-  function reveal() {
+  decision.addEventListener('click', () => {
+    if (selected) onDecision(selected);
+  });
+
+  function getColor(name) {
+    return colors.get(name) ?? colors.get('yellow');
+  }
+
+  function reveal(savedColor) {
     page.hidden = false;
     skinLayers = [...character.querySelectorAll('img')].map(createSkinLayer);
-    colors = new Map(buttons.map(button => [
-      button.dataset.color, [...sampleStar(button.querySelector('img')), 1],
-    ]));
-    colors.set('yellow', [253, 255, 210, 0]);
-    const [red, green, blue] = colors.get('pink');
-    colors.set('pink', [red, green - 20, blue - 7, 1]);
+    if (!colors.has(savedColor)) return;
+
+    selected = savedColor;
+    current = getColor(selected);
+    skinLayers.forEach(paint => paint(current, current[3]));
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.color === selected)));
+    favorite.hidden = true;
+    confirm.hidden = false;
   }
 
   async function play() {
@@ -159,6 +176,7 @@ export function createColorPage(motion, reducedMotion) {
       motion(prompt, [{ opacity: 0 }, { opacity: 1 }], { duration: 760 }),
     ]);
     page.classList.add('character-ready');
+    if (selected) decision.hidden = false;
     buttons.forEach((button, i) => {
       button.classList.add('star-entering');
       motion(button, [
@@ -172,5 +190,5 @@ export function createColorPage(motion, reducedMotion) {
     });
   }
 
-  return { ready, reveal, play };
+  return { page, ready, reveal, play, getColor };
 }
