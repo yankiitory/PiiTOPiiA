@@ -57,7 +57,6 @@ export function connectEditor(page, bubbles, motion, reducedMotion) {
   sparkleLayer.setAttribute('aria-hidden', 'true');
   face.append(hairLayer, sparkleLayer);
   let selectedHair;
-  let renderedHair;
 
   const emptyBoxes = eyeWidths.map(() => document.createElement('div'));
   const eyeButtons = eyeWidths.map((_, index) => {
@@ -107,25 +106,13 @@ export function connectEditor(page, bubbles, motion, reducedMotion) {
     await image.decode();
     if (selectedHair !== selection) return;
 
-    for (const layer of [...hairLayer.children]) {
-      if (layer !== renderedHair) layer.remove();
-    }
-    const previous = renderedHair;
-    const changingStyle = previous && previous.dataset.hair !== image.dataset.hair;
-    const previousOpacity = changingStyle ? getComputedStyle(previous).opacity : undefined;
-    renderedHair = image;
-    hairLayer.append(image);
+    // Swap the decoded image in one paint, keeping the shared shadow on the layer.
+    hairLayer.replaceChildren(image);
     if (sparkle) {
       sparkleLayer.style.cssText = image.style.cssText;
       sparkleLayer.style.aspectRatio = `${image.naturalWidth} / ${image.naturalHeight}`;
       showSparkles(sparkleLayer, motion, reducedMotion);
     }
-    const fadeIn = motion(image, [{ opacity: 0 }, { opacity: 1 }], { duration: 270, fill: 'none' });
-    const fadeOut = changingStyle
-      ? motion(previous, [{ opacity: previousOpacity }, { opacity: 0 }], { duration: 205, delay: 65, fill: 'both' })
-      : undefined;
-    await Promise.all([fadeIn, fadeOut]);
-    previous?.remove();
   }
 
   swatches.forEach((button, color) => button.addEventListener('click', () => {
