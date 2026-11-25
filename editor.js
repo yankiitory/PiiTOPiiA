@@ -82,9 +82,17 @@ export function connectEditor(page, bubbles, motion) {
     tabs.find(tab => tab.dataset.category === page.dataset.category).focus({ preventScroll: true });
   }
 
-  async function close() {
+  async function close(pressed = false) {
     if (phase !== 'open') return;
     phase = 'closing';
+    if (pressed) {
+      await motion(closeButton, [
+        { transform: 'scale(1)' },
+        { transform: 'scale(.72,.78)', offset: .35 },
+        { transform: 'scale(1.12)', offset: .72 },
+        { transform: 'scale(1)' },
+      ], { duration: 240, fill: 'none', easing: 'ease-out' });
+    }
     editor.inert = true;
     page.classList.remove('editor-active');
     await motion(editor, [
@@ -101,7 +109,7 @@ export function connectEditor(page, bubbles, motion) {
 
   bubbles.forEach(bubble => bubble.addEventListener('click', () => open(bubble)));
   tabs.forEach(tab => tab.addEventListener('click', () => choose(tab.dataset.category)));
-  closeButton.addEventListener('click', close);
+  closeButton.addEventListener('click', () => close(true));
   editor.addEventListener('keydown', event => {
     if (event.key === 'Escape') close();
   });
