@@ -183,18 +183,19 @@
                     <input class="id-field id-birth" type="text" aria-label="생일" maxlength="28" autocomplete="off" readonly tabindex="-1">
                     <input class="id-field id-address" type="text" aria-label="주소" maxlength="28" autocomplete="off" readonly tabindex="-1">
                     <input class="id-field id-like" type="text" aria-label="좋아하는 것" maxlength="30" autocomplete="off" readonly tabindex="-1">
-                    <input class="id-field id-signature" type="text" aria-label="서명" maxlength="16" autocomplete="off" readonly tabindex="-1">
                   </div>
                   <div class="id-card-sheen"></div>
                 </div>
                 <div class="id-card-side id-card-back">
                   <img class="id-card-art" data-src="./assets/card/back.png" alt="" draggable="false">
+                  <canvas class="id-ink" width="1299" height="792" aria-hidden="true"></canvas>
                   <div class="id-card-sheen"></div>
                 </div>
               </div>
             </div>
             <div class="card-pencil-indicator" hidden aria-hidden="true"></div>
           </div>
+          <div class="id-card-effects" aria-hidden="true"></div>
           <div class="id-toolbar" role="group" aria-label="ID 카드 편집 도구" inert>
             <img class="id-toolbar-base" data-src="./assets/card/toolbar.png" alt="" draggable="false">
             <button type="button" class="id-tool id-pen" data-mode="pen" aria-label="펜" aria-pressed="false"><img data-src="./assets/card/pen.png" alt="" draggable="false"></button>

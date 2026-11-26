@@ -700,7 +700,6 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 .id-birth { --line-start: 54.8%; --line-top: 30.5%; }
 .id-address { --line-start: 59.6%; --line-top: 44.4%; }
 .id-like { --line-start: 52.1%; --line-top: 58.7%; }
-.id-signature { --line-top: 75%; right: 30.1%; width: 27.4%; height: 15.5%; font-size: 44px; }
 .id-card-space[data-mode="text"] .id-field {
   border-color: rgb(153 109 212 / .58);
   background: rgb(255 252 255 / .62);
@@ -765,4 +764,12 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
   .customize-page:not(:has(.custom-editor:not([hidden]))) .customize-complete:not([hidden]) .complete-bloom {
     animation: none;
   }
+}
+
+.id-card-effects { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.id-card-effects span {
+  position: absolute;
+  line-height: 1;
+  font-family: 'Apple Symbols', 'Segoe UI Symbol', sans-serif;
+  text-shadow: 0 0 5px #fff, 0 0 12px rgb(180 128 236 / .58);
 }

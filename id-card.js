@@ -13,8 +13,11 @@ export function createIdPage(motion, reducedMotion) {
   const tools = [...toolbar.querySelectorAll('[data-mode]')];
   const fields = [...page.querySelectorAll('.id-field')];
   const fieldGroup = page.querySelector('.id-fields');
-  const canvas = page.querySelector('.id-ink');
-  const context = canvas.getContext('2d', { willReadFrequently: true });
+  const inks = [...page.querySelectorAll('.id-ink')].map(canvas => ({
+    canvas, context: canvas.getContext('2d', { willReadFrequently: true }), hasInk: false,
+  }));
+  const canvas = inks[0].canvas;
+  const effects = page.querySelector('.id-card-effects');
   const indicator = page.querySelector('.card-pencil-indicator');
   let ready;
   let interactive = false;
@@ -23,7 +26,6 @@ export function createIdPage(motion, reducedMotion) {
   let yaw = 0;
   let rotating = false;
   let settleTimer;
-  let hasInk = false;
   let hoverTilt = false;
 
   function prepare() {
@@ -47,12 +49,44 @@ export function createIdPage(motion, reducedMotion) {
     page.hidden = false;
   }
 
+  function burst(entrance = false) {
+    if (reducedMotion) return;
+    effects.replaceChildren();
+    const colors = ['#d0a9ff', '#ffaedc', '#9ddedb', '#ffeaa8', '#b9c9ff'];
+    const marks = entrance ? ['♪', '♫', '♩'] : ['✦', '♪', '★', '♫', '♩'];
+    const anchors = [[320, 420], [410, 170], [595, 115], [1260, 118], [1500, 230], [1590, 440], [1470, 695], [410, 700], [280, 584]];
+    anchors.forEach(([x, y], index) => {
+      const particle = document.createElement('span');
+      particle.textContent = marks[index % marks.length];
+      particle.style.cssText = `left:${x}px;top:${y}px;color:${colors[index % colors.length]};font-size:${44 + index % 3 * 8}px`;
+      effects.append(particle);
+      const side = x < 960 ? -1 : 1;
+      motion(particle, [
+        { opacity: 0, transform: 'translateY(15px) scale(.25)' },
+        { opacity: 1, transform: `translate(${20 * side}px,-18px) rotate(${12 * side}deg) scale(1.1)`, offset: .3 },
+        { opacity: 0, transform: `translate(${50 * side}px,-93px) rotate(${25 * side}deg) scale(.76)` },
+      ], { duration: 1100, delay: (entrance ? 320 : 0) + index % 5 * 78, fill: 'both' }).then(() => particle.remove());
+    });
+  }
+
   async function play() {
+    burst(true);
+    if (!reducedMotion) {
+      for (const face of object.querySelectorAll('.id-card-side')) {
+        motion(face, [
+          { filter: 'blur(18px)' },
+          { filter: 'blur(8px)', offset: .42 },
+          { filter: 'blur(0px)', offset: .81 },
+          { filter: 'blur(0px)' },
+        ], { duration: 2100, fill: 'none' });
+      }
+    }
     await motion(entry, [
-      { opacity: 0, transform: 'translateY(950px) rotateX(-38deg) rotateY(-205deg) rotateZ(-9deg) scale(.74)' },
-      { opacity: 1, transform: 'translateY(-20px) rotateX(8deg) rotateY(12deg) rotateZ(1.2deg) scale(1.015)', offset: .77 },
+      { opacity: 0, transform: 'translateY(1000px) rotateX(-34deg) rotateY(-212deg) rotateZ(-12deg) scale(.66)', easing: 'cubic-bezier(.28,.57,.24,1)' },
+      { opacity: 1, transform: 'translateY(-55px) rotateX(10deg) rotateY(14deg) rotateZ(2.4deg) scale(1.04)', offset: .69 },
+      { opacity: 1, transform: 'translateY(13px) rotateX(-4deg) rotateY(-3deg) rotateZ(-.8deg) scale(.986)', offset: .86 },
       { opacity: 1, transform: 'translateY(0) rotateX(0) rotateY(0) rotateZ(0) scale(1)' },
-    ], { duration: 1450 });
+    ], { duration: 2100 });
     interactive = true;
     await motion(toolbar, [
       { opacity: 0, transform: 'translateY(26px) scale(.92)' },
@@ -99,14 +133,14 @@ export function createIdPage(motion, reducedMotion) {
       field.readOnly = next !== 'text';
       field.tabIndex = next === 'text' ? 0 : -1;
     });
-    if (!next) return;
+    if (next !== 'text') return;
     const front = Math.round(yaw / 360) * 360;
     if (front !== yaw || rotating) settle(front, next === 'text');
     else if (next === 'text') fields[0].focus({ preventScroll: true });
   }
 
   function updateComplete() {
-    complete.disabled = !hasInk && !fields.some(field => field.value.trim());
+    complete.disabled = !inks.some(ink => ink.hasInk) && !fields.some(field => field.value.trim());
   }
 
   function point(event) {
@@ -120,7 +154,7 @@ export function createIdPage(motion, reducedMotion) {
   function indicate(event) {
     const { x, y } = point(event);
     const inside = x >= 0 && x <= canvas.width && y >= 0 && y <= canvas.height;
-    indicator.hidden = !inside || !interactive || rotating || !frontFacing() ||
+    indicator.hidden = !inside || !interactive || rotating ||
       gesture?.type === 'rotate' || (mode !== 'pen' && mode !== 'eraser') || event.pointerType === 'touch';
     if (indicator.hidden) return;
     indicator.style.left = `${x / canvas.width * 100}%`;
@@ -128,7 +162,8 @@ export function createIdPage(motion, reducedMotion) {
     indicator.hidden = false;
   }
 
-  function pencil(from, to, start) {
+  function pencil(ink, from, to, start) {
+    const { context } = ink;
     const isEraser = mode === 'eraser';
     const radius = isEraser ? eraserRadius : pencilRadius;
     context.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
@@ -155,7 +190,7 @@ export function createIdPage(motion, reducedMotion) {
         const y = from.y + (to.y - from.y) * t;
         context.fillRect(x + (Math.random() - .5) * 6, y + (Math.random() - .5) * 6, 1, 1);
       }
-      hasInk = true;
+      ink.hasInk = true;
       updateComplete();
     }
   }
@@ -176,11 +211,11 @@ export function createIdPage(motion, reducedMotion) {
     event.preventDefault();
     page.setPointerCapture(event.pointerId);
     levelHover();
-    if (onCard && (mode === 'pen' || mode === 'eraser') && frontFacing()) {
+    if (onCard && (mode === 'pen' || mode === 'eraser')) {
       const where = point(event);
-      gesture = { id: event.pointerId, last: where, type: 'ink' };
+      gesture = { id: event.pointerId, last: where, type: 'ink', ink: inks[frontFacing() ? 0 : 1] };
       indicate(event);
-      pencil(where, where, true);
+      pencil(gesture.ink, where, where, true);
     } else {
       indicator.hidden = true;
       gesture = { id: event.pointerId, start: point(event), angle: yaw, type: 'rotate' };
@@ -207,13 +242,17 @@ export function createIdPage(motion, reducedMotion) {
       const events = event.getCoalescedEvents?.();
       for (const sample of events?.length ? events : [event]) {
         const where = point(sample);
-        pencil(gesture.last, where, false);
+        pencil(gesture.ink, gesture.last, where, false);
         gesture.last = where;
       }
       return;
     }
     const where = point(event);
     gesture.angle = yaw + clamp((where.x - gesture.start.x) * .49, -180, 180);
+    if (!gesture.sparkled && Math.abs(gesture.angle - yaw) > 12) {
+      gesture.sparkled = true;
+      burst();
+    }
     orient(gesture.angle, clamp((gesture.start.y - where.y) * .17, -32, 32));
   });
 
@@ -223,10 +262,11 @@ export function createIdPage(motion, reducedMotion) {
     gesture = undefined;
     if (finished.type === 'rotate') settle(Math.round(finished.angle / 180) * 180);
     if (finished.type === 'ink' && mode === 'eraser') {
-      const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
-      hasInk = false;
+      const ink = finished.ink;
+      const { data } = ink.context.getImageData(0, 0, canvas.width, canvas.height);
+      ink.hasInk = false;
       for (let i = 3; i < data.length; i += 4) {
-        if (data[i]) { hasInk = true; break; }
+        if (data[i]) { ink.hasInk = true; break; }
       }
       updateComplete();
     }
@@ -242,6 +282,7 @@ export function createIdPage(motion, reducedMotion) {
   space.addEventListener('keydown', event => {
     if (!interactive || rotating || event.target !== space || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
+    burst();
     settle(yaw + (event.key === 'ArrowLeft' ? -180 : 180));
   });
   tools.forEach(tool => tool.addEventListener('click', () => {
