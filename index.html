@@ -14,6 +14,21 @@
     <script type="module" src="./main.js"></script>
   </head>
   <body>
+    <svg class="material-filters" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
+      <filter id="clay-wiggle" x="-8%" y="-12%" width="116%" height="124%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".008 .013" numOctaves="2" seed="8" result="grain"/>
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="15" xChannelSelector="R" yChannelSelector="G">
+          <animate attributeName="scale" values="12;23;16;12" dur="5.6s" calcMode="spline"
+            keyTimes="0;0.35;0.68;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"/>
+        </feDisplacementMap>
+      </filter>
+      <filter id="sketch-wiggle" x="-9%" y="-12%" width="118%" height="124%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".024" numOctaves="2" seed="5" result="grain"/>
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="3" xChannelSelector="R" yChannelSelector="G">
+          <animate attributeName="scale" values="2;6;2" dur="2.8s" repeatCount="indefinite"/>
+        </feDisplacementMap>
+      </filter>
+    </svg>
     <main class="viewport" aria-label="PIITOPIA">
       <div class="stage" data-state="loading">
         <div class="dots" aria-hidden="true"></div>
@@ -47,9 +62,10 @@
             <div class="table-stars"></div>
           </div>
           <img class="pii-plate" src="./assets/color/plate.png" alt="" draggable="false">
-          <div class="pii-character" aria-label="Pii" role="img">
-            <div class="pii-legs"><img src="./assets/color/legs.png" alt="" draggable="false"></div>
-            <div class="pii-face"><img src="./assets/color/face.png" alt="" draggable="false"></div>
+          <div class="clay-character" aria-label="색을 고르는 점토" role="img">
+            <div class="clay-motion">
+              <img src="./assets/materials/clay.webp" alt="" draggable="false">
+            </div>
           </div>
           <div class="color-prompt" aria-live="polite">
             <img class="favorite-question" src="./assets/color/question.png" alt="좋아하는 컬러가 뭐야?" draggable="false">
@@ -80,8 +96,7 @@
             <span class="bubble-float">
               <img class="bubble-frame" data-src="./assets/customize/bubble-eyes.png" alt="" draggable="false">
               <span class="bubble-items">
-                <img class="bubble-item is-current" data-src="./assets/customize/eyes-1.png" alt="" draggable="false">
-                <img class="bubble-item" data-src="./assets/customize/eyes-2.png" alt="" draggable="false">
+                <img class="bubble-item" data-src="./assets/customize/icon-eyes.png" alt="" draggable="false">
               </span>
             </span>
           </button>
@@ -89,9 +104,7 @@
             <span class="bubble-float">
               <img class="bubble-frame" data-src="./assets/customize/bubble-hair.png" alt="" draggable="false">
               <span class="bubble-items">
-                <img class="bubble-item is-current" data-src="./assets/customize/hair-1.png" alt="" draggable="false">
-                <img class="bubble-item" data-src="./assets/customize/hair-2.png" alt="" draggable="false">
-                <img class="bubble-item" data-src="./assets/customize/hair-3.png" alt="" draggable="false">
+                <img class="bubble-item" data-src="./assets/customize/icon-hair.png" alt="" draggable="false">
               </span>
             </span>
           </button>
@@ -99,9 +112,7 @@
             <span class="bubble-float">
               <img class="bubble-frame" data-src="./assets/customize/bubble-bottom.png" alt="" draggable="false">
               <span class="bubble-items">
-                <img class="bubble-item is-current" data-src="./assets/customize/bottom-1.png" alt="" draggable="false">
-                <img class="bubble-item" data-src="./assets/customize/bottom-2.png" alt="" draggable="false">
-                <img class="bubble-item" data-src="./assets/customize/bottom-3.png" alt="" draggable="false">
+                <img class="bubble-item" data-src="./assets/customize/icon-bottom.png" alt="" draggable="false">
               </span>
             </span>
           </button>
@@ -109,9 +120,7 @@
             <span class="bubble-float">
               <img class="bubble-frame" data-src="./assets/customize/bubble-accessory.png" alt="" draggable="false">
               <span class="bubble-items">
-                <img class="bubble-item is-current" data-src="./assets/customize/accessory-1.png" alt="" draggable="false">
-                <img class="bubble-item" data-src="./assets/customize/accessory-2.png" alt="" draggable="false">
-                <img class="bubble-item" data-src="./assets/customize/accessory-3.png" alt="" draggable="false">
+                <img class="bubble-item" data-src="./assets/customize/icon-accessory.png" alt="" draggable="false">
               </span>
             </span>
           </button>

@@ -1,4 +1,5 @@
 import { createSkinLayer } from './color.js';
+import { paperReady } from './material.js';
 import { connectEditor } from './editor.js';
 
 export function createCustomizePage(motion, reducedMotion) {
@@ -9,15 +10,14 @@ export function createCustomizePage(motion, reducedMotion) {
   const spoon = page.querySelector('.custom-spoon');
   const fork = page.querySelector('.custom-fork');
   const bubbles = [...page.querySelectorAll('.custom-bubble')];
-  const previews = bubbles.map(bubble => [...bubble.querySelectorAll('.bubble-item')]);
   let ready;
   connectEditor(page, bubbles, motion, reducedMotion);
 
   function prepare() {
-    ready ??= Promise.all([...page.querySelectorAll('img')].map(image => {
+    ready ??= Promise.all([paperReady, ...[...page.querySelectorAll('img')].map(image => {
       if (image.dataset.src) image.src = image.dataset.src;
       return image.decode();
-    }));
+    })]);
     return ready;
   }
 
@@ -43,18 +43,6 @@ export function createCustomizePage(motion, reducedMotion) {
     ], { delay, duration, fill: 'both' });
   }
 
-  function loopPreviews() {
-    let step = 0;
-    // Update every group in one tick so their crossfades always begin together.
-    window.setInterval(() => {
-      step++;
-      for (const frames of previews) {
-        const active = step % frames.length;
-        frames.forEach((frame, index) => frame.classList.toggle('is-current', index === active));
-      }
-    }, 2600);
-  }
-
   async function play() {
     if (!reducedMotion) await new Promise(resolve => setTimeout(resolve, 1000));
     await Promise.all([rise(lace, 0, 780), rise(plate, 245, 790)]);
@@ -72,7 +60,6 @@ export function createCustomizePage(motion, reducedMotion) {
       bubble.getAnimations().forEach(animation => animation.cancel());
       bubble.inert = false;
     }
-    loopPreviews();
   }
 
   return { prepare, reveal, play };

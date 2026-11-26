@@ -1,3 +1,5 @@
+import { createClayLayer, paperDivisors, paperReady } from './material.js';
+
 const sparklePositions = [
   [12, 48], [17, 27], [24, 15], [29, 36], [36, 6], [39, 57], [42, 25],
   [49, 12], [54, 45], [59, 2], [62, 32], [65, 55], [70, 20], [75, 37],
@@ -31,6 +33,7 @@ export function createSkinLayer(image) {
   const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
   const pixels = imageData.data;
   const original = new Uint8ClampedArray(pixels);
+  const texture = paperDivisors(canvas.width, canvas.height, .85);
   const skin = [];
   for (let offset = 0; offset < pixels.length; offset += 4) {
     const r = original[offset];
@@ -47,7 +50,7 @@ export function createSkinLayer(image) {
       const weight = Math.min(1, (255 - original[offset + 2]) / 45) * strength;
       for (let channel = 0; channel < 3; channel++) {
         const source = original[offset + channel];
-        pixels[offset + channel] = source + (color[channel] - source) * weight;
+        pixels[offset + channel] = (source + (color[channel] - source) * weight) / texture[offset / 4];
       }
     }
     context.putImageData(imageData, 0, 0);
@@ -65,7 +68,7 @@ function sampleStar(image) {
 
 export function createColorPage(motion, reducedMotion, onDecision) {
   const page = document.querySelector('.color-page');
-  const character = page.querySelector('.pii-character');
+  const character = page.querySelector('.clay-character');
   const plate = page.querySelector('.pii-plate');
   const prompt = page.querySelector('.color-prompt');
   const favorite = page.querySelector('.favorite-question');
@@ -73,7 +76,7 @@ export function createColorPage(motion, reducedMotion, onDecision) {
   const decision = page.querySelector('.color-decision');
   const sparkles = page.querySelector('.color-sparkles');
   const buttons = [...page.querySelectorAll('.color-star')];
-  const ready = Promise.all([...page.querySelectorAll('img')].map(image => image.decode())).then(() => {
+  const ready = Promise.all([paperReady, ...[...page.querySelectorAll('img')].map(image => image.decode())]).then(() => {
     colors = new Map(buttons.map(button => [
       button.dataset.color, [...sampleStar(button.querySelector('img')), 1],
     ]));
@@ -82,11 +85,11 @@ export function createColorPage(motion, reducedMotion, onDecision) {
     colors.set('pink', [red, green - 20, blue - 7, 1]);
   });
 
-  let skinLayers;
+  let paintClay;
   let colors;
   let selected;
   let confirming = false;
-  let current = [255, 255, 255, 0];
+  let current;
   let tintFrame;
   const pressAnimations = new WeakMap();
 
@@ -98,7 +101,7 @@ export function createColorPage(motion, reducedMotion, onDecision) {
       const fraction = reducedMotion ? 1 : Math.min(1, (now - start) / 440);
       const amount = 1 - (1 - fraction) ** 2;
       current = from.map((value, index) => value + (target[index] - value) * amount);
-      skinLayers.forEach(paint => paint(current, current[3]));
+      paintClay(current);
       if (fraction < 1) tintFrame = requestAnimationFrame(draw);
     }
     tintFrame = requestAnimationFrame(draw);
@@ -163,12 +166,12 @@ export function createColorPage(motion, reducedMotion, onDecision) {
 
   function reveal(savedColor) {
     page.hidden = false;
-    skinLayers = [...character.querySelectorAll('img')].map(createSkinLayer);
+    paintClay = createClayLayer(character.querySelector('img'));
+    current = getColor(savedColor);
+    paintClay(current);
     if (!colors.has(savedColor)) return;
 
     selected = savedColor;
-    current = getColor(selected);
-    skinLayers.forEach(paint => paint(current, current[3]));
     buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.color === selected)));
     favorite.hidden = true;
     confirm.hidden = false;
@@ -188,7 +191,7 @@ export function createColorPage(motion, reducedMotion, onDecision) {
       ], { duration: 715 }),
       motion(prompt, [{ opacity: 0 }, { opacity: 1 }], { duration: 760 }),
     ]);
-    page.classList.add('character-ready');
+    page.classList.add('clay-ready');
     if (selected) decision.hidden = false;
     buttons.forEach((button, i) => {
       button.classList.add('star-entering');
