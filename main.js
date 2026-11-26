@@ -62,7 +62,7 @@ async function installCursor() {
   }
   window.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse') { hideHand(); return; }
-    hand.style.transform = `translate3d(${event.clientX - 28}px, ${event.clientY - 2}px, 0)`;
+    hand.style.transform = `translate3d(${event.clientX - 29.4}px, ${event.clientY - 2}px, 0)`;
     hand.hidden = false;
     document.documentElement.classList.add('has-hand-cursor');
   }, { passive: true });

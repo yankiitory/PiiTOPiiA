@@ -56,7 +56,7 @@ button:focus-visible { outline: 3px dashed #a56be4; outline-offset: 10px; }
 }
 
 
-.hand-cursor { position: fixed; inset: 0 auto auto 0; width: 40px; height: auto; z-index: 100; pointer-events: none; }
+.hand-cursor { position: fixed; inset: 0 auto auto 0; width: 42px; height: auto; z-index: 100; pointer-events: none; }
 html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 
 .continue-hit {
@@ -551,4 +551,20 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 @media (prefers-reduced-motion: reduce) {
   .clay-ready .clay-motion, .bubbles-ready .bubble-item { animation: none; }
   .clay-ready .clay-surface, .bubble-item { filter: none; }
+}
+
+.clay-hop { transform-origin: 50% 95%; }
+.safe-place-art {
+  position: absolute;
+  z-index: 1;
+  left: 75px;
+  top: 300px;
+  width: 1770px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 380ms ease-out;
+}
+.plate-ready .safe-place-art { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .safe-place-art { transition: none; }
 }

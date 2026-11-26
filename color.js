@@ -69,6 +69,7 @@ function sampleStar(image) {
 export function createColorPage(motion, reducedMotion, onDecision) {
   const page = document.querySelector('.color-page');
   const character = page.querySelector('.clay-character');
+  const clayHop = character.querySelector('.clay-hop');
   const plate = page.querySelector('.pii-plate');
   const prompt = page.querySelector('.color-prompt');
   const favorite = page.querySelector('.favorite-question');
@@ -122,6 +123,17 @@ export function createColorPage(motion, reducedMotion, onDecision) {
         { scale: '1.035 1.035', offset: .76 },
         { scale: '1' },
       ], { duration: 360, easing: 'ease-out' }));
+    }
+    if (!reducedMotion) {
+      clayHop.getAnimations().forEach(animation => animation.cancel());
+      clayHop.animate([
+        { transform: 'scale(1)' },
+        { transform: 'translateY(4px) scale(1.08,.88)', offset: .13 },
+        { transform: 'translateY(-81px) scale(.96,1.07)', offset: .38 },
+        { transform: 'translateY(4px) scale(1.07,.89)', offset: .65 },
+        { transform: 'translateY(-20px) scale(.99,1.025)', offset: .81 },
+        { transform: 'scale(1)' },
+      ], { duration: 660, easing: 'ease-in-out' });
     }
     tint(colors.get(selected));
     showSparkles(sparkles, motion, reducedMotion);
