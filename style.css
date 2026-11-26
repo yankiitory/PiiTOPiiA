@@ -590,7 +590,7 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   font-display: swap;
 }
 
-.id-page { isolation: isolate; background: #d5fcfb; }
+.id-page { isolation: isolate; background: #d5fcfb; touch-action: none; }
 .id-card-space {
   position: absolute;
   left: 310.5px;
@@ -613,7 +613,7 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 .id-card-entry { opacity: 0; }
 .id-card-object {
   --shine-x: 50%;
-  --shine-light: .15;
+  --shine-light: .25;
   transition: transform 520ms cubic-bezier(.22,.8,.27,1);
 }
 .card-dragging .id-card-object { transition: none; }
@@ -646,8 +646,15 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 }
 .id-card-sheen {
   pointer-events: none;
-  background: linear-gradient(112deg, transparent calc(var(--shine-x) - 23%),
-    rgb(255 255 255 / .74) var(--shine-x), transparent calc(var(--shine-x) + 22%));
+  background:
+    linear-gradient(112deg, transparent calc(var(--shine-x) - 29%),
+      rgb(255 255 255 / .14) calc(var(--shine-x) - 17%),
+      rgb(245 250 255 / .64) calc(var(--shine-x) - 6%),
+      rgb(255 255 255 / .88) var(--shine-x),
+      rgb(241 221 255 / .32) calc(var(--shine-x) + 8%), transparent calc(var(--shine-x) + 18%)),
+    linear-gradient(112deg, transparent calc(var(--shine-x) + 14%),
+      rgb(255 255 255 / .45) calc(var(--shine-x) + 18%), transparent calc(var(--shine-x) + 25%)),
+    repeating-linear-gradient(113deg, transparent 0 3px, rgb(255 255 255 / .06) 4px 5px);
   opacity: var(--shine-light);
   transition: opacity 120ms ease-out;
 }
@@ -660,6 +667,9 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   width: 33.85%;
   height: 77.6%;
   overflow: hidden;
+  contain: paint;
+  isolation: isolate;
+  transform: translateZ(0);
 }
 .card-pii {
   left: 18.5%;
@@ -740,4 +750,19 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 @media (prefers-reduced-motion: reduce) {
   .customize-complete img { animation: none; }
   .id-card-object { transition: none; }
+}
+
+.complete-bloom { display: block; }
+.customize-page:not(:has(.custom-editor:not([hidden]))) .customize-complete:not([hidden]) .complete-bloom {
+  animation: complete-bloom 680ms cubic-bezier(.22,.7,.27,1) both;
+}
+@keyframes complete-bloom {
+  0% { opacity: 0; transform: translateY(16px) scale(.82,.72); }
+  62% { opacity: .94; transform: translateY(-5px) scale(1.035,1.055); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .customize-page:not(:has(.custom-editor:not([hidden]))) .customize-complete:not([hidden]) .complete-bloom {
+    animation: none;
+  }
 }

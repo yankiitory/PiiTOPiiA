@@ -12,6 +12,7 @@ export function createIdPage(motion, reducedMotion) {
   const complete = page.querySelector('.id-complete');
   const tools = [...toolbar.querySelectorAll('[data-mode]')];
   const fields = [...page.querySelectorAll('.id-field')];
+  const fieldGroup = page.querySelector('.id-fields');
   const canvas = page.querySelector('.id-ink');
   const context = canvas.getContext('2d', { willReadFrequently: true });
   const indicator = page.querySelector('.card-pencil-indicator');
@@ -23,6 +24,7 @@ export function createIdPage(motion, reducedMotion) {
   let rotating = false;
   let settleTimer;
   let hasInk = false;
+  let hoverTilt = false;
 
   function prepare() {
     ready ??= Promise.all([...page.querySelectorAll('img')].map(image => {
@@ -32,7 +34,7 @@ export function createIdPage(motion, reducedMotion) {
     return ready;
   }
 
-  function reveal(character) {
+  async function reveal(character) {
     const snapshot = character.cloneNode(true);
     snapshot.classList.replace('custom-pii', 'card-pii');
     snapshot.querySelector('.hair-sparkles')?.remove();
@@ -40,6 +42,7 @@ export function createIdPage(motion, reducedMotion) {
     snapshot.querySelectorAll('canvas').forEach((copy, index) => {
       copy.getContext('2d').drawImage(original[index], 0, 0);
     });
+    await Promise.all([...snapshot.querySelectorAll('img')].map(image => image.decode()));
     portrait.replaceChildren(snapshot);
     page.hidden = false;
   }
@@ -60,8 +63,10 @@ export function createIdPage(motion, reducedMotion) {
 
   function orient(angle, pitch) {
     object.style.transform = `rotateX(${pitch}deg) rotateY(${angle}deg)`;
-    object.style.setProperty('--shine-x', `${50 + Math.sin(angle * Math.PI / 180) * 48}%`);
-    object.style.setProperty('--shine-light', String(.15 + Math.abs(Math.sin(angle * Math.PI / 180)) * .38));
+    const yawLight = Math.sin(angle * Math.PI / 180);
+    const pitchLight = Math.sin(pitch * Math.PI / 180);
+    object.style.setProperty('--shine-x', `${50 + yawLight * 34 + pitchLight * 22}%`);
+    object.style.setProperty('--shine-light', String(.25 + Math.min(.43, Math.abs(yawLight) * .38 + Math.abs(pitchLight) * .38)));
   }
 
   function settle(angle, focusField = false) {
@@ -70,21 +75,18 @@ export function createIdPage(motion, reducedMotion) {
     space.classList.remove('card-dragging');
     orient(angle, 0);
     yaw = angle;
+    fieldGroup.inert = true;
     const finish = () => {
       rotating = false;
-      // Keep long sessions from accumulating unnecessary revolutions.
-      const normalized = ((yaw % 360) + 360) % 360;
-      if (normalized !== yaw) {
-        space.classList.add('card-dragging');
-        orient(normalized, 0);
-        yaw = normalized;
-        void object.offsetWidth;
-        space.classList.remove('card-dragging');
-      }
+      fieldGroup.inert = !frontFacing();
       if (focusField && mode === 'text') fields[0].focus({ preventScroll: true });
     };
     if (reducedMotion) finish();
     else settleTimer = window.setTimeout(finish, 540);
+  }
+
+  function frontFacing() {
+    return yaw % 360 === 0;
   }
 
   function pickMode(chosen) {
@@ -110,14 +112,17 @@ export function createIdPage(motion, reducedMotion) {
   function point(event) {
     const bounds = space.getBoundingClientRect();
     return {
-      x: clamp((event.clientX - bounds.left) * canvas.width / bounds.width, 0, canvas.width),
-      y: clamp((event.clientY - bounds.top) * canvas.height / bounds.height, 0, canvas.height),
+      x: (event.clientX - bounds.left) * canvas.width / bounds.width,
+      y: (event.clientY - bounds.top) * canvas.height / bounds.height,
     };
   }
 
   function indicate(event) {
-    if (!interactive || rotating || (mode !== 'pen' && mode !== 'eraser') || event.pointerType === 'touch') return;
     const { x, y } = point(event);
+    const inside = x >= 0 && x <= canvas.width && y >= 0 && y <= canvas.height;
+    indicator.hidden = !inside || !interactive || rotating || !frontFacing() ||
+      gesture?.type === 'rotate' || (mode !== 'pen' && mode !== 'eraser') || event.pointerType === 'touch';
+    if (indicator.hidden) return;
     indicator.style.left = `${x / canvas.width * 100}%`;
     indicator.style.top = `${y / canvas.height * 100}%`;
     indicator.hidden = false;
@@ -155,25 +160,50 @@ export function createIdPage(motion, reducedMotion) {
     }
   }
 
-  space.addEventListener('pointerdown', event => {
-    if (!interactive || rotating || gesture || event.button !== 0 || mode === 'text') return;
+  function levelHover() {
+    if (!hoverTilt) return;
+    hoverTilt = false;
+    space.classList.add('card-dragging');
+    orient(yaw, 0);
+    void object.offsetWidth;
+    space.classList.remove('card-dragging');
+  }
+
+  page.addEventListener('pointerdown', event => {
+    if (!interactive || rotating || gesture || event.button !== 0 || event.target.closest('.id-toolbar, input')) return;
+    const onCard = space.contains(event.target);
+    if (onCard && mode === 'text' && frontFacing()) return;
     event.preventDefault();
-    space.setPointerCapture(event.pointerId);
-    if (mode) {
+    page.setPointerCapture(event.pointerId);
+    levelHover();
+    if (onCard && (mode === 'pen' || mode === 'eraser') && frontFacing()) {
       const where = point(event);
       gesture = { id: event.pointerId, last: where, type: 'ink' };
       indicate(event);
       pencil(where, where, true);
     } else {
+      indicator.hidden = true;
       gesture = { id: event.pointerId, start: point(event), angle: yaw, type: 'rotate' };
       space.classList.add('card-dragging');
+      fieldGroup.inert = true;
     }
   });
 
-  space.addEventListener('pointermove', event => {
-    indicate(event);
-    if (gesture?.id !== event.pointerId) return;
+  page.addEventListener('pointermove', event => {
+    if (gesture?.id !== event.pointerId) {
+      indicate(event);
+      if (space.contains(event.target) || event.target.closest('.id-toolbar')) {
+        levelHover();
+      } else if (interactive && !rotating && !gesture && !reducedMotion && event.pointerType === 'mouse') {
+        const where = point(event);
+        hoverTilt = true;
+        orient(yaw + clamp((where.x / canvas.width - .5) * 15, -10, 10),
+          clamp((.5 - where.y / canvas.height) * 12, -8, 8));
+      }
+      return;
+    }
     if (gesture.type === 'ink') {
+      indicate(event);
       const events = event.getCoalescedEvents?.();
       for (const sample of events?.length ? events : [event]) {
         const where = point(sample);
@@ -202,12 +232,15 @@ export function createIdPage(motion, reducedMotion) {
     }
   }
 
-  space.addEventListener('pointerup', end);
-  space.addEventListener('lostpointercapture', end);
-  space.addEventListener('pointercancel', end);
-  space.addEventListener('pointerleave', () => { indicator.hidden = true; });
+  page.addEventListener('pointerup', end);
+  page.addEventListener('lostpointercapture', end);
+  page.addEventListener('pointercancel', end);
+  page.addEventListener('pointerleave', () => {
+    indicator.hidden = true;
+    if (!gesture) levelHover();
+  });
   space.addEventListener('keydown', event => {
-    if (!interactive || mode || rotating || event.target !== space || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    if (!interactive || rotating || event.target !== space || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
     settle(yaw + (event.key === 'ArrowLeft' ? -180 : 180));
   });

@@ -364,7 +364,7 @@ async function openIdPage(parts) {
   history.pushState(state, '', cardHash);
   customizePage.page.hidden = true;
   stage.dataset.state = 'id-card';
-  idPage.reveal(customizePage.character);
+  await idPage.reveal(customizePage.character);
   await Promise.all([
     motion(leftDoor, [{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }], { duration: 710 }),
     motion(rightDoor, [{ transform: 'translateX(0) scaleX(-1)' }, { transform: 'translateX(100%) scaleX(-1)' }], { duration: 710 }),
@@ -379,7 +379,7 @@ async function showIdPage() {
   scene.hidden = true;
   dots.hidden = true;
   stage.dataset.state = 'id-card';
-  idPage.reveal(customizePage.character);
+  await idPage.reveal(customizePage.character);
   await idPage.play();
 }
 
