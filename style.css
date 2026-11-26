@@ -555,6 +555,7 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 
 .clay-hop { transform-origin: 50% 95%; }
 .safe-place-art {
+  filter: drop-shadow(0 5px 10px rgb(37 199 151 / .72));
   position: absolute;
   z-index: 1;
   left: 75px;
