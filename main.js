@@ -1,3 +1,4 @@
+import { createIdPage } from './id-card.js';
 import { createColorPage } from './color.js';
 import { createCustomizePage } from './customize.js';
 
@@ -19,6 +20,7 @@ doorsReady.catch(() => {});
 const continueButtons = document.querySelectorAll('.continue-hit');
 const colorHash = '#pii-color';
 const customizeHash = '#pii-customize';
+const cardHash = '#pii-id';
 const envelopeHit = document.querySelector('.envelope-hit');
 const letterHit = document.querySelector('.letter-hit');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,7 +36,8 @@ function motion(element, keyframes, options = {}) {
   return animation.finished;
 }
 const colorPage = createColorPage(motion, reducedMotion, color => openCustomizePage(color).catch(reportAssetError));
-const customizePage = createCustomizePage(motion, reducedMotion);
+const customizePage = createCustomizePage(motion, reducedMotion, parts => openIdPage(parts).catch(reportAssetError));
+const idPage = createIdPage(motion, reducedMotion);
 colorPage.ready.catch(() => {});
 
 new ResizeObserver(() => {
@@ -290,6 +293,10 @@ function closeDoors() {
 
 async function clearDoors() {
   await motion(doors, [{ opacity: 1 }, { opacity: 0 }], { duration: 480 });
+  hideDoors();
+}
+
+function hideDoors() {
   doors.hidden = true;
   for (const panel of [doors, leftDoor, rightDoor]) {
     panel.getAnimations().forEach(animation => animation.cancel());
@@ -323,7 +330,8 @@ async function showCustomizePage(color) {
   dots.hidden = true;
   colorPage.page.hidden = true;
   stage.dataset.state = 'customize';
-  customizePage.reveal(colorPage.getColor(color));
+  await customizePage.reveal(colorPage.getColor(color), history.state?.piiParts);
+  idPage.prepare().catch(() => {});
 }
 
 async function openCustomizePage(color) {
@@ -342,6 +350,39 @@ async function openCustomizePage(color) {
   await customizePage.play();
 }
 
+async function openIdPage(parts) {
+  if (stage.dataset.state !== 'customize') return;
+  stage.dataset.state = 'leaving-customize';
+  customizePage.page.inert = true;
+  await Promise.all([doorsReady, idPage.prepare()]);
+  await Promise.all([
+    closeDoors(),
+    motion(customizePage.page, [{ opacity: 1 }, { opacity: 0 }], { duration: 950, easing: 'ease-in-out' }),
+  ]);
+  const state = { ...history.state, piiParts: parts };
+  history.replaceState(state, '', customizeHash);
+  history.pushState(state, '', cardHash);
+  customizePage.page.hidden = true;
+  stage.dataset.state = 'id-card';
+  idPage.reveal(customizePage.character);
+  await Promise.all([
+    motion(leftDoor, [{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }], { duration: 710 }),
+    motion(rightDoor, [{ transform: 'translateX(0) scaleX(-1)' }, { transform: 'translateX(100%) scaleX(-1)' }], { duration: 710 }),
+    idPage.play(),
+  ]);
+  hideDoors();
+}
+
+async function showIdPage() {
+  await Promise.all([idPage.prepare(), customizePage.prepare(), colorPage.ready]);
+  await customizePage.reveal(colorPage.getColor(history.state?.piiColor), history.state?.piiParts, false);
+  scene.hidden = true;
+  dots.hidden = true;
+  stage.dataset.state = 'id-card';
+  idPage.reveal(customizePage.character);
+  await idPage.play();
+}
+
 function reportAssetError(error) {
   console.error('PIITOPIA assets could not load:', error);
 }
@@ -350,7 +391,9 @@ continueButtons.forEach(button => {
   button.addEventListener('click', () => openColorPage().catch(reportAssetError));
 });
 window.addEventListener('popstate', () => window.location.reload());
-if (location.hash === customizeHash) {
+if (location.hash === cardHash) {
+  showIdPage().catch(reportAssetError);
+} else if (location.hash === customizeHash) {
   showCustomizePage(history.state?.piiColor).then(customizePage.play).catch(reportAssetError);
 } else if (location.hash === colorHash) {
   showColorPage().then(colorPage.play).catch(reportAssetError);

@@ -33,7 +33,7 @@ function makeEyePair(index) {
   return pair;
 }
 
-export function connectEditor(page, bubbles, motion, reducedMotion) {
+export function connectEditor(page, bubbles, motion, reducedMotion, onSelection) {
   const editor = page.querySelector('.custom-editor');
   const tabs = [...editor.querySelectorAll('.editor-tabs button')];
   const titles = [...editor.querySelectorAll('[data-title]')];
@@ -46,7 +46,10 @@ export function connectEditor(page, bubbles, motion, reducedMotion) {
   let returnFocus;
   let drag;
   let appliedEyes;
+  const parts = {};
+  const requested = {};
   const face = page.querySelector('.custom-pii .pii-face');
+  const legs = page.querySelector('.custom-pii .pii-legs');
   const palette = page.querySelector('.hair-palette');
   const swatches = [...palette.querySelectorAll('button')];
   const hairLayer = document.createElement('span');
@@ -58,41 +61,77 @@ export function connectEditor(page, bubbles, motion, reducedMotion) {
   face.append(hairLayer, sparkleLayer);
   let selectedHair;
 
-  const emptyBoxes = eyeWidths.map(() => document.createElement('div'));
-  const eyeButtons = eyeWidths.map((_, index) => {
+  function optionButton(label, kind, artwork, choose) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'eye-option';
-    button.setAttribute('aria-label', `눈 ${index + 1}`);
+    button.className = kind;
+    button.setAttribute('aria-label', label);
     button.setAttribute('aria-pressed', 'false');
-    button.append(makeEyePair(index));
-    button.addEventListener('click', () => {
-      eyeButtons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
-      appliedEyes?.remove();
-      appliedEyes = makeEyePair(index);
-      appliedEyes.classList.add('face-eyes');
-      appliedEyes.dataset.eye = String(index + 1);
-      face.append(appliedEyes);
-    });
+    button.append(artwork);
+    button.addEventListener('click', choose);
     return button;
-  });
+  }
+
+  function markSelected(buttons, index) {
+    buttons.forEach((button, position) => button.setAttribute('aria-pressed', String(position === index)));
+  }
+
+  function record(category, value) {
+    parts[category] = value;
+    onSelection(parts);
+  }
+
+  const eyeButtons = eyeWidths.map((_, index) => optionButton(
+    `눈 ${index + 1}`, 'eye-option', makeEyePair(index), () => wearEyes(index),
+  ));
+
+  function wearEyes(index) {
+    markSelected(eyeButtons, index);
+    appliedEyes?.remove();
+    appliedEyes = makeEyePair(index);
+    appliedEyes.classList.add('face-eyes');
+    appliedEyes.dataset.eye = String(index + 1);
+    face.append(appliedEyes);
+    record('eye', index);
+  }
 
   const hairButtons = hairFits.map((_, index) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'hair-option';
-    button.setAttribute('aria-label', `헤어 ${index + 1}`);
-    button.setAttribute('aria-pressed', 'false');
     const color = index % swatches.length;
-    button.append(hairImage(index, color));
-    button.addEventListener('click', () => wearHair(index, color));
-    return button;
+    return optionButton(`헤어 ${index + 1}`, 'hair-option', hairImage(index, color), () => wearHair(index, color));
   });
+
+  function partImage(category, index) {
+    const image = new Image();
+    image.src = `./assets/customize/${category}-${index + 1}.png`;
+    image.alt = '';
+    image.draggable = false;
+    return image;
+  }
+
+  const otherButtons = Object.fromEntries([['cloth', '하의'], ['acc', '악세서리']].map(([category, label]) => [
+    category, [0, 1, 2].map(index => optionButton(
+      `${label} ${index + 1}`, 'hair-option part-option', partImage(category, index), () => wearPart(category, index),
+    )),
+  ]));
+
+  async function wearPart(category, index) {
+    requested[category] = index;
+    markSelected(otherButtons[category], index);
+    const image = partImage(category, index);
+    image.className = `pii-part part-${category}`;
+    image.dataset.variant = String(index + 1);
+    await image.decode();
+    if (requested[category] !== index) return;
+    const target = category === 'cloth' ? legs : face;
+    target.querySelector(`.part-${category}`)?.remove();
+    target.append(image);
+    record(category, index);
+  }
 
   async function wearHair(index, color, sparkle = false) {
     const selection = { index, color };
     selectedHair = selection;
-    hairButtons.forEach((button, position) => button.setAttribute('aria-pressed', String(position === index)));
+    markSelected(hairButtons, index);
     swatches.forEach((button, position) => button.setAttribute('aria-pressed', String(position === color)));
 
     const image = hairImage(index, color);
@@ -108,6 +147,7 @@ export function connectEditor(page, bubbles, motion, reducedMotion) {
 
     // Swap the decoded image in one paint, keeping the shared shadow on the layer.
     hairLayer.replaceChildren(image);
+    record('hair', selection);
     if (sparkle) {
       sparkleLayer.style.cssText = image.style.cssText;
       sparkleLayer.style.aspectRatio = `${image.naturalWidth} / ${image.naturalHeight}`;
@@ -138,7 +178,7 @@ export function connectEditor(page, bubbles, motion, reducedMotion) {
 
   scroll.addEventListener('scroll', updateThumb, { passive: true });
   thumb.addEventListener('pointerdown', event => {
-    if (drag || event.button !== 0) return;
+    if (drag || event.button !== 0 || !scrollRange()) return;
     event.preventDefault();
     thumb.focus({ preventScroll: true });
     const scale = track.getBoundingClientRect().height / track.clientHeight;
@@ -167,8 +207,8 @@ export function connectEditor(page, bubbles, motion, reducedMotion) {
 
   function choose(category) {
     if (category !== page.dataset.category) {
-      const options = { eye: eyeButtons, hair: hairButtons };
-      boxes.replaceChildren(...(options[category] ?? emptyBoxes));
+      const options = { eye: eyeButtons, hair: hairButtons, ...otherButtons };
+      boxes.replaceChildren(...options[category]);
       scroll.scrollTop = 0;
     }
     page.dataset.category = category;
@@ -234,4 +274,15 @@ export function connectEditor(page, bubbles, motion, reducedMotion) {
   editor.addEventListener('keydown', event => {
     if (event.key === 'Escape') close();
   });
+
+  async function restore(saved) {
+    if (!saved) return;
+    if (eyeButtons[saved.eye]) wearEyes(saved.eye);
+    await Promise.all([
+      hairButtons[saved.hair?.index] && swatches[saved.hair?.color] && wearHair(saved.hair.index, saved.hair.color),
+      ...Object.keys(otherButtons).map(category => otherButtons[category][saved[category]] && wearPart(category, saved[category])),
+    ]);
+  }
+
+  return { restore, selection: () => structuredClone(parts) };
 }

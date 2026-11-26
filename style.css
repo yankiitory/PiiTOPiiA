@@ -554,18 +554,190 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 }
 
 .clay-hop { transform-origin: 50% 95%; }
-.safe-place-art {
-  filter: drop-shadow(0 5px 10px rgb(37 199 151 / .72));
+
+.pii-character .pii-part {
   position: absolute;
-  z-index: 1;
-  left: 75px;
-  top: 300px;
-  width: 1770px;
+  width: var(--part-width);
+  left: var(--part-x, 50%);
+  top: var(--part-top);
+  transform: translateX(-50%);
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 380ms ease-out;
+  filter: drop-shadow(0 3px 6px rgb(139 103 198 / .26));
 }
-.plate-ready .safe-place-art { opacity: 1; }
+.part-cloth { --part-width: 82%; --part-top: 4%; z-index: 1; }
+.part-cloth[data-variant="2"] { --part-width: 94%; --part-top: 16%; }
+.part-cloth[data-variant="3"] { --part-top: -4%; }
+.part-acc { --part-width: 25%; --part-x: 78%; --part-top: 0%; z-index: 3; }
+.part-acc[data-variant="2"] { --part-width: 22%; --part-x: 83%; --part-top: -5%; }
+.part-acc[data-variant="3"] { --part-width: 66%; --part-x: 50%; --part-top: -17%; }
+
+.customize-complete {
+  position: absolute;
+  z-index: 6;
+  left: 737px;
+  top: 871px;
+  width: 531px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.customize-complete img { display: block; width: 100%; animation: decision-wobble 2.2s ease-in-out infinite; }
+.customize-page:has(.custom-editor:not([hidden])) .customize-complete { visibility: hidden; pointer-events: none; }
+
+@font-face {
+  font-family: 'Pii Floozy';
+  src: local('Floozy'), local('Floozy Regular');
+  font-display: swap;
+}
+
+.id-page { isolation: isolate; background: #d5fcfb; }
+.id-card-space {
+  position: absolute;
+  left: 310.5px;
+  top: 81px;
+  width: 1299px;
+  height: 792px;
+  perspective: 2150px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.id-card-space:focus-visible { outline: 3px dashed #8b5cc8; outline-offset: 8px; border-radius: 48px; }
+.card-dragging { cursor: grabbing; }
+.id-card-entry, .id-card-object, .id-card-side, .id-card-core {
+  position: absolute;
+  inset: 0;
+  border-radius: 42px;
+}
+.id-card-entry, .id-card-object, .id-card-core { transform-style: preserve-3d; }
+.id-card-entry { opacity: 0; }
+.id-card-object {
+  --shine-x: 50%;
+  --shine-light: .15;
+  transition: transform 520ms cubic-bezier(.22,.8,.27,1);
+}
+.card-dragging .id-card-object { transition: none; }
+.id-card-core {
+  background: linear-gradient(140deg,#c8b7dc,#faf1ff 46%,#9e8bae);
+}
+.id-card-core::before, .id-card-core::after {
+  content: '';
+  position: absolute;
+  top: 32px;
+  bottom: 32px;
+  width: 12px;
+  background: linear-gradient(90deg,#b099ca,#f5e6ff 58%,#bca2d4);
+}
+.id-card-core::before { left: -5px; transform: rotateY(-90deg); }
+.id-card-core::after { right: -5px; transform: rotateY(90deg); }
+.id-card-side {
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 14px 30px rgb(93 65 126 / .19);
+}
+.id-card-front { transform: translateZ(6px); }
+.id-card-back { transform: rotateY(180deg) translateZ(6px); }
+.id-card-art, .id-ink, .id-fields, .id-card-sheen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.id-card-sheen {
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent calc(var(--shine-x) - 23%),
+    rgb(255 255 255 / .74) var(--shine-x), transparent calc(var(--shine-x) + 22%));
+  opacity: var(--shine-light);
+  transition: opacity 120ms ease-out;
+}
+.id-card-art, .id-ink, .id-portrait, .id-fields { pointer-events: none; }
+
+.id-portrait {
+  position: absolute;
+  left: 3.45%;
+  top: 16.2%;
+  width: 33.85%;
+  height: 77.6%;
+  overflow: hidden;
+}
+.card-pii {
+  left: 18.5%;
+  top: 45.8%;
+  width: 64%;
+  height: auto;
+  aspect-ratio: 501 / 390;
+  opacity: 1;
+}
+.card-pii .pii-legs { left: 2%; top: 70%; width: 96%; }
+
+.id-field {
+  position: absolute;
+  right: 7.4%;
+  width: calc(92.6% - var(--line-start));
+  top: var(--line-top);
+  height: 7%;
+  padding: 4px 7px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  box-sizing: border-box;
+  color: #5e526e;
+  font: 36px/1 'Pii Floozy', 'Chalkboard SE', cursive;
+  user-select: text;
+}
+.id-name { --line-start: 55.5%; --line-top: 16.3%; }
+.id-birth { --line-start: 54.8%; --line-top: 30.5%; }
+.id-address { --line-start: 59.6%; --line-top: 44.4%; }
+.id-like { --line-start: 52.1%; --line-top: 58.7%; }
+.id-signature { --line-top: 75%; right: 30.1%; width: 27.4%; height: 15.5%; font-size: 44px; }
+.id-card-space[data-mode="text"] .id-field {
+  border-color: rgb(153 109 212 / .58);
+  background: rgb(255 252 255 / .62);
+  pointer-events: auto;
+}
+.id-field:focus { outline: 2px solid rgb(146 97 216 / .75); outline-offset: -1px; }
+.id-card-space:is([data-mode="pen"], [data-mode="eraser"]) { cursor: none; }
+.card-pencil-indicator {
+  position: absolute;
+  z-index: 3;
+  width: 9px;
+  height: 9px;
+  transform: translate(-50%, -50%);
+  border: 1.4px solid #796988;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .9);
+  pointer-events: none;
+}
+.id-card-space[data-mode="eraser"] .card-pencil-indicator { width: 32px; height: 32px; }
+html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden; }
+
+.id-toolbar {
+  position: absolute;
+  left: 671px;
+  top: 893px;
+  width: 578px;
+  height: 128px;
+  opacity: 0;
+}
+.id-toolbar-base { position: absolute; inset: 0; width: 100%; }
+.id-tool {
+  position: absolute;
+  top: 25px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.id-tool img { display: block; width: 100%; }
+.id-tool:not(.id-complete) { width: 78px; }
+.id-pen { left: 42px; }
+.id-text { left: 135px; }
+.id-eraser { left: 227px; }
+.id-complete { left: 318px; width: 224px; }
+.id-tool[aria-pressed="true"] { filter: drop-shadow(0 0 7px #a772e8); }
+.id-tool:active { transform: scale(.91); }
+.id-tool:disabled { visibility: visible; opacity: .5; }
 @media (prefers-reduced-motion: reduce) {
-  .safe-place-art { transition: none; }
+  .customize-complete img { animation: none; }
+  .id-card-object { transition: none; }
 }

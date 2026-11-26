@@ -2,7 +2,7 @@ import { createSkinLayer } from './color.js';
 import { paperReady } from './material.js';
 import { connectEditor } from './editor.js';
 
-export function createCustomizePage(motion, reducedMotion) {
+export function createCustomizePage(motion, reducedMotion, onComplete) {
   const page = document.querySelector('.customize-page');
   const lace = page.querySelector('.custom-lace');
   const plate = page.querySelector('.custom-plate');
@@ -11,7 +11,24 @@ export function createCustomizePage(motion, reducedMotion) {
   const fork = page.querySelector('.custom-fork');
   const bubbles = [...page.querySelectorAll('.custom-bubble')];
   let ready;
-  connectEditor(page, bubbles, motion, reducedMotion);
+  const complete = page.querySelector('.customize-complete');
+  const categories = bubbles.map(bubble => bubble.dataset.category);
+  let completing = false;
+  const editor = connectEditor(page, bubbles, motion, reducedMotion, parts => {
+    complete.hidden = !categories.every(category => Object.hasOwn(parts, category));
+  });
+
+  complete.addEventListener('click', async () => {
+    if (completing || complete.hidden) return;
+    completing = true;
+    await motion(complete, [
+      { transform: 'scale(1)' },
+      { transform: 'scale(.84,.82)', offset: .34 },
+      { transform: 'scale(1.06)', offset: .75 },
+      { transform: 'scale(1)' },
+    ], { duration: 340, fill: 'none' });
+    onComplete(editor.selection());
+  });
 
   function prepare() {
     ready ??= Promise.all([paperReady, ...[...page.querySelectorAll('img')].map(image => {
@@ -21,11 +38,12 @@ export function createCustomizePage(motion, reducedMotion) {
     return ready;
   }
 
-  function reveal(color) {
+  async function reveal(color, parts, visible = true) {
     for (const image of character.querySelectorAll('img')) {
       createSkinLayer(image)(color, color[3]);
     }
-    page.hidden = false;
+    await editor.restore(parts);
+    page.hidden = !visible;
   }
 
   function rise(element, delay, duration) {
@@ -62,5 +80,5 @@ export function createCustomizePage(motion, reducedMotion) {
     }
   }
 
-  return { prepare, reveal, play };
+  return { page, character, prepare, reveal, play };
 }
