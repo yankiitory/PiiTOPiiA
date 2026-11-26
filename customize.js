@@ -12,10 +12,10 @@ export function createCustomizePage(motion, reducedMotion, onComplete) {
   const bubbles = [...page.querySelectorAll('.custom-bubble')];
   let ready;
   const complete = page.querySelector('.customize-complete');
-  const categories = bubbles.map(bubble => bubble.dataset.category);
+  const requiredCategories = ['eye', 'hair'];
   let completing = false;
   const editor = connectEditor(page, bubbles, motion, reducedMotion, parts => {
-    complete.hidden = !categories.every(category => Object.hasOwn(parts, category));
+    complete.hidden = !requiredCategories.every(category => Object.hasOwn(parts, category));
   });
 
   complete.addEventListener('click', async () => {
