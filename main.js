@@ -37,7 +37,8 @@ function motion(element, keyframes, options = {}) {
 }
 const colorPage = createColorPage(motion, reducedMotion, color => openCustomizePage(color).catch(reportAssetError));
 const customizePage = createCustomizePage(motion, reducedMotion, parts => openIdPage(parts).catch(reportAssetError));
-const idPage = createIdPage(motion, reducedMotion);
+const menuHash = '#pii-menu';
+const idPage = createIdPage(motion, reducedMotion, () => openMenuPage().catch(reportAssetError));
 colorPage.ready.catch(() => {});
 
 new ResizeObserver(() => {
@@ -383,6 +384,37 @@ async function showIdPage() {
   await idPage.play();
 }
 
+async function showMenuPage() {
+  const { revealMenu } = await import('./menu.js');
+  scene.hidden = true;
+  dots.hidden = true;
+  stage.dataset.state = 'menu';
+  await revealMenu(customizePage.character);
+}
+
+async function openMenuPage() {
+  if (stage.dataset.state !== 'id-card') return;
+  stage.dataset.state = 'leaving-id';
+  await closeDoors();
+  history.pushState(history.state, '', menuHash);
+  document.querySelector('.id-page').hidden = true;
+  try {
+    await showMenuPage();
+  } finally {
+    await Promise.all([
+      motion(leftDoor, [{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }], { duration: 720 }),
+      motion(rightDoor, [{ transform: 'translateX(0) scaleX(-1)' }, { transform: 'translateX(100%) scaleX(-1)' }], { duration: 720 }),
+    ]);
+    hideDoors();
+  }
+}
+
+async function restoreMenuPage() {
+  await Promise.all([customizePage.prepare(), colorPage.ready]);
+  await customizePage.reveal(colorPage.getColor(history.state?.piiColor), history.state?.piiParts, false);
+  await showMenuPage();
+}
+
 function reportAssetError(error) {
   console.error('PIITOPIA assets could not load:', error);
 }
@@ -391,7 +423,9 @@ continueButtons.forEach(button => {
   button.addEventListener('click', () => openColorPage().catch(reportAssetError));
 });
 window.addEventListener('popstate', () => window.location.reload());
-if (location.hash === cardHash) {
+if (location.hash === menuHash) {
+  restoreMenuPage().catch(reportAssetError);
+} else if (location.hash === cardHash) {
   showIdPage().catch(reportAssetError);
 } else if (location.hash === customizeHash) {
   showCustomizePage(history.state?.piiColor).then(customizePage.play).catch(reportAssetError);

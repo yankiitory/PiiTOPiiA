@@ -10,7 +10,7 @@ const guideLetterEnds = [
   1108, 1181, 1223, 1270, 1327, 1391, 1438, 1487, 1538, 1589,
 ];
 
-export function createIdPage(motion, reducedMotion) {
+export function createIdPage(motion, reducedMotion, onComplete) {
   const page = document.querySelector('.id-page');
   const space = page.querySelector('.id-card-space');
   const entry = page.querySelector('.id-card-entry');
@@ -238,7 +238,17 @@ export function createIdPage(motion, reducedMotion) {
         { transform: 'scale(1)' },
       ], { duration: 470 });
     }
-    stamping = false;
+    const glow = document.createElement('div');
+    glow.className = 'id-finish-glow';
+    page.append(glow);
+    burst();
+    await Promise.all([
+      motion(toolbar, [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(160px)' }], { duration: 500 }),
+      motion(object, [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(175deg) rotateZ(-3deg)', offset: .48 },
+        { transform: 'rotateY(360deg)' }], { duration: 1450, easing: 'cubic-bezier(.45,.04,.2,1)' }),
+    ]);
+    await motion(glow, [{ opacity: 0 }, { opacity: 1 }], { duration: 530, easing: 'ease-in' });
+    onComplete();
   }
 
   function point(event, bounds = space.getBoundingClientRect()) {
@@ -392,6 +402,12 @@ export function createIdPage(motion, reducedMotion) {
   complete.addEventListener('click', () => {
     if (gesture || stamping || !stamp.hidden) return;
     stamping = true;
+    import('./world.js').then(module => module.loadWorld()).catch(() => {});
+    interactive = false;
+    toolbar.inert = true;
+    space.inert = true;
+    indicator.hidden = true;
+    levelHover();
     if (frontFacing() && !rotating) applyStamp();
     else settle(Math.round(yaw / 360) * 360, false, applyStamp);
   });
