@@ -493,6 +493,7 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   max-width: none;
   transform: translateX(-50%);
 }
+.pii-face:has([data-hair="10"]) > :is(img, canvas):first-child { clip-path: inset(4.5% 0 0); }
 .face-eyes { z-index: 2; }
 
 .palette-actions button span {
@@ -569,6 +570,14 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 .pii-face { z-index: 1; }
 /* The garment art uses the 810 × 214 leg canvas plus padding for oversized shoes. */
 .part-cloth { --part-width: 104.94%; --part-top: -13.08%; z-index: 1; }
+.part-cloth:is([data-variant="4"], [data-variant="6"], [data-variant="7"]) { --part-width: 109.38%; }
+/* Only the shins remain visible underneath these three pairs of shoes. */
+.pii-legs:has(> .part-cloth[data-variant="4"]) { --shoe-opening: 30.37%; }
+.pii-legs:has(> .part-cloth[data-variant="6"]) { --shoe-opening: 28.97%; }
+.pii-legs:has(> .part-cloth[data-variant="7"]) { --shoe-opening: 32.71%; }
+.pii-legs:has(> .part-cloth:is([data-variant="4"], [data-variant="6"], [data-variant="7"])) > :is(img, canvas):first-child {
+  clip-path: inset(0 0 calc(100% - var(--shoe-opening)) 0);
+}
 .part-acc { z-index: 3; }
 
 .customize-complete {
@@ -590,12 +599,6 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   font-display: swap;
 }
 
-@font-face {
-  font-family: 'Pii Rix Prince';
-  src: local('RixPrinceM'), local('RixPrince M'), local('Rix어린왕자 M');
-  font-display: swap;
-}
-
 .id-page { isolation: isolate; background: #d5fcfb; touch-action: none; }
 .id-npc, .id-guide, .id-rotate-hints {
   position: absolute;
@@ -609,41 +612,48 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   width: 545px;
   filter: drop-shadow(0 7px 11px #6cfadc) drop-shadow(0 8px 24px rgb(99 244 205 / .61));
 }
-.id-npc :is(video, img) { display: block; width: 100%; }
-.id-npc [hidden] { display: none; }
-.id-guide { z-index: 4; left: 102px; top: 17px; width: 1734px; }
-.id-guide img { display: block; width: 100%; }
-.id-guide-text {
-  position: absolute;
-  left: 35%;
-  top: 44%;
-  width: 58%;
-  transform: translateY(-50%);
-  margin: 0;
-  color: #43534f;
-  font: 37px/1.2 'Pii Rix Prince', 'Apple SD Gothic Neo', sans-serif;
-  white-space: pre;
-  text-align: center;
-  text-shadow: 0 0 5px #b6ffe6, 0 0 9px #80e5ca;
+.id-guide { z-index: 4; left: 102px; top: 17px; width: 1734px; aspect-ratio: 2698 / 304; }
+.id-guide img { display: block; position: absolute; }
+.id-guide-icon {
+  left: 0;
+  top: 0;
+  width: 17.05%;
+  transform-origin: 48% 60%;
+  animation: guide-icon-rock 3.4s ease-in-out infinite;
 }
-.id-guide-text span { opacity: 0; animation: guide-letter 80ms step-start forwards; }
-.id-guide-text.guide-typed { animation: guide-wiggle 3.5s ease-in-out infinite; }
-.id-guide-text.guide-typed span { opacity: 1; animation: none; }
-@keyframes guide-letter { from { opacity: 0; } to { opacity: 1; } }
+.id-guide-bubble { right: 0; top: 0; width: 82.95%; }
+.id-guide-text {
+  left: 34.9%;
+  top: 43%;
+  width: 59%;
+  transform: translateY(-50%);
+  clip-path: inset(0 100% 0 0);
+}
+.id-guide-text.guide-typed {
+  clip-path: none;
+  animation: guide-wiggle 3.5s ease-in-out infinite;
+}
+@keyframes guide-icon-rock {
+  0%, 100% { transform: rotate(-2.2deg); }
+  50% { transform: rotate(2.6deg); }
+}
 @keyframes guide-wiggle {
   0%, 100% { transform: translateY(-50%) scale(1); }
   35% { transform: translateY(-53%) scale(1.012, .968) rotate(-.35deg); }
   70% { transform: translateY(-47%) scale(.993, 1.045) rotate(.32deg); }
 }
+@media (prefers-reduced-motion: reduce) {
+  .id-guide-icon, .id-guide-text.guide-typed { animation: none; }
+}
 .id-rotate-hints { inset: 0; z-index: 2; }
 .id-rotate-hints img {
   position: absolute;
-  top: 438px;
-  width: 153px;
+  top: 408px;
+  width: 191px;
   filter: drop-shadow(0 0 12px rgb(82 213 182 / .61));
 }
-.id-rotate-left { left: 63px; }
-.id-rotate-right { right: 63px; transform: scaleX(-1); }
+.id-rotate-left { left: 47px; }
+.id-rotate-right { right: 47px; transform: scaleX(-1); }
 .id-card-space {
   position: absolute;
   z-index: 3;

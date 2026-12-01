@@ -3,7 +3,12 @@ import { showSparkles } from './color.js';
 const pencilRadius = 2.6;
 const eraserRadius = 16;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-const guideMessage = '멋진 pii가 완성되었네! 입주에 필요한 ID CARD를 자유롭게 작성해봐 ♫';
+// Right edges of the letters in the 1589px speech artwork.
+const guideLetterEnds = [
+  54, 104, 149, 163, 178, 235, 276, 344, 386, 438, 474, 506,
+  570, 612, 673, 737, 778, 808, 839, 914, 961, 996, 1024, 1066,
+  1108, 1181, 1223, 1270, 1327, 1391, 1438, 1487, 1538, 1589,
+];
 
 export function createIdPage(motion, reducedMotion) {
   const page = document.querySelector('.id-page');
@@ -19,8 +24,6 @@ export function createIdPage(motion, reducedMotion) {
   const guideText = guide.querySelector('.id-guide-text');
   const rotateHints = page.querySelector('.id-rotate-hints');
   const npc = page.querySelector('.id-npc');
-  const npcVideo = npc.querySelector('video');
-  const npcFallback = npc.querySelector('img');
   const tools = [...toolbar.querySelectorAll('[data-mode]')];
   const fields = [...page.querySelectorAll('.id-field')];
   const fieldGroup = page.querySelector('.id-fields');
@@ -41,34 +44,22 @@ export function createIdPage(motion, reducedMotion) {
   let stamping = false;
 
   function prepare() {
-    if (!ready) {
-      npcVideo.preload = 'auto';
-      npcVideo.src = './assets/card/npc.webm';
-      ready = Promise.all([...page.querySelectorAll('img[data-src]')].map(image => {
-        image.src = image.dataset.src;
-        return image.decode();
-      }));
-    }
+    ready ??= Promise.all([...page.querySelectorAll('img[data-src]')].map(image => {
+      image.src = reducedMotion && image.dataset.still ? image.dataset.still : image.dataset.src;
+      return image.decode();
+    }));
     return ready;
   }
 
-  function animateGuide() {
-    if (reducedMotion) {
-      guideText.textContent = guideMessage;
-      return;
+  async function animateGuide() {
+    if (!reducedMotion) {
+      const frames = [0, ...guideLetterEnds, guideText.naturalWidth].map(end => ({
+        clipPath: `inset(0 ${(1 - end / guideText.naturalWidth) * 100}% 0 0)`,
+        easing: 'step-end',
+      }));
+      await motion(guideText, frames, { duration: 1770, easing: 'linear' });
     }
-    // Lay out the whole line at once so typing never shifts letters already on screen.
-    guideText.setAttribute('aria-label', guideMessage);
-    [...guideMessage].forEach((letter, index) => {
-      const character = document.createElement('span');
-      character.textContent = letter;
-      character.setAttribute('aria-hidden', 'true');
-      character.style.animationDelay = `${index * 41}ms`;
-      guideText.append(character);
-    });
-    guideText.lastElementChild.addEventListener('animationend', () => {
-      guideText.classList.add('guide-typed');
-    }, { once: true });
+    guideText.classList.add('guide-typed');
   }
 
   async function reveal(character) {
@@ -123,13 +114,6 @@ export function createIdPage(motion, reducedMotion) {
       { opacity: 1, transform: 'translateY(0) rotateX(0) rotateY(0) rotateZ(0) scale(1)' },
     ], { duration: 2100 });
     interactive = true;
-    if (!reducedMotion) {
-      npcVideo.play().catch(() => {
-        npcFallback.src = './assets/card/npc.webp';
-        npcVideo.hidden = true;
-        npcFallback.hidden = false;
-      });
-    }
     await Promise.all([
       motion(toolbar, [
         { opacity: 0, transform: 'translateY(26px) scale(.92)' },
@@ -196,19 +180,40 @@ export function createIdPage(motion, reducedMotion) {
     complete.disabled = !inks.some(ink => ink.hasInk) && !fields.some(field => field.value.trim());
   }
 
+  function stampBurst() {
+    showSparkles(stampStars, motion, reducedMotion);
+    const colors = ['#ffeaa3', '#9cf7d7', '#fbbbf7', '#cdb5ff'];
+    for (let index = 0; index < 8; index += 1) {
+      const angle = (index / 8 + .035) * 2 * Math.PI;
+      const x = Math.cos(angle);
+      const y = Math.sin(angle);
+      const star = document.createElement('i');
+      star.style.cssText = `left:${50 + 17 * x}%;top:${57 + 20 * y}%;--star-size:${index % 2 ? 30 : 44}px;--star-color:${colors[index % colors.length]}`;
+      stampStars.append(star);
+      motion(star, [
+        { opacity: 0, transform: 'translate(-50%, -50%) scale(.18) rotate(-20deg)' },
+        { opacity: 1, transform: `translate(-50%, -50%) translate(${x * 47}px,${y * 42}px) scale(1.18) rotate(14deg)`, offset: .27 },
+        { opacity: 0, transform: `translate(-50%, -50%) translate(${x * 109}px,${y * 81 - 21}px) scale(.3) rotate(44deg)` },
+      ], { duration: 745, delay: index % 3 * 42, fill: 'both' }).then(() => star.remove());
+    }
+  }
+
   async function applyStamp() {
     stamp.hidden = false;
     if (!reducedMotion) {
       await motion(stamp, [
-        { opacity: 0, transform: 'translateY(-38px) scale(1.75) rotate(-13deg)' },
-        { opacity: 1, transform: 'translateY(0) scale(.94, .86) rotate(0)' },
-      ], { duration: 170, easing: 'cubic-bezier(.55,.05,.87,.65)' });
-      showSparkles(stampStars, motion, reducedMotion);
+        { opacity: 0, transform: 'translateY(-64px) scale(1.6) rotate(-12deg)', easing: 'ease-out' },
+        { opacity: .94, transform: 'translateY(-43px) scale(1.48) rotate(-9deg)', offset: .52, easing: 'cubic-bezier(.53,.09,.83,.55)' },
+        { opacity: 1, transform: 'translateY(0) scale(1.09, .83) rotate(0)' },
+      ], { duration: 425 });
+      stampBurst();
       await motion(stamp, [
-        { transform: 'scale(.94, .86)' },
-        { transform: 'scale(1.04, 1.035)', offset: .54 },
+        { transform: 'scale(1.09, .83)' },
+        { transform: 'scale(1.075, .86)', offset: .17 },
+        { transform: 'translateY(-6px) scale(.97, 1.075)', offset: .52 },
+        { transform: 'scale(1.025, .98)', offset: .78 },
         { transform: 'scale(1)' },
-      ], { duration: 260 });
+      ], { duration: 470 });
     }
     stamping = false;
   }
