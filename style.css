@@ -614,7 +614,7 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 .id-npc {
   z-index: 1;
   right: -23px;
-  bottom: 0;
+  bottom: -34px;
   width: 604px;
 }
 .id-guide { z-index: 4; left: 102px; top: 17px; width: 1734px; aspect-ratio: 2698 / 304; }
