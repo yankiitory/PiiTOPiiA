@@ -493,7 +493,6 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   max-width: none;
   transform: translateX(-50%);
 }
-.pii-face:has([data-hair="10"]) > :is(img, canvas):first-child { clip-path: inset(4.5% 0 0); }
 .face-eyes { z-index: 2; }
 
 .palette-actions button span {
