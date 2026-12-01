@@ -164,7 +164,7 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   70% { transform: scaleX(.97) scaleY(1.06) rotate(1deg); }
 }
 .color-sparkles { position: absolute; left: 564px; top: 301px; width: 792px; height: 572px; pointer-events: none; }
-.color-sparkles i, .hair-sparkles i {
+.color-sparkles i, .hair-sparkles i, .id-stamp-stars i {
   position: absolute;
   width: var(--star-size);
   aspect-ratio: 1;
@@ -274,6 +274,7 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 }
 .editor-active :is(.custom-lace, .custom-plate, .custom-pii) { translate: -480px 24px; }
 .editor-active .custom-pii { scale: 1.11; }
+.editor-active .custom-pii:has([data-hair="8"]) { scale: 1; }
 
 .custom-bubble {
   border: 0;
@@ -564,12 +565,11 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   pointer-events: none;
   filter: drop-shadow(0 3px 6px rgb(139 103 198 / .26));
 }
-.part-cloth { --part-width: 82%; --part-top: 4%; z-index: 1; }
-.part-cloth[data-variant="2"] { --part-width: 94%; --part-top: 16%; }
-.part-cloth[data-variant="3"] { --part-top: -4%; }
-.part-acc { --part-width: 25%; --part-x: 78%; --part-top: 0%; z-index: 3; }
-.part-acc[data-variant="2"] { --part-width: 22%; --part-x: 83%; --part-top: -5%; }
-.part-acc[data-variant="3"] { --part-width: 66%; --part-x: 50%; --part-top: -17%; }
+.pii-legs { z-index: 0; }
+.pii-face { z-index: 1; }
+/* The garment art uses the 810 × 214 leg canvas plus padding for oversized shoes. */
+.part-cloth { --part-width: 104.94%; --part-top: -13.08%; z-index: 1; }
+.part-acc { z-index: 3; }
 
 .customize-complete {
   position: absolute;
@@ -590,13 +590,67 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Pii Rix Prince';
+  src: local('RixPrinceM'), local('RixPrince M'), local('Rix어린왕자 M');
+  font-display: swap;
+}
+
 .id-page { isolation: isolate; background: #d5fcfb; touch-action: none; }
+.id-npc, .id-guide, .id-rotate-hints {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.id-npc {
+  z-index: 1;
+  right: -65px;
+  bottom: -113px;
+  width: 545px;
+  filter: drop-shadow(0 7px 11px #6cfadc) drop-shadow(0 8px 24px rgb(99 244 205 / .61));
+}
+.id-npc :is(video, img) { display: block; width: 100%; }
+.id-npc [hidden] { display: none; }
+.id-guide { z-index: 4; left: 102px; top: 17px; width: 1734px; }
+.id-guide img { display: block; width: 100%; }
+.id-guide-text {
+  position: absolute;
+  left: 35%;
+  top: 44%;
+  width: 58%;
+  transform: translateY(-50%);
+  margin: 0;
+  color: #43534f;
+  font: 37px/1.2 'Pii Rix Prince', 'Apple SD Gothic Neo', sans-serif;
+  white-space: pre;
+  text-align: center;
+  text-shadow: 0 0 5px #b6ffe6, 0 0 9px #80e5ca;
+}
+.id-guide-text span { opacity: 0; animation: guide-letter 80ms step-start forwards; }
+.id-guide-text.guide-typed { animation: guide-wiggle 3.5s ease-in-out infinite; }
+.id-guide-text.guide-typed span { opacity: 1; animation: none; }
+@keyframes guide-letter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes guide-wiggle {
+  0%, 100% { transform: translateY(-50%) scale(1); }
+  35% { transform: translateY(-53%) scale(1.012, .968) rotate(-.35deg); }
+  70% { transform: translateY(-47%) scale(.993, 1.045) rotate(.32deg); }
+}
+.id-rotate-hints { inset: 0; z-index: 2; }
+.id-rotate-hints img {
+  position: absolute;
+  top: 438px;
+  width: 153px;
+  filter: drop-shadow(0 0 12px rgb(82 213 182 / .61));
+}
+.id-rotate-left { left: 63px; }
+.id-rotate-right { right: 63px; transform: scaleX(-1); }
 .id-card-space {
   position: absolute;
-  left: 310.5px;
-  top: 81px;
-  width: 1299px;
-  height: 792px;
+  z-index: 3;
+  left: 367.5px;
+  top: 203px;
+  width: 1185px;
+  aspect-ratio: 1299 / 792;
   perspective: 2150px;
   touch-action: none;
   user-select: none;
@@ -659,6 +713,20 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   transition: opacity 120ms ease-out;
 }
 .id-card-art, .id-ink, .id-portrait, .id-fields { pointer-events: none; }
+.id-stamp, .id-stamp-stars { position: absolute; pointer-events: none; }
+.id-stamp {
+  left: 20.8%;
+  top: 71%;
+  width: 16.2%;
+  transform-origin: 50% 70%;
+}
+.id-stamp-stars {
+  left: 17%;
+  top: 69%;
+  width: 23%;
+  height: 22%;
+  filter: drop-shadow(0 0 4px #fff) drop-shadow(0 1px 7px #b08af0);
+}
 
 .id-portrait {
   position: absolute;
@@ -680,6 +748,7 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   opacity: 1;
 }
 .card-pii .pii-legs { left: 2%; top: 70%; width: 96%; }
+.card-pii:has([data-hair="8"]) { scale: .74; transform-origin: 50% 90%; }
 
 .id-field {
   position: absolute;
@@ -723,27 +792,27 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 
 .id-toolbar {
   position: absolute;
+  z-index: 4;
   left: 671px;
-  top: 893px;
+  top: 935px;
   width: 578px;
   height: 128px;
   opacity: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 78px) 224px;
+  gap: 12px;
+  place-content: center;
+  align-items: center;
 }
-.id-toolbar-base { position: absolute; inset: 0; width: 100%; }
+.id-toolbar-base { position: absolute; inset: 0; width: 100%; opacity: .9; }
 .id-tool {
-  position: absolute;
-  top: 25px;
+  position: relative;
   border: 0;
   padding: 0;
   background: transparent;
 }
-.id-tool img { display: block; width: 100%; }
-.id-tool:not(.id-complete) { width: 78px; }
-.id-pen { left: 42px; }
-.id-text { left: 135px; }
-.id-eraser { left: 227px; }
-.id-complete { left: 318px; width: 224px; }
-.id-tool[aria-pressed="true"] { filter: drop-shadow(0 0 7px #a772e8); }
+.id-tool img { display: block; width: 100%; filter: contrast(.94) brightness(1.02); }
+.id-tool[aria-pressed="true"] { filter: drop-shadow(0 0 4px rgb(167 114 232 / .52)); }
 .id-tool:active { transform: scale(.91); }
 .id-tool:disabled { visibility: visible; opacity: .5; }
 @media (prefers-reduced-motion: reduce) {
@@ -766,7 +835,7 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
   }
 }
 
-.id-card-effects { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.id-card-effects { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 .id-card-effects span {
   position: absolute;
   line-height: 1;

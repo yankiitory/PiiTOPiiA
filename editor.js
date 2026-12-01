@@ -6,9 +6,16 @@ const eyeHeights = [66, 66, 67, 67, 65, 62, 64, 62, 63, 65, 62, 62];
 
 // Width and vertical offset are relative to Pii's face rather than the option box.
 const hairFits = [
-  [162, -31], [109, -8], [121, -16], [125, -17],
-  [142, -38], [180, -34], [124, -43, 55], [185, -42],
-  [114, -24], [105, -20], [118, -28], [106, -17],
+  [162, -31], [116, -15], [121, -16], [125, -17],
+  [142, -38], [180, -34], [149, -63, 60], [207, -50],
+  [146, -36], [101, -4], [144, -34], [106, -17],
+];
+
+// Width, center and top are percentages of the face bounds.
+const accessoryFits = [
+  [94, 50, -29], [62, 78, -8], [31, 78, 70], [86, 50, 39],
+  [39, 80, 1], [85, 50, -41], [35, 75, 8], [35, 77, 10],
+  [37, 66, 83], [31, 76, 5], [101, 50, 0],
 ];
 
 function hairImage(index, color) {
@@ -100,17 +107,18 @@ export function connectEditor(page, bubbles, motion, reducedMotion, onSelection)
     return optionButton(`헤어 ${index + 1}`, 'hair-option', hairImage(index, color), () => wearHair(index, color));
   });
 
-  function partImage(category, index) {
+  function partImage(category, index, thumbnail = false) {
     const image = new Image();
-    image.src = `./assets/customize/${category}-${index + 1}.png`;
+    const sheet = category === 'cloth' && thumbnail ? 'cloth-option' : category;
+    image.src = `./assets/customize/${sheet}-${index + 1}.png`;
     image.alt = '';
     image.draggable = false;
     return image;
   }
 
-  const otherButtons = Object.fromEntries([['cloth', '하의'], ['acc', '악세서리']].map(([category, label]) => [
-    category, [0, 1, 2].map(index => optionButton(
-      `${label} ${index + 1}`, 'hair-option part-option', partImage(category, index), () => wearPart(category, index),
+  const otherButtons = Object.fromEntries([['cloth', '하의', 8], ['acc', '악세서리', accessoryFits.length]].map(([category, label, count]) => [
+    category, Array.from({ length: count }, (_, index) => optionButton(
+      `${label} ${index + 1}`, 'hair-option part-option', partImage(category, index, true), () => wearPart(category, index),
     )),
   ]));
 
@@ -120,6 +128,12 @@ export function connectEditor(page, bubbles, motion, reducedMotion, onSelection)
     const image = partImage(category, index);
     image.className = `pii-part part-${category}`;
     image.dataset.variant = String(index + 1);
+    if (category === 'acc') {
+      const [width, center, top] = accessoryFits[index];
+      image.style.setProperty('--part-width', `${width}%`);
+      image.style.setProperty('--part-x', `${center}%`);
+      image.style.setProperty('--part-top', `${top}%`);
+    }
     await image.decode();
     if (requested[category] !== index) return;
     const target = category === 'cloth' ? legs : face;

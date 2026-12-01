@@ -1,6 +1,9 @@
+import { showSparkles } from './color.js';
+
 const pencilRadius = 2.6;
 const eraserRadius = 16;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const guideMessage = '멋진 pii가 완성되었네! 입주에 필요한 ID CARD를 자유롭게 작성해봐 ♫';
 
 export function createIdPage(motion, reducedMotion) {
   const page = document.querySelector('.id-page');
@@ -10,6 +13,14 @@ export function createIdPage(motion, reducedMotion) {
   const portrait = page.querySelector('.id-portrait');
   const toolbar = page.querySelector('.id-toolbar');
   const complete = page.querySelector('.id-complete');
+  const stamp = page.querySelector('.id-stamp');
+  const stampStars = page.querySelector('.id-stamp-stars');
+  const guide = page.querySelector('.id-guide');
+  const guideText = guide.querySelector('.id-guide-text');
+  const rotateHints = page.querySelector('.id-rotate-hints');
+  const npc = page.querySelector('.id-npc');
+  const npcVideo = npc.querySelector('video');
+  const npcFallback = npc.querySelector('img');
   const tools = [...toolbar.querySelectorAll('[data-mode]')];
   const fields = [...page.querySelectorAll('.id-field')];
   const fieldGroup = page.querySelector('.id-fields');
@@ -27,13 +38,37 @@ export function createIdPage(motion, reducedMotion) {
   let rotating = false;
   let settleTimer;
   let hoverTilt = false;
+  let stamping = false;
 
   function prepare() {
-    ready ??= Promise.all([...page.querySelectorAll('img')].map(image => {
-      image.src = image.dataset.src;
-      return image.decode();
-    }));
+    if (!ready) {
+      npcVideo.preload = 'auto';
+      npcVideo.src = './assets/card/npc.webm';
+      ready = Promise.all([...page.querySelectorAll('img[data-src]')].map(image => {
+        image.src = image.dataset.src;
+        return image.decode();
+      }));
+    }
     return ready;
+  }
+
+  function animateGuide() {
+    if (reducedMotion) {
+      guideText.textContent = guideMessage;
+      return;
+    }
+    // Lay out the whole line at once so typing never shifts letters already on screen.
+    guideText.setAttribute('aria-label', guideMessage);
+    [...guideMessage].forEach((letter, index) => {
+      const character = document.createElement('span');
+      character.textContent = letter;
+      character.setAttribute('aria-hidden', 'true');
+      character.style.animationDelay = `${index * 41}ms`;
+      guideText.append(character);
+    });
+    guideText.lastElementChild.addEventListener('animationend', () => {
+      guideText.classList.add('guide-typed');
+    }, { once: true });
   }
 
   async function reveal(character) {
@@ -88,11 +123,28 @@ export function createIdPage(motion, reducedMotion) {
       { opacity: 1, transform: 'translateY(0) rotateX(0) rotateY(0) rotateZ(0) scale(1)' },
     ], { duration: 2100 });
     interactive = true;
-    await motion(toolbar, [
-      { opacity: 0, transform: 'translateY(26px) scale(.92)' },
-      { opacity: 1, transform: 'translateY(0) scale(1)' },
-    ], { duration: 390 });
-    toolbar.inert = false;
+    if (!reducedMotion) {
+      npcVideo.play().catch(() => {
+        npcFallback.src = './assets/card/npc.webp';
+        npcVideo.hidden = true;
+        npcFallback.hidden = false;
+      });
+    }
+    await Promise.all([
+      motion(toolbar, [
+        { opacity: 0, transform: 'translateY(26px) scale(.92)' },
+        { opacity: 1, transform: 'translateY(0) scale(1)' },
+      ], { duration: 390 }).then(() => { toolbar.inert = false; }),
+      motion(guide, [
+        { opacity: 0, transform: 'translateY(-14px) scale(.96)' },
+        { opacity: 1, transform: 'translateY(0) scale(1)' },
+      ], { duration: 390 }).then(animateGuide),
+      motion(rotateHints, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 80 }),
+      motion(npc, [
+        { opacity: 0, transform: 'translate(32px, 45px) scale(.93)' },
+        { opacity: 1, transform: 'translate(0, 0) scale(1)' },
+      ], { duration: 580, delay: 70 }),
+    ]);
   }
 
   function orient(angle, pitch) {
@@ -103,7 +155,7 @@ export function createIdPage(motion, reducedMotion) {
     object.style.setProperty('--shine-light', String(.25 + Math.min(.43, Math.abs(yawLight) * .38 + Math.abs(pitchLight) * .38)));
   }
 
-  function settle(angle, focusField = false) {
+  function settle(angle, focusField = false, onSettled) {
     window.clearTimeout(settleTimer);
     rotating = true;
     space.classList.remove('card-dragging');
@@ -114,6 +166,7 @@ export function createIdPage(motion, reducedMotion) {
       rotating = false;
       fieldGroup.inert = !frontFacing();
       if (focusField && mode === 'text') fields[0].focus({ preventScroll: true });
+      onSettled?.();
     };
     if (reducedMotion) finish();
     else settleTimer = window.setTimeout(finish, 540);
@@ -141,6 +194,23 @@ export function createIdPage(motion, reducedMotion) {
 
   function updateComplete() {
     complete.disabled = !inks.some(ink => ink.hasInk) && !fields.some(field => field.value.trim());
+  }
+
+  async function applyStamp() {
+    stamp.hidden = false;
+    if (!reducedMotion) {
+      await motion(stamp, [
+        { opacity: 0, transform: 'translateY(-38px) scale(1.75) rotate(-13deg)' },
+        { opacity: 1, transform: 'translateY(0) scale(.94, .86) rotate(0)' },
+      ], { duration: 170, easing: 'cubic-bezier(.55,.05,.87,.65)' });
+      showSparkles(stampStars, motion, reducedMotion);
+      await motion(stamp, [
+        { transform: 'scale(.94, .86)' },
+        { transform: 'scale(1.04, 1.035)', offset: .54 },
+        { transform: 'scale(1)' },
+      ], { duration: 260 });
+    }
+    stamping = false;
   }
 
   function point(event) {
@@ -205,7 +275,7 @@ export function createIdPage(motion, reducedMotion) {
   }
 
   page.addEventListener('pointerdown', event => {
-    if (!interactive || rotating || gesture || event.button !== 0 || event.target.closest('.id-toolbar, input')) return;
+    if (!interactive || rotating || stamping || gesture || event.button !== 0 || event.target.closest('.id-toolbar, input')) return;
     const onCard = space.contains(event.target);
     if (onCard && mode === 'text' && frontFacing()) return;
     event.preventDefault();
@@ -280,14 +350,20 @@ export function createIdPage(motion, reducedMotion) {
     if (!gesture) levelHover();
   });
   space.addEventListener('keydown', event => {
-    if (!interactive || rotating || event.target !== space || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    if (!interactive || rotating || stamping || event.target !== space || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
     burst();
     settle(yaw + (event.key === 'ArrowLeft' ? -180 : 180));
   });
   tools.forEach(tool => tool.addEventListener('click', () => {
-    if (!gesture) pickMode(tool.dataset.mode);
+    if (!gesture && !stamping) pickMode(tool.dataset.mode);
   }));
+  complete.addEventListener('click', () => {
+    if (gesture || stamping || !stamp.hidden) return;
+    stamping = true;
+    if (frontFacing() && !rotating) applyStamp();
+    else settle(Math.round(yaw / 360) * 360, false, applyStamp);
+  });
   fields.forEach(field => field.addEventListener('input', updateComplete));
 
   return { prepare, reveal, play };

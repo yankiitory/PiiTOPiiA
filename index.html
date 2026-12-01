@@ -170,6 +170,18 @@
         </section>
         <section class="scene id-page" aria-label="Pii ID 카드" hidden>
           <div class="dots customize-dots" aria-hidden="true"></div>
+          <div class="id-npc" aria-hidden="true">
+            <video muted loop playsinline disablepictureinpicture></video>
+            <img alt="" hidden>
+          </div>
+          <div class="id-guide">
+            <img data-src="./assets/card/guide.png" alt="" draggable="false">
+            <p class="id-guide-text"></p>
+          </div>
+          <div class="id-rotate-hints" aria-hidden="true">
+            <img class="id-rotate-left" data-src="./assets/card/rotate.png" alt="" draggable="false">
+            <img class="id-rotate-right" data-src="./assets/card/rotate.png" alt="" draggable="false">
+          </div>
           <div class="id-card-space" tabindex="0" aria-label="ID 카드. 드래그하거나 방향키로 앞뒤 보기">
             <div class="id-card-entry">
               <div class="id-card-object">
@@ -184,7 +196,9 @@
                     <input class="id-field id-address" type="text" aria-label="주소" maxlength="28" autocomplete="off" readonly tabindex="-1">
                     <input class="id-field id-like" type="text" aria-label="좋아하는 것" maxlength="30" autocomplete="off" readonly tabindex="-1">
                   </div>
+                  <img class="id-stamp" data-src="./assets/card/stamp.png" alt="Pii 도장" draggable="false" hidden>
                   <div class="id-card-sheen"></div>
+                  <div class="id-stamp-stars" aria-hidden="true"></div>
                 </div>
                 <div class="id-card-side id-card-back">
                   <img class="id-card-art" data-src="./assets/card/back.png" alt="" draggable="false">
