@@ -15,6 +15,7 @@ export function createIdPage(motion, reducedMotion) {
   const space = page.querySelector('.id-card-space');
   const entry = page.querySelector('.id-card-entry');
   const object = page.querySelector('.id-card-object');
+  const glints = object.querySelectorAll('.id-card-glint');
   const portrait = page.querySelector('.id-portrait');
   const toolbar = page.querySelector('.id-toolbar');
   const complete = page.querySelector('.id-complete');
@@ -41,6 +42,8 @@ export function createIdPage(motion, reducedMotion) {
   let rotating = false;
   let settleTimer;
   let hoverTilt = false;
+  let orientationFrame = 0;
+  let nextAngle, nextPitch;
   let stamping = false;
 
   function prepare() {
@@ -135,12 +138,32 @@ export function createIdPage(motion, reducedMotion) {
     object.style.transform = `rotateX(${pitch}deg) rotateY(${angle}deg)`;
     const yawLight = Math.sin(angle * Math.PI / 180);
     const pitchLight = Math.sin(pitch * Math.PI / 180);
-    object.style.setProperty('--shine-x', `${50 + yawLight * 34 + pitchLight * 22}%`);
-    object.style.setProperty('--shine-light', String(.25 + Math.min(.43, Math.abs(yawLight) * .38 + Math.abs(pitchLight) * .38)));
+    const shift = yawLight * 34 + pitchLight * 22;
+    const opacity = .25 + Math.min(.43, Math.abs(yawLight) * .38 + Math.abs(pitchLight) * .38);
+    for (const glint of glints) {
+      glint.style.transform = `translate3d(${shift}%, 0, 0)`;
+      glint.style.opacity = opacity;
+    }
+  }
+
+  function queueOrientation(angle, pitch) {
+    nextAngle = angle;
+    nextPitch = pitch;
+    if (orientationFrame) return;
+    orientationFrame = requestAnimationFrame(() => {
+      orientationFrame = 0;
+      orient(nextAngle, nextPitch);
+    });
+  }
+
+  function cancelOrientation() {
+    cancelAnimationFrame(orientationFrame);
+    orientationFrame = 0;
   }
 
   function settle(angle, focusField = false, onSettled) {
     window.clearTimeout(settleTimer);
+    cancelOrientation();
     rotating = true;
     space.classList.remove('card-dragging');
     orient(angle, 0);
@@ -218,8 +241,7 @@ export function createIdPage(motion, reducedMotion) {
     stamping = false;
   }
 
-  function point(event) {
-    const bounds = space.getBoundingClientRect();
+  function point(event, bounds = space.getBoundingClientRect()) {
     return {
       x: (event.clientX - bounds.left) * canvas.width / bounds.width,
       y: (event.clientY - bounds.top) * canvas.height / bounds.height,
@@ -265,14 +287,17 @@ export function createIdPage(motion, reducedMotion) {
         const y = from.y + (to.y - from.y) * t;
         context.fillRect(x + (Math.random() - .5) * 6, y + (Math.random() - .5) * 6, 1, 1);
       }
-      ink.hasInk = true;
-      updateComplete();
+      if (!ink.hasInk) {
+        ink.hasInk = true;
+        updateComplete();
+      }
     }
   }
 
   function levelHover() {
     if (!hoverTilt) return;
     hoverTilt = false;
+    cancelOrientation();
     space.classList.add('card-dragging');
     orient(yaw, 0);
     void object.offsetWidth;
@@ -307,7 +332,7 @@ export function createIdPage(motion, reducedMotion) {
       } else if (interactive && !rotating && !gesture && !reducedMotion && event.pointerType === 'mouse') {
         const where = point(event);
         hoverTilt = true;
-        orient(yaw + clamp((where.x / canvas.width - .5) * 15, -10, 10),
+        queueOrientation(yaw + clamp((where.x / canvas.width - .5) * 15, -10, 10),
           clamp((.5 - where.y / canvas.height) * 12, -8, 8));
       }
       return;
@@ -315,8 +340,9 @@ export function createIdPage(motion, reducedMotion) {
     if (gesture.type === 'ink') {
       indicate(event);
       const events = event.getCoalescedEvents?.();
+      const bounds = space.getBoundingClientRect();
       for (const sample of events?.length ? events : [event]) {
-        const where = point(sample);
+        const where = point(sample, bounds);
         pencil(gesture.ink, gesture.last, where, false);
         gesture.last = where;
       }
@@ -328,7 +354,7 @@ export function createIdPage(motion, reducedMotion) {
       gesture.sparkled = true;
       burst();
     }
-    orient(gesture.angle, clamp((gesture.start.y - where.y) * .17, -32, 32));
+    queueOrientation(gesture.angle, clamp((gesture.start.y - where.y) * .17, -32, 32));
   });
 
   function end(pointer) {
