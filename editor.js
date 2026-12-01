@@ -4,13 +4,13 @@ import { showSparkles } from './color.js';
 const eyeWidths = [28, 27, 26, 27, 24, 23, 26, 22, 23, 29, 27, 18];
 const eyeHeights = [66, 66, 67, 67, 65, 62, 64, 62, 63, 65, 62, 62];
 
-// Width, top and center are relative to the face. The side locks overlap the
-// face edge so the plate doesn't show between the hair and the face.
+// Width, top and center are measured against the face ellipse in the reference.
 const hairFits = [
-  [162, -31], [110, -15, 51], [121, -16], [125, -17],
-  [142, -38], [180, -34], [139, -45, 60], [205, -33, 51],
-  [140, -23], [101, -4], [142, -15, 49], [106, -17],
+  [162, -31], [116, -15, 51], [121, -16], [125, -17],
+  [142, -38], [180, -34], [149, -63, 60], [207, -50, 51],
+  [146, -36], [101, -4], [144, -33, 49], [106, -17],
 ];
+const hairSeams = new Set([2, 7, 8, 9, 11]);
 
 // Width, center and top are percentages of the face bounds.
 const accessoryFits = [
@@ -68,6 +68,37 @@ export function connectEditor(page, bubbles, motion, reducedMotion, onSelection)
   sparkleLayer.setAttribute('aria-hidden', 'true');
   face.append(hairLayer, sparkleLayer);
   let selectedHair;
+  let faceSeam;
+  let seamHair;
+
+  // Fill enclosed seams with the adjacent skin, leaving the reference silhouette intact.
+  function fitFaceSeam(mask) {
+    const skin = face.querySelector('canvas');
+    const canvas = document.createElement('canvas');
+    canvas.width = mask.naturalWidth;
+    canvas.height = mask.naturalHeight;
+    canvas.className = 'face-seam';
+    const context = canvas.getContext('2d');
+    context.drawImage(mask, 0, 0);
+    const seam = context.getImageData(0, 0, canvas.width, canvas.height);
+    const { data: original } = skin.getContext('2d').getImageData(0, 0, skin.width, skin.height);
+    const pad = (canvas.width - skin.width) / 2;
+    for (let y = 0; y < skin.height; y++) {
+      let left = 0;
+      let right = skin.width - 1;
+      const row = y * skin.width;
+      while (left < right && original[(row + left) * 4 + 3] < 248) left++;
+      while (right > left && original[(row + right) * 4 + 3] < 248) right--;
+      for (let x = 0; x < canvas.width; x++) {
+        const dest = (y * canvas.width + x) * 4;
+        if (!seam.data[dest + 3]) continue;
+        const source = (row + Math.min(right, Math.max(left, x - pad))) * 4;
+        for (let channel = 0; channel < 3; channel++) seam.data[dest + channel] = original[source + channel];
+      }
+    }
+    context.putImageData(seam, 0, 0);
+    return canvas;
+  }
 
   function optionButton(label, kind, artwork, choose) {
     const button = document.createElement('button');
@@ -157,8 +188,17 @@ export function connectEditor(page, bubbles, motion, reducedMotion, onSelection)
     image.style.setProperty('--hair-width', `${width}%`);
     image.style.setProperty('--hair-top', `${top}%`);
     image.style.setProperty('--hair-center', `${center}%`);
-    await image.decode();
+    const mask = hairSeams.has(index + 1) && seamHair !== index ? new Image() : null;
+    if (mask) mask.src = `./assets/editor/hair/seam-${index + 1}.png`;
+    await Promise.all([image.decode(), mask?.decode()]);
     if (selectedHair !== selection) return;
+
+    if (seamHair !== index) {
+      faceSeam?.remove();
+      faceSeam = mask ? fitFaceSeam(mask) : undefined;
+      if (faceSeam) face.prepend(faceSeam);
+      seamHair = index;
+    }
 
     // Swap the decoded image in one paint, keeping the shared shadow on the layer.
     hairLayer.replaceChildren(image);

@@ -493,6 +493,13 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
   max-width: none;
   transform: translateX(-50%);
 }
+.pii-character .face-seam {
+  position: absolute;
+  top: 0;
+  left: -6.84%;
+  width: 113.68%;
+  pointer-events: none;
+}
 .face-eyes { z-index: 2; }
 
 .palette-actions button span {
@@ -612,8 +619,8 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 }
 .id-npc {
   z-index: 1;
-  right: -23px;
-  bottom: -34px;
+  right: -78px;
+  bottom: -58px;
   width: 604px;
 }
 .id-guide { z-index: 4; left: 102px; top: 17px; width: 1734px; aspect-ratio: 2698 / 304; }
