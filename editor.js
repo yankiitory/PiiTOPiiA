@@ -4,11 +4,12 @@ import { showSparkles } from './color.js';
 const eyeWidths = [28, 27, 26, 27, 24, 23, 26, 22, 23, 29, 27, 18];
 const eyeHeights = [66, 66, 67, 67, 65, 62, 64, 62, 63, 65, 62, 62];
 
-// Width and vertical offset are relative to Pii's face rather than the option box.
+// Width, top and center are relative to the face. The side locks overlap the
+// face edge so the plate doesn't show between the hair and the face.
 const hairFits = [
-  [162, -31], [116, -15, 51], [121, -16], [125, -17],
-  [142, -38], [180, -34], [149, -63, 60], [207, -50, 51],
-  [146, -36], [101, -4], [144, -33, 49], [106, -17],
+  [162, -31], [110, -15, 51], [121, -16], [125, -17],
+  [142, -38], [180, -34], [139, -45, 60], [205, -33, 51],
+  [140, -23], [101, -4], [142, -15, 49], [106, -17],
 ];
 
 // Width, center and top are percentages of the face bounds.

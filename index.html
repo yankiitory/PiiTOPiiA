@@ -24,9 +24,7 @@
       </filter>
       <filter id="sketch-wiggle" x="-9%" y="-12%" width="118%" height="124%" color-interpolation-filters="sRGB">
         <feTurbulence type="fractalNoise" baseFrequency=".024" numOctaves="2" seed="5" result="grain"/>
-        <feDisplacementMap in="SourceGraphic" in2="grain" scale="3" xChannelSelector="R" yChannelSelector="G">
-          <animate attributeName="scale" values="2;6;2" dur="2.8s" repeatCount="indefinite"/>
-        </feDisplacementMap>
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="3" xChannelSelector="R" yChannelSelector="G"/>
       </filter>
     </svg>
     <main class="viewport" aria-label="PIITOPIA">

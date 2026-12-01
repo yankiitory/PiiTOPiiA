@@ -599,12 +599,12 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 }
 
 .id-page { isolation: isolate; background: #d5fcfb; touch-action: none; }
-.id-page > .customize-dots {
+:is(.customize-page, .id-page) > .customize-dots {
   inset-inline: -150px;
   pointer-events: none;
-  animation-name: id-dots-drift;
+  animation-name: stage-dots-drift;
 }
-@keyframes id-dots-drift { to { transform: translateX(150px); } }
+@keyframes stage-dots-drift { to { transform: translateX(150px); } }
 .id-npc, .id-guide, .id-rotate-hints {
   position: absolute;
   opacity: 0;
