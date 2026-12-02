@@ -1,21 +1,39 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createIsland } from './island.js';
 
-export function showWorld(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+export async function showWorld(canvas) {
+  const { scene: face } = await new GLTFLoader().loadAsync('./assets/menu/pii-face.glb');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
   renderer.setClearColor(0xffffff, 0);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
-  const key = new THREE.DirectionalLight(0xfff3dd, 2.22);
-  key.position.set(-7, 14, 10);
+  const key = new THREE.DirectionalLight(0xfffbff, 2.65);
+  key.position.set(-7, 10, 8);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, far: 46 });
   key.shadow.normalBias = .018;
   key.shadow.bias = -.00022;
-  scene.add(key, new THREE.HemisphereLight(0xfff7ff, 0xd5d7ee, 1.63));
+  const rim = new THREE.DirectionalLight(0xc6dfff, 1.82);
+  rim.position.set(5, 8, -7);
+  scene.add(key, rim, new THREE.HemisphereLight(0xe9f2ff, 0xad99d9, .96));
+  const bounce = new THREE.PointLight(0xe1d7ff, 27, 26);
+  bounce.position.set(3, -1, 9);
+  scene.add(bounce);
   const globe = createIsland();
+  // Recenter the unmodified GLB nodes on their original sphere, then lower the assembly.
+  face.position.y = -5.9469780921936035;
+  const tilt = new THREE.Group();
+  tilt.add(face);
+  tilt.rotation.z = -.235;
+  const mount = new THREE.Group();
+  mount.rotation.y = -Math.PI / 2;
+  mount.scale.set(5.6 / 5.222075, 5.05 / 5.222075, 5.6 / 5.222075);
+  mount.add(tilt);
+  globe.add(mount);
+  face.traverse(node => { if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; } });
   scene.add(globe);
   const camera = new THREE.OrthographicCamera(-7.3, 7.3, 6.05, -6.05, .1, 100);
   camera.position.set(0, 12.4, 32);
@@ -46,7 +64,7 @@ export function showWorld(canvas) {
   function size() {
     const bounds = canvas.getBoundingClientRect();
     if (!bounds.width) return;
-    const density = Math.min(devicePixelRatio, 2);
+    const density = Math.min(devicePixelRatio, 704 / bounds.width);
     renderer.setSize(Math.round(bounds.width * density), Math.round(bounds.height * density), false);
     camera.right = camera.top * bounds.width / bounds.height;
     camera.left = -camera.right;

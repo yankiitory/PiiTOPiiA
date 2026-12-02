@@ -919,3 +919,5 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 .skyline-far { height: 45%; bottom: 7%; opacity: .32; animation-duration: 108s; }
 .skyline-near { opacity: .54; }
 @keyframes skyline-slide { to { transform: translateX(960px); } }
+
+.menu-world, .menu-world-poster { image-rendering: pixelated; }
