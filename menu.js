@@ -4,7 +4,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function populateSky(character) {
   const face = character.querySelector('.pii-face');
-  const layers = ['.face-base', '.face-hair-layer', '.face-eyes', '.part-acc'];
+  const layers = ['.face-base', '.face-seam', '.face-hair-layer', '.face-eyes', '.part-acc'];
   const originals = [...face.querySelectorAll('canvas')];
   const placements = [[11, .35], [69, .15], [89, .24], [81, .64], [3, .84], [31, .95]];
   for (const [x, phase] of placements) {
@@ -17,7 +17,7 @@ function populateSky(character) {
     const copy = face.cloneNode(true);
     copy.querySelectorAll('canvas').forEach((canvas, i) => canvas.getContext('2d').drawImage(originals[i], 0, 0));
     copy.querySelector('.hair-sparkles')?.remove();
-    copy.firstElementChild.classList.add('face-base');
+    copy.querySelector(':scope > :is(canvas:not(.face-seam), img:not(.pii-part))').classList.add('face-base');
     layers.forEach((selector, index) => {
       const layer = copy.querySelector(selector);
       if (layer) layer.style.zIndex = index;
