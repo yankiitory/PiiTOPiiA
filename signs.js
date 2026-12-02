@@ -58,6 +58,7 @@ export function displaySigns(renderer, camera, canvas) {
   let last = -Infinity;
   function render(now) {
     if (!reduced || screens.some(({image}) => !image.complete)) requestAnimationFrame(render);
+    if (canvas.parentElement.inert) return;
     if (!reduced && now-last < 64) return;
     last = now;
     const time = reduced ? 0 : (now-start)/1000;

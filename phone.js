@@ -6,6 +6,7 @@ const character = page.querySelector('.phone-character');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let opened = false;
 let press;
+let closing = false;
 
 function prepare() {
   for (const image of page.querySelectorAll('[data-src]')) image.src = image.dataset.src;
@@ -17,7 +18,7 @@ function prepare() {
     item.style.setProperty('--rest', `${index*330+22}px`);
     item.innerHTML = `<img class="phone-plate" src="./assets/phone/plate.webp" alt="">
       <img class="phone-clay" src="./assets/phone/clay.webp" alt="">
-      <div class="phone-burst"><img src="./assets/menu/spark-star.png" alt=""><img src="./assets/menu/spark-note.png" alt=""></div>`;
+      <div class="phone-burst"><img src="./assets/menu/spark-star.png" alt=""><img src="./assets/phone/blue-note.png" alt=""></div>`;
     freight.append(item);
   }
 }
@@ -39,8 +40,9 @@ function playCharacter() {
   video.src = './assets/phone/character.webm';
   video.muted = true;
   video.loop = true;
+  video.playbackRate = 1;
   video.playsInline = true;
-  video.addEventListener('error', useTransparentFrames, { once: true });
+  video.addEventListener('error', () => { if (opened && video.isConnected) useTransparentFrames(); }, { once: true });
   character.replaceChildren(video);
   video.play().catch(() => { if (opened && video.isConnected) useTransparentFrames(); });
 }
@@ -57,6 +59,10 @@ export function syncPhone() {
     playCharacter();
     close.focus({ preventScroll: true });
   } else {
+    for (const animation of page.getAnimations()) {
+      if (!(animation instanceof CSSAnimation)) animation.cancel();
+    }
+    character.querySelector('video')?.pause();
     character.replaceChildren();
     trigger.focus({ preventScroll: true });
   }
@@ -76,7 +82,24 @@ trigger.addEventListener('click', async () => {
   syncPhone();
 });
 
-function returnToWorld() {
+async function returnToWorld() {
+  if (!opened || closing) return;
+  closing = true;
+  if (!reduced.matches) {
+    close.animate([
+      { scale: 1 },
+      { scale: .76, rotate: '-7deg', offset: .4 },
+      { scale: 1.07, rotate: '5deg' },
+    ], { duration: 230, easing: 'ease-out' });
+    const exit = page.animate([
+      { scale: 1, translate: '0 0', opacity: 1 },
+      { scale: '.976 .992', translate: '0 -12px', opacity: 1, offset: .23 },
+      { scale: '1.014 .965', translate: '0 27px', opacity: 1, offset: .52 },
+      { scale: '.985 .956', translate: '0 43%', opacity: 0 },
+    ], { duration: 440, easing: 'cubic-bezier(.38,.06,.25,1)', fill: 'both' });
+    await exit.finished.catch(() => {});
+  }
+  closing = false;
   if (!opened) return;
   if (history.state?.phoneFromMenu) history.back();
   else {

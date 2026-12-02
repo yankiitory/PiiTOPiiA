@@ -23,6 +23,7 @@ function populateAsciiSky() {
   const start = performance.now();
   function paint(now) {
     if (!reduced) requestAnimationFrame(paint);
+    if (page.inert) return;
     if (now-last < 55) return;
     last = now;
     const t = reduced ? 0 : (now-start)/1000;

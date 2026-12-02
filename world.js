@@ -96,6 +96,7 @@ export async function showWorld(canvas) {
   function render(now = performance.now()) {
     frame = 0;
     if (motion) schedule();
+    if (canvas.parentElement.inert) return;
     if (motion && now - lastRender < 30) return;
     lastRender = now;
     animate(motion ? (now - start) / 1000 : 0);
