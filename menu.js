@@ -8,7 +8,7 @@ function populateClouds() {
     lane.className = 'menu-cloud';
     lane.style.width = width + 'px';
     const art = new Image();
-    art.src = `./assets/menu/cloud-${id}.webp`;
+    art.src = `./assets/menu/ascii-cloud-${id}.webp`;
     art.alt = '';
     lane.append(art);
     page.querySelector('.menu-clouds').append(lane);

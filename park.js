@@ -10,7 +10,7 @@ export function drawPark(canvas) {
   const camera = new T.PerspectiveCamera(48, 16 / 9, .1, 180);
   camera.position.set(0, 4.4, 17);
   camera.lookAt(0, 3.8, -21);
-  const tile = new T.DataTexture(new Uint8Array([239,253,255,255,207,248,250,255,207,248,250,255,239,253,255,255]), 2, 2);
+  const tile = new T.DataTexture(new Uint8Array([255,255,255,255,207,248,250,255,207,248,250,255,255,255,255,255]), 2, 2);
   tile.colorSpace = T.SRGBColorSpace;
   tile.wrapS = tile.wrapT = T.RepeatWrapping;
   tile.repeat.set(34, 34);
