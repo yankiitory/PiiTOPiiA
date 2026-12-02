@@ -89,18 +89,10 @@ export async function showWorld(canvas) {
   const camera = new THREE.OrthographicCamera(-7.3, 7.3, 6.05, -6.05, .1, 100);
   camera.position.set(0, 10.6, 32);
   camera.lookAt(0, -.13, 0);
-  // Sample just the rendered silhouette for cloud opacity. The cloud RGB stays untouched.
-  const silhouette = document.createElement('canvas');
-  silhouette.width = 252;
-  silhouette.height = 202;
-  const mask = silhouette.getContext('2d');
-  mask.globalAlpha = .29;
-  const clouds = canvas.parentElement.querySelector('.menu-clouds');
   let frame = 0;
   const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start = performance.now();
   let lastRender = -Infinity;
-  let lastMask = -Infinity;
   function render(now = performance.now()) {
     frame = 0;
     if (motion) schedule();
@@ -108,16 +100,7 @@ export async function showWorld(canvas) {
     lastRender = now;
     animate(motion ? (now - start) / 1000 : 0);
     renderer.render(scene, camera);
-    if (motion && now - lastMask < 70) return;
-    lastMask = now;
-    mask.clearRect(0, 0, silhouette.width, silhouette.height);
-    mask.drawImage(canvas, 0, 0, silhouette.width, silhouette.height);
-    mask.save();
-    mask.globalAlpha = 1;
-    mask.globalCompositeOperation = 'source-in';
-    mask.fillRect(0, 0, silhouette.width, silhouette.height);
-    mask.restore();
-    clouds.style.setProperty('--world-cloud-mask', `url(${silhouette.toDataURL()})`);
+
   }
   function schedule() {
     if (!frame) frame = requestAnimationFrame(render);
@@ -138,29 +121,37 @@ export async function showWorld(canvas) {
   let pointer;
   let lastSpark = -Infinity;
   const sparks = canvas.parentElement.querySelector('.menu-spin-sparks');
-  function sparkle(event) {
+  function sparkle(dx, dy) {
     const now = performance.now();
-    if (!motion || now - lastSpark < 92) return;
+    if (!motion || now - lastSpark < 118) return;
     lastSpark = now;
-    const bounds = sparks.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) * sparks.clientWidth / bounds.width;
-    const y = (event.clientY - bounds.top) * sparks.clientHeight / bounds.height;
-    for (const [glyph, color, dx] of [['✦','#ac80df',-1], ['♫','#60c6dc',1]]) {
+    const direction = Math.sign(dx || dy);
+    const height = Math.abs(dx) >= Math.abs(dy) ? .6 : direction * 2;
+    const origin = new THREE.Vector3(direction * 4.5, height, 1.3).project(camera);
+    const x = canvas.offsetLeft + (origin.x + 1) * canvas.clientWidth / 2;
+    const float = parseFloat(getComputedStyle(canvas).getPropertyValue('--world-float'));
+    const y = canvas.offsetTop + float + (1 - origin.y) * canvas.clientHeight / 2;
+    for (const [glyph, color, drift] of [['✦','#ac80df',1], ['♫','#60c6dc',.69]]) {
       const particle = document.createElement('span');
       particle.textContent = glyph;
       particle.style.cssText = `left:${x}px;top:${y}px;--spark:${color}`;
       sparks.append(particle);
+      const side = direction * drift;
+      const rise = drift === 1 ? -1 : 1;
       particle.animate([
-        { transform: 'translate(-50%,-50%) scale(.25)', opacity: 0 },
-        { transform: `translate(${dx*15-17}px,-36px) scale(1.12)`, opacity: 1, offset: .28 },
-        { transform: `translate(${dx*55-17}px,-82px) rotate(${dx*30}deg) scale(.55)`, opacity: 0 },
-      ], { duration: 660, easing: 'ease-out' }).finished.then(() => particle.remove());
+        { transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 },
+        { transform: `translate(${side*56-27}px,${rise*29-27}px) scale(1.12)`, opacity: 1, offset: .27 },
+        { transform: `translate(${side*150-27}px,${rise*52-37}px) rotate(${side*34}deg) scale(.58)`, opacity: 0 },
+      ], { duration: 770, easing: 'ease-out' }).finished.then(() => particle.remove());
     }
   }
   const turn = (dx, dy) => {
     globe.rotation.order = 'XYZ';
+    const pitch = globe.rotation.x;
     globe.rotation.y += dx;
-    globe.rotation.x = THREE.MathUtils.clamp(globe.rotation.x - dy, -1.05, 1.05);
+    globe.rotation.x = THREE.MathUtils.clamp(pitch - dy, -1.05, 1.05);
+    const pitchChange = pitch - globe.rotation.x;
+    if (dx || pitchChange) sparkle(dx, pitchChange);
     schedule();
   };
   canvas.addEventListener('pointerdown', event => {
@@ -171,7 +162,6 @@ export async function showWorld(canvas) {
   canvas.addEventListener('pointermove', event => {
     if (pointer?.id !== event.pointerId) return;
     if (event.clientX === pointer.x && event.clientY === pointer.y) return;
-    sparkle(event);
     const speed = 5 / canvas.getBoundingClientRect().width;
     turn((event.clientX - pointer.x) * speed, (pointer.y - event.clientY) * speed);
     pointer.x = event.clientX;

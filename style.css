@@ -870,13 +870,7 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 .menu-world:not(.world-ready) { opacity: 0; }
 .menu-world-poster { pointer-events: none; }
 .menu-cloud { position: absolute; left: 0; }
-.menu-clouds {
-  mask-image: linear-gradient(white, white), var(--world-cloud-mask, none);
-  mask-size: 100% 100%, 1200px 960px;
-  mask-position: 0 0, 360px calc(111px + var(--world-float));
-  mask-repeat: no-repeat;
-  mask-composite: subtract;
-}
+.menu-cloud { opacity: .65; }
 .menu-cloud img { filter: brightness(1.13) drop-shadow(0 0 5px white) drop-shadow(0 5px 9px #fff); display: block; width: 100%; animation: cloud-wobble 7s ease-in-out infinite alternate; }
 .menu-cloud:nth-child(even) img { animation-delay: -3s; }
 .menu-question { position: absolute; width: 597px; left: 650px; top: 79px; pointer-events: none; }
@@ -916,6 +910,10 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 .menu-question {
   left: 635px; top: 112px; width: 650px; height: 99px;
   display: grid; place-items: center;
+  isolation: isolate;
+}
+.menu-question::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; opacity: .86;
   background: url('./assets/menu/text-bar.png') center / 100% 100% no-repeat;
 }
 .question-copy { width: 76%; clip-path: inset(0 100% 0 0); animation: question-type 2.7s steps(26,end) .35s forwards; }
@@ -926,7 +924,7 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
   display: flex; align-items: center;
 }
 .news-track { display: flex; flex: none; width: max-content; animation: menu-marquee 23s linear infinite; }
-.news-track img { display: block; height: 27px; margin-right: 112px; filter: brightness(0) invert(1) drop-shadow(0 1px 2px #65b8c2); }
+.news-track img { display: block; height: 27px; margin-right: 112px; }
 @keyframes menu-marquee { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
   .question-copy { clip-path: inset(0); }
@@ -935,6 +933,14 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 .menu-signs { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
 .menu-spin-sparks { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .menu-spin-sparks span {
-  position: absolute; font: 36px/1 sans-serif; color: var(--spark);
+  position: absolute; font: 56px/1 sans-serif; color: var(--spark);
   text-shadow: 0 0 8px white, 0 0 13px var(--spark);
 }
+
+.menu-horizon-clouds { position: absolute; inset: 0 0 auto; height: 59%; overflow: hidden; pointer-events: none; }
+.halftone-lane { position: absolute; top: -5%; display: flex; width: max-content; animation: halftone-drift 48s linear infinite; opacity: .33; }
+.halftone-lane:nth-child(2) { top: 43%; opacity: .49; animation-duration: 34s; animation-delay: -10s; }
+.halftone-lane img { display: block; width: 820px; margin: 0 65px; animation: halftone-breathe 8.4s ease-in-out infinite; }
+.halftone-lane:nth-child(2) img { animation-delay: -3s; }
+@keyframes halftone-drift { to { transform: translateX(-950px); } }
+@keyframes halftone-breathe { 50% { scale: 1.14 1.16; } }

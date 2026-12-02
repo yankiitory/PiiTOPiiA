@@ -1,6 +1,41 @@
 const page = document.querySelector('.menu-page');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+function populateHalftoneSky() {
+  const sky = page.querySelector('.menu-horizon-clouds');
+  const formations = [
+    [[.20,.61,.16,.21],[.35,.44,.18,.28],[.54,.39,.19,.29],[.75,.54,.18,.20],[.87,.60,.10,.14]],
+    [[.19,.60,.15,.19],[.30,.52,.14,.25],[.46,.32,.17,.27],[.58,.46,.18,.25],[.74,.57,.19,.18],[.89,.62,.12,.12]],
+  ];
+  for (const [index, parts] of formations.entries()) {
+    const tile = document.createElement('canvas');
+    tile.width = 660;
+    tile.height = 286;
+    const ink = tile.getContext('2d');
+    ink.fillStyle = index ? '#8bdcce' : '#78d8c7';
+    for (let y=6; y<tile.height; y+=10) for (let x=6; x<tile.width; x+=10) {
+      let coverage = 0;
+      for (const [cx,cy,w,h] of parts) {
+        const distance = Math.hypot((x/tile.width-cx)/w,(y/tile.height-cy)/h);
+        coverage = Math.max(coverage, Math.max(0, Math.min(1, (1.26-distance)*1.9)));
+      }
+      if (coverage < .07) continue;
+      ink.beginPath();
+      ink.arc(x,y,4.55*coverage,0,Math.PI*2);
+      ink.fill();
+    }
+    const lane = document.createElement('div');
+    lane.className = 'halftone-lane';
+    for (let i=0; i<3; i++) {
+      const cloud = new Image();
+      cloud.src = tile.toDataURL();
+      cloud.alt = '';
+      lane.append(cloud);
+    }
+    sky.append(lane);
+  }
+}
+
 function populateClouds() {
   const layout = [[78, 7, 24, 415], [79, 31, 66, 320], [80, 56, 23, 414], [81, 76, 80, 360]];
   for (const [id, y, phase, width] of layout) {
@@ -27,6 +62,7 @@ function populateClouds() {
 }
 
 export async function revealMenu() {
+  populateHalftoneSky();
   populateClouds();
   for (const image of page.querySelectorAll('[data-src]')) image.src = image.dataset.src;
   page.hidden = false;
