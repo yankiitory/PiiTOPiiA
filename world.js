@@ -1,30 +1,39 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createIsland } from './island.js';
+export { drawPark as drawMenuPark } from './park.js';
 
 export async function showWorld(canvas) {
   const { scene: face } = await new GLTFLoader().loadAsync('./assets/menu/pii-face.glb');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
   renderer.toneMapping = THREE.LinearToneMapping;
-  renderer.toneMappingExposure = 1.14;
+  renderer.toneMappingExposure = 1.17;
   renderer.setClearColor(0xffffff, 0);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
-  const key = new THREE.DirectionalLight(0xfffbff, 2.65);
+  const studio = new RoomEnvironment();
+  const reflection = new THREE.PMREMGenerator(renderer);
+  scene.environment = reflection.fromScene(studio, .09).texture;
+  scene.environmentIntensity = .42;
+  studio.dispose();
+  reflection.dispose();
+  const key = new THREE.DirectionalLight(0xfffdff, 2.65);
   key.position.set(-7, 10, 8);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, far: 46 });
   key.shadow.normalBias = .018;
   key.shadow.bias = -.00022;
-  const rim = new THREE.DirectionalLight(0xc6dfff, 1.82);
+  const rim = new THREE.DirectionalLight(0xc6dfff, 1.65);
   rim.position.set(5, 8, -7);
-  scene.add(key, rim, new THREE.HemisphereLight(0xe9f2ff, 0xad99d9, .96));
-  const bounce = new THREE.PointLight(0xe1d7ff, 27, 26);
+  scene.add(key, rim, new THREE.HemisphereLight(0xf5fbff, 0xc0b5eb, 1.19));
+  const bounce = new THREE.PointLight(0xe8e0ff, 24, 26);
   bounce.position.set(3, -1, 9);
   scene.add(bounce);
-  const globe = createIsland();
+  const { island: globe, animate } = createIsland();
   // Recenter the unmodified GLB nodes on their original sphere, then lower the assembly.
   // Shrink across the face plane while retaining the depth of the molded eyes.
   const faceScale = .93;
@@ -38,24 +47,69 @@ export async function showWorld(canvas) {
   mount.rotation.y = -Math.PI / 2;
   mount.scale.set(5.6 / 5.222075, 5.05 / 5.222075, 5.6 / 5.222075);
   mount.add(tilt);
-  globe.add(mount);
-  face.traverse(node => { if (node.isMesh) { node.castShadow = true; node.receiveShadow = true;
-    node.material.roughness = .45; } });
+  // Keep the molded GLB silhouette and consolidate its layers into one mesh with two finishes.
+  // An opaque glass coat keeps the buried overlap between lashes and eyes hidden.
+  const faceLayers = [[], []];
+  mount.updateMatrixWorld(true);
+  face.traverse(node => {
+    if (!node.isMesh) return;
+    const layer = node.material.color.r - node.material.color.g;
+    const geometry = node.geometry.index ? node.geometry.toNonIndexed() : node.geometry.clone();
+    geometry.applyMatrix4(node.matrixWorld);
+    const position = geometry.attributes.position;
+    if (node.matrixWorld.determinant() < 0) {
+      const vertex = new THREE.Vector3();
+      const next = new THREE.Vector3();
+      for (const attribute of Object.values(geometry.attributes)) {
+        for (let i = 0; i < position.count; i += 3) {
+          vertex.fromBufferAttribute(attribute, i + 1);
+          next.fromBufferAttribute(attribute, i + 2);
+          if (attribute.itemSize === 2) {
+            attribute.setXY(i + 1, next.x, next.y);
+            attribute.setXY(i + 2, vertex.x, vertex.y);
+          } else {
+            attribute.setXYZ(i + 1, next.x, next.y, next.z);
+            attribute.setXYZ(i + 2, vertex.x, vertex.y, vertex.z);
+          }
+        }
+      }
+    }
+    faceLayers[layer > .05 ? 0 : 1].push(geometry);
+  });
+  const faceGeometry = mergeGeometries(faceLayers.map(layer => mergeGeometries(layer)), true);
+  const faceFinish = ['#c294e8', '#f0e2fd'].map(color => new THREE.MeshPhysicalMaterial({
+    color, metalness: .43, roughness: .28, clearcoat: .94, clearcoatRoughness: .16, envMapIntensity: 1.04,
+    side: THREE.DoubleSide,
+  }));
+  const joinedFace = new THREE.Mesh(faceGeometry, faceFinish);
+  joinedFace.castShadow = true;
+  joinedFace.receiveShadow = true;
+  globe.add(joinedFace);
   scene.add(globe);
   const camera = new THREE.OrthographicCamera(-7.3, 7.3, 6.05, -6.05, .1, 100);
-  camera.position.set(0, 12.4, 32);
+  camera.position.set(0, 10.6, 32);
   camera.lookAt(0, -.13, 0);
   // Sample just the rendered silhouette for cloud opacity. The cloud RGB stays untouched.
   const silhouette = document.createElement('canvas');
-  silhouette.width = 360;
-  silhouette.height = 288;
+  silhouette.width = 252;
+  silhouette.height = 202;
   const mask = silhouette.getContext('2d');
   mask.globalAlpha = .29;
   const clouds = canvas.parentElement.querySelector('.menu-clouds');
   let frame = 0;
-  function render() {
+  const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start = performance.now();
+  let lastRender = -Infinity;
+  let lastMask = -Infinity;
+  function render(now = performance.now()) {
     frame = 0;
+    if (motion) schedule();
+    if (motion && now - lastRender < 30) return;
+    lastRender = now;
+    animate(motion ? (now - start) / 1000 : 0);
     renderer.render(scene, camera);
+    if (motion && now - lastMask < 70) return;
+    lastMask = now;
     mask.clearRect(0, 0, silhouette.width, silhouette.height);
     mask.drawImage(canvas, 0, 0, silhouette.width, silhouette.height);
     mask.save();

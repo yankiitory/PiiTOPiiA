@@ -606,7 +606,7 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 }
 
 .id-page { isolation: isolate; background: #d5fcfb; touch-action: none; }
-:is(.customize-page, .id-page, .menu-page) > .customize-dots {
+:is(.customize-page, .id-page) > .customize-dots {
   inset-inline: -150px;
   pointer-events: none;
   animation-name: stage-dots-drift;
@@ -864,7 +864,7 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
   text-shadow: 0 0 5px #fff, 0 0 12px rgb(180 128 236 / .58);
 }
 
-.menu-page { overflow: hidden; isolation: isolate; background: #d5fcfb; animation: world-float 6.8s ease-in-out infinite; }
+.menu-page { overflow: hidden; isolation: isolate; background: #eaf8ff; animation: world-float 6.8s ease-in-out infinite; }
 .menu-clouds { position: absolute; inset: 0; pointer-events: none; }
 .menu-world-poster, .menu-world { position: absolute; left: 360px; top: 111px; width: 1200px; height: 960px; touch-action: none; }
 .menu-world:not(.world-ready) { opacity: 0; }
@@ -892,12 +892,13 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
   .menu-page *, .menu-cloud img { animation: none !important; }
 }
 
-.menu-world { filter: drop-shadow(1px 0 #ab8cce) drop-shadow(-1px 0 #ab8cce) drop-shadow(0 1px #ab8cce) drop-shadow(0 -1px #ab8cce); }
+.menu-world { filter: drop-shadow(4px 0 #62f8bd) drop-shadow(-4px 0 #62f8bd) drop-shadow(0 4px #62f8bd) drop-shadow(0 -4px #62f8bd); }
 
 
 .stage[data-state="leaving-id"] { background: white; }
 
-.menu-world, .menu-world-poster { image-rendering: pixelated; }
+.menu-world, .menu-world-poster, .menu-park { image-rendering: pixelated; }
+.menu-park { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 @property --world-float {
   syntax: '<length>';

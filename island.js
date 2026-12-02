@@ -72,7 +72,8 @@ function townPlan() {
 
 export function createIsland() {
   const root = new T.Group();
-  const batches = new Map();
+  const dancing = [];
+  const elapsed = { value: 0 };
   const paints = new Map();
   function material(color) {
     if (color.isMaterial) return color;
@@ -125,8 +126,24 @@ export function createIsland() {
   }
 
   const skin = new T.MeshPhysicalMaterial({
-    map:dots('#d3ed96','#f6fbdc',[18,5],9), flatShading:true, roughness:.53, clearcoat:.53, clearcoatRoughness:.37,
+    map:dots('#d6f494','#d6f494',[12,5],9), flatShading:true, roughness:.53, clearcoat:.53, clearcoatRoughness:.37,
   });
+  skin.onBeforeCompile = shader => {
+    shader.uniforms.worldTime = elapsed;
+    shader.fragmentShader = 'uniform float worldTime;\n' + shader.fragmentShader;
+    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+      #include <map_fragment>
+      vec2 cell = vMapUv * 2.0;
+      cell.x += mod(floor(cell.y), 2.0) * .5;
+      vec2 p = fract(cell) - .5;
+      float size = .24 + .095 * sin(worldTime * 2.0 + dot(floor(cell), vec2(.87, 1.36)));
+      float angle = atan(p.x, p.y);
+      float sector = mod(angle + .6283185, 1.256637) - .6283185;
+      vec2 q = length(p) * vec2(cos(sector), abs(sin(sector)));
+      float edge = dot(q - vec2(size, 0.), normalize(vec2(.31, .45)));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.96, .99, .91), 1. - smoothstep(-.012, .012, edge));
+    `);
+  };
   add(root,new T.SphereGeometry(radius,64,16,0,tau,Math.PI/2,Math.PI/2),skin).scale.y=depth/radius;
   const land = add(root,new T.CircleGeometry(radius,80),new T.MeshPhysicalMaterial({ map:townPlan(), roughness:.65, clearcoat:.32, clearcoatRoughness:.48 }));
   land.rotation.x=-Math.PI/2;
@@ -168,6 +185,7 @@ export function createIsland() {
   }
   function castle() {
     const p=at(-.95,-2.3,.06);
+    dancing.push(p);
     box(p,0,.10,0,3.05,.20,2.26,'#bba3ed');
     box(p,0,.77,0,2.62,1.36,1.85,'#faf9ff');
     for(let i=-3;i<=3;i++) box(p,i*.36,1.52,.86,.23,.28,.28,cream);
@@ -202,6 +220,7 @@ export function createIsland() {
   }
   function city() {
     const p=at(-3.25,.40,.21);
+    dancing.push(p);
     const blocks=[[-.65,-.66,.80,2.19,'#95d6f1'],[.36,-.66,.81,1.73,'#ceb5f2'],[-.79,.33,.82,1.12,'#ceb5f2'],[.25,.39,.98,1.20,'#95d6f1']];
     for(const [x,z,w,h,c] of blocks) {
       box(p,x,h/2,z,w,h,.79,c);
@@ -278,6 +297,7 @@ export function createIsland() {
   }
   function observatory() {
     const p=at(2.85,-2.24,-.12);
+    dancing.push(p);
     cyl(p,0,.20,0,.99,1.12,.40,'#73b9e4');
     cyl(p,0,1.70,0,.43,.71,2.91,'#95d6f1',10);
     for(let i=0;i<8;i++){
@@ -300,6 +320,8 @@ export function createIsland() {
     cyl(p,0,4.24,0,.026,.055,.38,gold);
     star(p,0,4.56,0,.24,'#cae88c');
   }
+  const streams = [];
+  const waterHome = new T.Vector3();
   function fountain() {
     const p=at(0,2.5);
     cyl(p,0,.13,0,1.22,1.29,.23,'#bba3ed',28);
@@ -311,8 +333,9 @@ export function createIsland() {
     ring(p,0,.97,0,.60,.045,cream);
     for(let i=0;i<7;i++){
       const a=tau*i/7;
-      line(p,[[.39*Math.cos(a),.97,.39*Math.sin(a)],[.61*Math.cos(a),1.10,.61*Math.sin(a)],[.93*Math.cos(a),.35,.93*Math.sin(a)]],.032,'#d7eff9');
+      streams.push(line(p,[[.39*Math.cos(a),.97,.39*Math.sin(a)],[.61*Math.cos(a),1.10,.61*Math.sin(a)],[.93*Math.cos(a),.35,.93*Math.sin(a)]],.030,'#d7eff9').geometry.parameters.path);
     }
+    waterHome.copy(p.position);
     for(let i=0;i<7;i++) {
       const a=tau*i/7;
       ring(p,.92*Math.cos(a),.35,.92*Math.sin(a),.12,.016,cream);
@@ -344,20 +367,52 @@ export function createIsland() {
     }
   }
 
-  // Bake static landmarks by material to keep dragging the detailed island responsive.
+  // Batch each moving district independently so it can move as a unit.
   root.updateMatrixWorld(true);
+  const districts = new Map([[root, new Map()], ...dancing.map(group => [group, new Map()])]);
   root.traverse(mesh=>{
     if(!mesh.isMesh) return;
-    const g=mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
-    g.applyMatrix4(mesh.matrixWorld);
-    if(!g.attributes.uv) g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count*2),2));
-    if(!batches.has(mesh.material)) batches.set(mesh.material,[]);
-    batches.get(mesh.material).push(g);
+    const district = districts.get(mesh.parent) ?? districts.get(root);
+    const geometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
+    geometry.applyMatrix4(mesh.matrixWorld);
+    if(!geometry.attributes.uv) geometry.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(geometry.attributes.position.count*2),2));
+    if(!district.has(mesh.material)) district.set(mesh.material,[]);
+    district.get(mesh.material).push(geometry);
   });
-  const island=new T.Group();
-  for(const [paint,geometries] of batches) {
-    const model=new T.Mesh(mergeGeometries(geometries),paint);
-    model.castShadow=true;model.receiveShadow=true;island.add(model);
+  const island = new T.Group();
+  const movers = [];
+  for(const [source, district] of districts) {
+    const group = new T.Group();
+    for(const [paint, geometries] of district) {
+      const mesh = new T.Mesh(mergeGeometries(geometries),paint);
+      mesh.castShadow=true;
+      mesh.receiveShadow=true;
+      group.add(mesh);
+    }
+    island.add(group);
+    if (source !== root) movers.push(group);
   }
-  return island;
+  const drops = new T.InstancedMesh(new T.IcosahedronGeometry(.053,0),
+    new T.MeshBasicMaterial({ color:'#f2ffff' }), streams.length * 5);
+  drops.frustumCulled = false;
+  island.add(drops);
+  const drop = new T.Object3D();
+  function animate(time) {
+    elapsed.value = time;
+    movers.forEach((group, index) => {
+      const bounce = .5 + .5 * Math.sin(time * 2.9 + index * 1.75);
+      group.position.y = .23 * bounce * bounce;
+    });
+    for (const [index, stream] of streams.entries()) {
+      for(let i=0; i<5; i++) {
+        const t = (time*.95 + i/5 + index*.078) % 1;
+        drop.position.copy(stream.getPointAt(t)).add(waterHome);
+        drop.scale.setScalar(.65 + .43 * Math.sin(t * Math.PI));
+        drop.updateMatrix();
+        drops.setMatrixAt(index * 5 + i, drop.matrix);
+      }
+    }
+    drops.instanceMatrix.needsUpdate = true;
+  }
+  return { island, animate };
 }

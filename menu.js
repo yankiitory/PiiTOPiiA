@@ -16,9 +16,10 @@ function populateClouds() {
       lane.style.top = (y + (first ? 0 : Math.random() * 14 - 7)) + '%';
       if (reduced) { lane.style.left = (phase - 8) + '%'; return; }
       const duration = 44000 + Math.random() * 18000;
-      const flight = lane.animate([{ transform: `translateX(-${width}px)` }, { transform: 'translateX(1920px)' }],
-        { duration, easing: 'linear' });
-      if (first) flight.currentTime = duration * phase / 100;
+      const path = [{ transform: `translateX(-${width}px)` }, { transform: 'translateX(1920px)' }];
+      const leftward = id % 2 === 0;
+      const flight = lane.animate(leftward ? path.reverse() : path, { duration, easing: 'linear' });
+      if (first) flight.currentTime = duration * (leftward ? 100 - phase : phase) / 100;
       flight.onfinish = () => cross(false);
     }
     cross(true);
@@ -31,7 +32,10 @@ export async function revealMenu() {
   page.hidden = false;
   const canvas = page.querySelector('.menu-world');
   const poster = page.querySelector('.menu-world-poster');
-  import('./world.js').then(module => module.showWorld(canvas))
+  import('./world.js').then(module => {
+    module.drawMenuPark(page.querySelector('.menu-park'));
+    return module.showWorld(canvas);
+  })
     .then(() => { poster.hidden = true; })
     .catch(error => console.error('PIITOPIA 월드 렌더링 오류', error));
   await poster.decode();
