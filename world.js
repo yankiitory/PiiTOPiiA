@@ -1,7 +1,5 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-
 let loading;
 export function loadWorld() {
   loading ??= new GLTFLoader().loadAsync('./assets/menu/world/world.gltf').catch(error => {
@@ -15,33 +13,59 @@ export async function showWorld(canvas) {
   const { scene: artwork } = await loadWorld();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setClearColor(0xffffff, 0);
-  renderer.toneMapping = THREE.NeutralToneMapping;
   const scene = new THREE.Scene();
-  const studio = new RoomEnvironment();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(studio, .045).texture;
-  scene.environmentIntensity = .8;
-  studio.dispose();
-  pmrem.dispose();
-  const key = new THREE.DirectionalLight(0xfff6ed, 2.2);
-  key.position.set(6, 12, 7);
-  const rim = new THREE.DirectionalLight(0xe0d7ff, 1.5);
-  rim.position.set(-6, 7, -8);
-  scene.add(key, rim, new THREE.HemisphereLight(0xffffff, 0xecddff, 1.15));
+  const bands = new THREE.DataTexture(new Uint8Array([95, 175, 238, 255]), 4, 1, THREE.RedFormat);
+  bands.needsUpdate = true;
+  const light = new THREE.DirectionalLight(0xfff7f2, 1.55);
+  light.position.set(7, 12, 6);
+  scene.add(light, new THREE.AmbientLight(0xfff4ff, 1.02));
 
-  // The globe exports with a neutral material. Match its mint surface to the menu artwork.
-  const planet = artwork.getObjectByName('Sphere');
-  planet.material = planet.material.clone();
-  planet.material.color.set('#56e6a7');
-  planet.material.metalness = .08;
-  planet.material.roughness = .7;
-  const radialNormals = planet.geometry.getAttribute('position').clone();
-  const normal = new THREE.Vector3();
-  for (let i = 0; i < radialNormals.count; i++) {
-    normal.fromBufferAttribute(radialNormals, i).normalize();
-    radialNormals.setXYZ(i, normal.x, normal.y, normal.z);
+  const pastel = new THREE.Color('#fff4fc');
+  const materials = new Map();
+  function toon(source) {
+    if (!materials.has(source)) {
+      const material = new THREE.MeshToonMaterial({
+        color: source.color.clone().lerp(pastel, .32),
+        map: source.map, alphaMap: source.alphaMap, opacity: source.opacity,
+        transparent: source.transparent, alphaTest: source.alphaTest,
+        side: source.side, gradientMap: bands, flatShading: true,
+      });
+      material.onBeforeCompile = shader => {
+        shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>',
+          `#include <map_fragment>
+          #ifdef USE_MAP
+            float luminance = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(luminance), 0.26);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95, 0.89, 1.0), 0.17);
+          #endif`);
+      };
+      materials.set(source, material);
+    }
+    return materials.get(source);
   }
-  planet.geometry.setAttribute('normal', radialNormals);
+
+  artwork.traverse(mesh => {
+    if (!mesh.isMesh) return;
+    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(toon) : toon(mesh.material);
+  });
+
+  const planet = artwork.getObjectByName('Sphere');
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 128;
+  const ink = tile.getContext('2d');
+  ink.fillStyle = '#a5e6cc';
+  ink.fillRect(0, 0, 128, 128);
+  ink.fillStyle = 'rgba(245, 255, 244, .47)';
+  for (const [x, y] of [[32, 32], [96, 96]]) {
+    ink.beginPath();
+    ink.arc(x, y, 11, 0, Math.PI * 2);
+    ink.fill();
+  }
+  const dots = new THREE.CanvasTexture(tile);
+  dots.colorSpace = THREE.SRGBColorSpace;
+  dots.wrapS = dots.wrapT = THREE.RepeatWrapping;
+  dots.repeat.set(22, 11);
+  planet.material = new THREE.MeshToonMaterial({ map: dots, gradientMap: bands, flatShading: true });
   const globe = new THREE.Group();
   artwork.position.y = -5.947;
   globe.add(artwork);

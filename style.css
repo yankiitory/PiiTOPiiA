@@ -873,20 +873,25 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 .menu-world:not(.world-ready) { opacity: 0; }
 .menu-world-poster { pointer-events: none; }
 .menu-cloud { position: absolute; left: 0; }
-.menu-cloud img { display: block; width: 100%; animation: cloud-wobble 7s ease-in-out infinite alternate; }
+.menu-clouds { mix-blend-mode: multiply; }
+.menu-cloud img { opacity: .59; filter: drop-shadow(0 3px 6px white); display: block; width: 100%; animation: cloud-wobble 7s ease-in-out infinite alternate; }
 .menu-cloud:nth-child(even) img { animation-delay: -3s; }
 .menu-question { position: absolute; width: 597px; left: 650px; top: 79px; pointer-events: none; }
 .menu-phone { position: absolute; top: 27px; left: 27px; width: 165px; height: 165px; }
-.menu-phone img { position: absolute; filter: drop-shadow(0 0 5px #56e6c8) drop-shadow(0 0 9px #6aefd0); }
+.menu-phone img { position: absolute; }
 .phone-lace { inset: 0; width: 100%; }
 .phone-art { width: 132px; left: 17px; top: 3px; transform-origin: 50% 76%; animation: phone-ring 4.5s ease-in-out infinite, phone-shine 5s ease-in-out infinite; }
-.id-finish-glow { position: absolute; inset: 0; z-index: 15; pointer-events: none; background: radial-gradient(ellipse, white 25%, #f8efff 73%, #e2fff8); opacity: 0; }
+.id-finish-glow { position: absolute; inset: 0; z-index: 21; pointer-events: none; background-color: #fffafc; background-image: radial-gradient(ellipse, rgb(255 255 255 / .85), transparent 74%); opacity: 0; }
 @keyframes menu-fall { to { transform: translateY(1390px); } }
 @keyframes head-drift { from { transform: translateX(-13px) rotate(-4deg); } to { transform: translateX(13px) rotate(4deg); } }
 @keyframes cloud-wobble { from { transform: skew(-2deg) scale(.984,1.02); } to { transform: skew(2deg) scale(1.016,.98); } }
 @keyframes phone-ring { 0%, 48%, 100% { rotate: -3deg; } 18% { rotate: 5deg; } 32% { rotate: -4deg; } 40% { rotate: 2deg; } }
-@keyframes phone-shine { 50% { filter: brightness(1.12) drop-shadow(0 0 7px #4ee7c0) drop-shadow(0 0 13px #78ffe0); } }
+@keyframes phone-shine { 50% { filter: brightness(1.16); } }
 @media (prefers-reduced-motion: reduce) {
   .menu-page *, .menu-cloud img { animation: none !important; }
   .menu-drop { transform: translateY(var(--rest)); }
 }
+
+.menu-head .pii-face { isolation: isolate; }
+.menu-head .face-base { position: relative; }
+.menu-world { filter: drop-shadow(1px 0 #a3dec9) drop-shadow(-1px 0 #a3dec9) drop-shadow(0 1px #a3dec9) drop-shadow(0 -1px #a3dec9); }

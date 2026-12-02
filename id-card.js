@@ -240,7 +240,7 @@ export function createIdPage(motion, reducedMotion, onComplete) {
     }
     const glow = document.createElement('div');
     glow.className = 'id-finish-glow';
-    page.append(glow);
+    page.parentElement.append(glow);
     burst();
     await Promise.all([
       motion(toolbar, [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(160px)' }], { duration: 500 }),
@@ -248,7 +248,7 @@ export function createIdPage(motion, reducedMotion, onComplete) {
         { transform: 'rotateY(360deg)' }], { duration: 1450, easing: 'cubic-bezier(.45,.04,.2,1)' }),
     ]);
     await motion(glow, [{ opacity: 0 }, { opacity: 1 }], { duration: 530, easing: 'ease-in' });
-    onComplete();
+    onComplete(glow);
   }
 
   function point(event, bounds = space.getBoundingClientRect()) {

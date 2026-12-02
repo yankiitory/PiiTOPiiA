@@ -38,7 +38,7 @@ function motion(element, keyframes, options = {}) {
 const colorPage = createColorPage(motion, reducedMotion, color => openCustomizePage(color).catch(reportAssetError));
 const customizePage = createCustomizePage(motion, reducedMotion, parts => openIdPage(parts).catch(reportAssetError));
 const menuHash = '#pii-menu';
-const idPage = createIdPage(motion, reducedMotion, () => openMenuPage().catch(reportAssetError));
+const idPage = createIdPage(motion, reducedMotion, glow => openMenuPage(glow).catch(reportAssetError));
 colorPage.ready.catch(() => {});
 
 new ResizeObserver(() => {
@@ -392,9 +392,15 @@ async function showMenuPage() {
   await revealMenu(customizePage.character);
 }
 
-async function openMenuPage() {
+async function openMenuPage(glow) {
   if (stage.dataset.state !== 'id-card') return;
   stage.dataset.state = 'leaving-id';
+  const fadeGlow = motion(glow, [
+    { opacity: 1, backgroundColor: '#fffafc' },
+    { opacity: .78, backgroundColor: '#eedfff', offset: .32 },
+    { opacity: .35, backgroundColor: '#daf9ed', offset: .65 },
+    { opacity: 0, backgroundColor: '#eefbf5' },
+  ], { duration: 1690, easing: 'ease-in-out' }).then(() => glow.remove());
   await closeDoors();
   history.pushState(history.state, '', menuHash);
   document.querySelector('.id-page').hidden = true;
@@ -406,6 +412,7 @@ async function openMenuPage() {
       motion(rightDoor, [{ transform: 'translateX(0) scaleX(-1)' }, { transform: 'translateX(100%) scaleX(-1)' }], { duration: 720 }),
     ]);
     hideDoors();
+    await fadeGlow;
   }
 }
 

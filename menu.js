@@ -4,6 +4,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function populateSky(character) {
   const face = character.querySelector('.pii-face');
+  const layers = ['.face-base', '.face-hair-layer', '.face-eyes', '.part-acc'];
   const originals = [...face.querySelectorAll('canvas')];
   const placements = [[11, .35], [69, .15], [89, .24], [81, .64], [3, .84], [31, .95]];
   for (const [x, phase] of placements) {
@@ -16,6 +17,11 @@ function populateSky(character) {
     const copy = face.cloneNode(true);
     copy.querySelectorAll('canvas').forEach((canvas, i) => canvas.getContext('2d').drawImage(originals[i], 0, 0));
     copy.querySelector('.hair-sparkles')?.remove();
+    copy.firstElementChild.classList.add('face-base');
+    layers.forEach((selector, index) => {
+      const layer = copy.querySelector(selector);
+      if (layer) layer.style.zIndex = index;
+    });
     characterHead.append(copy);
     fall.append(characterHead);
     heads.append(fall);
@@ -23,7 +29,7 @@ function populateSky(character) {
 }
 
 function populateClouds() {
-  const layout = [[78, 7, 24, 460], [79, 31, 66, 355], [80, 56, 23, 465], [81, 76, 80, 395]];
+  const layout = [[78, 7, 24, 345], [79, 31, 66, 265], [80, 56, 23, 345], [81, 76, 80, 295]];
   for (const [id, y, phase, width] of layout) {
     const lane = document.createElement('div');
     lane.className = 'menu-cloud';
