@@ -2,13 +2,13 @@ const page = document.querySelector('.menu-page');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function populateClouds() {
-  const layout = [[78, 7, 24, 345], [79, 31, 66, 265], [80, 56, 23, 345], [81, 76, 80, 295]];
+  const layout = [[78, 7, 24, 415], [79, 31, 66, 320], [80, 56, 23, 414], [81, 76, 80, 360]];
   for (const [id, y, phase, width] of layout) {
     const lane = document.createElement('div');
     lane.className = 'menu-cloud';
     lane.style.width = width + 'px';
     const art = new Image();
-    art.src = `./assets/menu/ascii-cloud-${id}.webp`;
+    art.src = `./assets/menu/cloud-${id}.webp`;
     art.alt = '';
     lane.append(art);
     page.querySelector('.menu-clouds').append(lane);

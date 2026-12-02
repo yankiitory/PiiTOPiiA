@@ -1,7 +1,8 @@
 import * as T from 'three';
+import { displaySigns } from './signs.js';
 
 export function drawPark(canvas) {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: false });
+  const renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: true });
   renderer.setSize(860, 484, false);
   const scene = new T.Scene();
   const sky = new T.Color('#eaf8ff');
@@ -36,19 +37,18 @@ export function drawPark(canvas) {
   shadow.position.set(.44,.014,3.8);
   scene.add(shadow);
   renderer.render(scene,camera);
-  // Save the static render before releasing the background's WebGL context.
+  // Save the static floor and reuse the renderer for the animated signs.
   const bitmap = document.createElement('canvas');
   bitmap.width = canvas.width;
   bitmap.height = canvas.height;
   bitmap.getContext('2d').drawImage(canvas,0,0);
   bitmap.className = canvas.className;
   bitmap.setAttribute('aria-hidden', 'true');
-  canvas.replaceWith(bitmap);
+  canvas.before(bitmap);
   scene.traverse(object => object.geometry?.dispose());
   shadow.material.dispose();
   shadowTexture.dispose();
   floor.material.dispose();
   tile.dispose();
-  renderer.dispose();
-  renderer.forceContextLoss();
+  displaySigns(renderer, camera, canvas);
 }

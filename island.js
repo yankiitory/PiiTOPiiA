@@ -126,7 +126,7 @@ export function createIsland() {
   }
 
   const skin = new T.MeshPhysicalMaterial({
-    map:dots('#d6f494','#d6f494',[12,5],9), flatShading:true, roughness:.53, clearcoat:.53, clearcoatRoughness:.37,
+    map:dots('#a8dcfa','#a8dcfa',[12,5],9), flatShading:true, roughness:.53, clearcoat:.53, clearcoatRoughness:.37,
   });
   skin.onBeforeCompile = shader => {
     shader.uniforms.worldTime = elapsed;

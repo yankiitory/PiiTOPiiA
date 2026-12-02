@@ -136,6 +136,27 @@ export async function showWorld(canvas) {
   observer.observe(document.querySelector('.stage'));
   size();
   let pointer;
+  let lastSpark = -Infinity;
+  const sparks = canvas.parentElement.querySelector('.menu-spin-sparks');
+  function sparkle(event) {
+    const now = performance.now();
+    if (!motion || now - lastSpark < 92) return;
+    lastSpark = now;
+    const bounds = sparks.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) * sparks.clientWidth / bounds.width;
+    const y = (event.clientY - bounds.top) * sparks.clientHeight / bounds.height;
+    for (const [glyph, color, dx] of [['✦','#ac80df',-1], ['♫','#60c6dc',1]]) {
+      const particle = document.createElement('span');
+      particle.textContent = glyph;
+      particle.style.cssText = `left:${x}px;top:${y}px;--spark:${color}`;
+      sparks.append(particle);
+      particle.animate([
+        { transform: 'translate(-50%,-50%) scale(.25)', opacity: 0 },
+        { transform: `translate(${dx*15-17}px,-36px) scale(1.12)`, opacity: 1, offset: .28 },
+        { transform: `translate(${dx*55-17}px,-82px) rotate(${dx*30}deg) scale(.55)`, opacity: 0 },
+      ], { duration: 660, easing: 'ease-out' }).finished.then(() => particle.remove());
+    }
+  }
   const turn = (dx, dy) => {
     globe.rotation.order = 'XYZ';
     globe.rotation.y += dx;
@@ -149,6 +170,8 @@ export async function showWorld(canvas) {
   });
   canvas.addEventListener('pointermove', event => {
     if (pointer?.id !== event.pointerId) return;
+    if (event.clientX === pointer.x && event.clientY === pointer.y) return;
+    sparkle(event);
     const speed = 5 / canvas.getBoundingClientRect().width;
     turn((event.clientX - pointer.x) * speed, (pointer.y - event.clientY) * speed);
     pointer.x = event.clientX;
