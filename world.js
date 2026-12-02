@@ -5,6 +5,8 @@ import { createIsland } from './island.js';
 export async function showWorld(canvas) {
   const { scene: face } = await new GLTFLoader().loadAsync('./assets/menu/pii-face.glb');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
+  renderer.toneMapping = THREE.LinearToneMapping;
+  renderer.toneMappingExposure = 1.14;
   renderer.setClearColor(0xffffff, 0);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -24,7 +26,11 @@ export async function showWorld(canvas) {
   scene.add(bounce);
   const globe = createIsland();
   // Recenter the unmodified GLB nodes on their original sphere, then lower the assembly.
-  face.position.y = -5.9469780921936035;
+  // Shrink across the face plane while retaining the depth of the molded eyes.
+  const faceScale = .93;
+  const originalCenterY = 5.9469780921936035;
+  face.scale.set(1, faceScale, faceScale);
+  face.position.set(.012, -originalCenterY * faceScale - .095, 0);
   const tilt = new THREE.Group();
   tilt.add(face);
   tilt.rotation.z = -.235;
@@ -33,7 +39,8 @@ export async function showWorld(canvas) {
   mount.scale.set(5.6 / 5.222075, 5.05 / 5.222075, 5.6 / 5.222075);
   mount.add(tilt);
   globe.add(mount);
-  face.traverse(node => { if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; } });
+  face.traverse(node => { if (node.isMesh) { node.castShadow = true; node.receiveShadow = true;
+    node.material.roughness = .45; } });
   scene.add(globe);
   const camera = new THREE.OrthographicCamera(-7.3, 7.3, 6.05, -6.05, .1, 100);
   camera.position.set(0, 12.4, 32);

@@ -384,12 +384,12 @@ async function showIdPage() {
   await idPage.play();
 }
 
-async function showMenuPage(character) {
+async function showMenuPage() {
   const { revealMenu } = await import('./menu.js');
   scene.hidden = true;
   dots.hidden = true;
   stage.dataset.state = 'menu';
-  await revealMenu(character);
+  await revealMenu();
 }
 
 async function openMenuPage(glow) {
@@ -402,7 +402,7 @@ async function openMenuPage(glow) {
   await closing;
   history.pushState(history.state, '', menuHash);
   try {
-    await showMenuPage(document.querySelector('.id-portrait .card-pii'));
+    await showMenuPage();
   } finally {
     await Promise.all([
       motion(leftDoor, [{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }], { duration: 720 }),
@@ -411,12 +411,6 @@ async function openMenuPage(glow) {
     hideDoors();
     await fadeGlow;
   }
-}
-
-async function restoreMenuPage() {
-  await Promise.all([customizePage.prepare(), colorPage.ready]);
-  await customizePage.reveal(colorPage.getColor(history.state?.piiColor), history.state?.piiParts, false);
-  await showMenuPage(customizePage.character);
 }
 
 function reportAssetError(error) {
@@ -428,7 +422,7 @@ continueButtons.forEach(button => {
 });
 window.addEventListener('popstate', () => window.location.reload());
 if (location.hash === menuHash) {
-  restoreMenuPage().catch(reportAssetError);
+  showMenuPage().catch(reportAssetError);
 } else if (location.hash === cardHash) {
   showIdPage().catch(reportAssetError);
 } else if (location.hash === customizeHash) {

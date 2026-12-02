@@ -606,7 +606,7 @@ html.has-hand-cursor, html.has-hand-cursor button { cursor: none; }
 }
 
 .id-page { isolation: isolate; background: #d5fcfb; touch-action: none; }
-:is(.customize-page, .id-page) > .customize-dots {
+:is(.customize-page, .id-page, .menu-page) > .customize-dots {
   inset-inline: -150px;
   pointer-events: none;
   animation-name: stage-dots-drift;
@@ -864,11 +864,8 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
   text-shadow: 0 0 5px #fff, 0 0 12px rgb(180 128 236 / .58);
 }
 
-.menu-page { overflow: hidden; isolation: isolate; background: white; }
-.menu-heads, .menu-clouds { position: absolute; inset: 0; pointer-events: none; }
-.menu-drop { position: absolute; width: 182px; height: 110px; top: -180px; margin-left: -91px; animation: menu-fall var(--fall) linear var(--phase) infinite; }
-.menu-head.pii-character { inset: 0; width: 100%; height: 100%; opacity: 1; animation: head-drift 6s ease-in-out var(--phase) infinite alternate; }
-.menu-head .pii-face { filter: none; }
+.menu-page { overflow: hidden; isolation: isolate; background: #d5fcfb; animation: world-float 6.8s ease-in-out infinite; }
+.menu-clouds { position: absolute; inset: 0; pointer-events: none; }
 .menu-world-poster, .menu-world { position: absolute; left: 360px; top: 111px; width: 1200px; height: 960px; touch-action: none; }
 .menu-world:not(.world-ready) { opacity: 0; }
 .menu-world-poster { pointer-events: none; }
@@ -876,7 +873,7 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 .menu-clouds {
   mask-image: linear-gradient(white, white), var(--world-cloud-mask, none);
   mask-size: 100% 100%, 1200px 960px;
-  mask-position: 0 0, 360px 111px;
+  mask-position: 0 0, 360px calc(111px + var(--world-float));
   mask-repeat: no-repeat;
   mask-composite: subtract;
 }
@@ -888,36 +885,29 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 .phone-lace { inset: 0; width: 100%; }
 .phone-art { width: 132px; left: 17px; top: 3px; transform-origin: 50% 76%; animation: phone-ring 4.5s ease-in-out infinite, phone-shine 5s ease-in-out infinite; }
 .id-finish-glow { position: absolute; inset: 0; z-index: 21; pointer-events: none; background: white; opacity: 0; }
-@keyframes menu-fall { to { transform: translateY(1390px); } }
-@keyframes head-drift { from { transform: translateX(-13px) rotate(-4deg); } to { transform: translateX(13px) rotate(4deg); } }
 @keyframes cloud-wobble { from { transform: skew(-2deg) scale(.984,1.02); } to { transform: skew(2deg) scale(1.016,.98); } }
 @keyframes phone-ring { 0%, 48%, 100% { rotate: -3deg; } 18% { rotate: 5deg; } 32% { rotate: -4deg; } 40% { rotate: 2deg; } }
 @keyframes phone-shine { 50% { filter: brightness(1.16); } }
 @media (prefers-reduced-motion: reduce) {
   .menu-page *, .menu-cloud img { animation: none !important; }
-  .menu-drop { transform: translateY(var(--rest)); }
 }
 
-.menu-head .pii-face { isolation: isolate; }
 .menu-world { filter: drop-shadow(1px 0 #ab8cce) drop-shadow(-1px 0 #ab8cce) drop-shadow(0 1px #ab8cce) drop-shadow(0 -1px #ab8cce); }
 
-.menu-head .pii-face > :is(canvas:not(.face-seam), img:not(.pii-part)) { position: relative; z-index: 0; }
-.menu-head .face-seam { z-index: 1; }
-.menu-head .face-hair-layer { z-index: 2; }
-.menu-head .face-eyes { z-index: 3; }
-.menu-head .part-acc { z-index: 4; }
 
 .stage[data-state="leaving-id"] { background: white; }
 
-.menu-sky { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#fffefd 2%, #e0fbfa 26%, #b4e7ff 62%, #94cff8 80%, #d8dffa 100%); }
-.menu-sky::before {
-  content: ""; position: absolute; inset: 0;
-  background: radial-gradient(circle at center, rgb(255 255 255 / .53) 0 4.5px, transparent 5px) 0 0 / 23px 23px;
-  mask-image: linear-gradient(140deg, transparent 12%, #0008 44%, #0002 67%, #0009 96%);
-}
-.skyline { position: absolute; left: -960px; right: 0; bottom: 0; height: 39%; background: repeat-x bottom left / 960px 100%; animation: skyline-slide 63s linear infinite; }
-.skyline-far { height: 45%; bottom: 7%; opacity: .32; animation-duration: 108s; }
-.skyline-near { opacity: .54; }
-@keyframes skyline-slide { to { transform: translateX(960px); } }
-
 .menu-world, .menu-world-poster { image-rendering: pixelated; }
+
+@property --world-float {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+.menu-world, .menu-world-poster { translate: 0 var(--world-float); }
+@keyframes world-float {
+  50% { --world-float: -16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-page { animation: none; }
+}
