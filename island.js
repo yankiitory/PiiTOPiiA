@@ -253,6 +253,7 @@ export function createIsland() {
   }
   function cupcake() {
     const p=at(3.05,1.15,-.24);
+    dancing.push(p);
     cyl(p,0,.12,0,1.20,1.28,.22,'#ceb5f2',28);
     cyl(p,0,.69,0,1.00,.82,1.02,'#95d6f1',24);
     for(let i=0;i<24;i++){

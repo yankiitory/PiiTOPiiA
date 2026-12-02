@@ -9,7 +9,7 @@ export async function showWorld(canvas) {
   const { scene: face } = await new GLTFLoader().loadAsync('./assets/menu/pii-face.glb');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
   renderer.toneMapping = THREE.LinearToneMapping;
-  renderer.toneMappingExposure = 1.17;
+  renderer.toneMappingExposure = 1.10;
   renderer.setClearColor(0xffffff, 0);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
