@@ -227,10 +227,24 @@
           <div class="menu-question">
             <img class="question-copy" data-src="./assets/menu/question-copy.png" alt="Where should we go today?" draggable="false">
           </div>
-          <div class="menu-phone">
+          <button type="button" class="menu-phone" aria-label="휴대폰 메뉴 열기" aria-haspopup="dialog" aria-expanded="false">
             <img class="phone-lace" data-src="./assets/customize/lace-2.png" alt="">
-            <img class="phone-art" data-src="./assets/menu/phone.webp" alt="Pii 휴대폰" draggable="false">
+            <img class="phone-art" data-src="./assets/menu/phone.webp" alt="" draggable="false">
+          </button>
+        </section>
+        <section class="scene phone-page" role="dialog" aria-modal="true" aria-label="Pii 휴대폰 메뉴" hidden>
+          <img class="phone-shoe" data-src="./assets/phone/shoe.webp" alt="" draggable="false">
+          <div class="phone-belt" aria-hidden="true">
+            <img class="phone-rail" data-src="./assets/phone/rail.webp" alt="" draggable="false">
+            <div class="phone-cargo"></div>
           </div>
+          <div class="phone-character" aria-hidden="true"></div>
+          <div class="phone-actions" role="group" aria-label="휴대폰 메뉴">
+            <button type="button" class="phone-choice phone-first" aria-label="First screen"><img data-src="./assets/phone/first.webp" alt="" draggable="false"></button>
+            <button type="button" class="phone-choice phone-id" aria-label="My ID card"><img data-src="./assets/phone/id.webp" alt="" draggable="false"></button>
+            <button type="button" class="phone-choice phone-collection" aria-label="Collection"><img data-src="./assets/phone/collection.webp" alt="" draggable="false"></button>
+          </div>
+          <button type="button" class="phone-close" aria-label="휴대폰 닫기"><img data-src="./assets/phone/close.webp" alt="" draggable="false"></button>
         </section>
         <div class="doors" aria-hidden="true" hidden>
           <img class="door door-left" src="./assets/door.png" alt="">

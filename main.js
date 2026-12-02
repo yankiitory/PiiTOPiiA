@@ -385,11 +385,13 @@ async function showIdPage() {
 }
 
 async function showMenuPage() {
+  const { syncPhone } = await import('./phone.js');
   const { revealMenu } = await import('./menu.js');
   scene.hidden = true;
   dots.hidden = true;
   stage.dataset.state = 'menu';
   await revealMenu();
+  syncPhone();
 }
 
 async function openMenuPage(glow) {
@@ -420,8 +422,12 @@ function reportAssetError(error) {
 continueButtons.forEach(button => {
   button.addEventListener('click', () => openColorPage().catch(reportAssetError));
 });
-window.addEventListener('popstate', () => window.location.reload());
-if (location.hash === menuHash) {
+window.addEventListener('popstate', () => {
+  if (stage.dataset.state === 'menu' && [menuHash, '#pii-phone'].includes(location.hash)) {
+    import('./phone.js').then(({ syncPhone }) => syncPhone()).catch(reportAssetError);
+  } else window.location.reload();
+});
+if ([menuHash, '#pii-phone'].includes(location.hash)) {
   showMenuPage().catch(reportAssetError);
 } else if (location.hash === cardHash) {
   showIdPage().catch(reportAssetError);

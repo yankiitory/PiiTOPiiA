@@ -1,0 +1,96 @@
+const menu = document.querySelector('.menu-page');
+const page = document.querySelector('.phone-page');
+const trigger = menu.querySelector('.menu-phone');
+const close = page.querySelector('.phone-close');
+const character = page.querySelector('.phone-character');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let opened = false;
+let press;
+
+function prepare() {
+  for (const image of page.querySelectorAll('[data-src]')) image.src = image.dataset.src;
+  const freight = page.querySelector('.phone-cargo');
+  for (let index = 0; index < 7; index++) {
+    const item = document.createElement('div');
+    item.className = 'phone-tray';
+    item.style.setProperty('--phase', `${-index*2.2}s`);
+    item.style.setProperty('--rest', `${index*330+22}px`);
+    item.innerHTML = `<img class="phone-plate" src="./assets/phone/plate.webp" alt="">
+      <img class="phone-clay" src="./assets/phone/clay.webp" alt="">
+      <div class="phone-burst"><img src="./assets/menu/spark-star.png" alt=""><img src="./assets/menu/spark-note.png" alt=""></div>`;
+    freight.append(item);
+  }
+}
+
+function playCharacter() {
+  // Safari's VP9 decoder does not reliably expose the alpha plane.
+  const safari = /Safari\//.test(navigator.userAgent) && !/Chrome\/|Chromium\/|Edg\//.test(navigator.userAgent);
+  function useTransparentFrames() {
+    const image = new Image();
+    image.alt = '';
+    image.src = reduced.matches ? './assets/phone/character-still.webp' : './assets/phone/character.webp';
+    character.replaceChildren(image);
+  }
+  if (safari || reduced.matches) {
+    useTransparentFrames();
+    return;
+  }
+  const video = document.createElement('video');
+  video.src = './assets/phone/character.webm';
+  video.muted = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.addEventListener('error', useTransparentFrames, { once: true });
+  character.replaceChildren(video);
+  video.play().catch(() => { if (opened && video.isConnected) useTransparentFrames(); });
+}
+
+export function syncPhone() {
+  const requested = location.hash === '#pii-phone';
+  if (requested === opened) return;
+  opened = requested;
+  trigger.setAttribute('aria-expanded', String(opened));
+  page.hidden = !opened;
+  menu.inert = opened;
+  if (opened) {
+    if (!page.querySelector('.phone-tray')) prepare();
+    playCharacter();
+    close.focus({ preventScroll: true });
+  } else {
+    character.replaceChildren();
+    trigger.focus({ preventScroll: true });
+  }
+}
+
+trigger.addEventListener('click', async () => {
+  if (opened || press) return;
+  press = trigger.animate([
+    { scale: 1, filter: 'brightness(1)' },
+    { scale: .89, filter: 'brightness(1.6) drop-shadow(0 0 18px #d7ffff)', offset: .36 },
+    { scale: 1.04, filter: 'brightness(1.28)' },
+  ], { duration: reduced.matches ? 85 : 260, easing: 'ease-out' });
+  await press.finished;
+  press = null;
+  if (location.hash !== '#pii-menu') return;
+  history.pushState({ ...history.state, phoneFromMenu: true }, '', '#pii-phone');
+  syncPhone();
+});
+
+function returnToWorld() {
+  if (!opened) return;
+  if (history.state?.phoneFromMenu) history.back();
+  else {
+    history.replaceState(history.state, '', '#pii-menu');
+    syncPhone();
+  }
+}
+close.addEventListener('click', returnToWorld);
+page.addEventListener('keydown', event => {
+  if (event.key === 'Escape') returnToWorld();
+  if (event.key !== 'Tab') return;
+  const first = page.querySelector('.phone-first');
+  if ((event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === close)) {
+    event.preventDefault();
+    (event.shiftKey ? close : first).focus();
+  }
+});
