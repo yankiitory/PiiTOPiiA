@@ -947,7 +947,8 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 .phone-page { z-index: 18; overflow: hidden; isolation: isolate; background: rgb(248 254 255 / .87); animation: phone-enter .43s cubic-bezier(.16,.83,.25,1) both; }
 @keyframes phone-enter { from { transform: translate(-50%,-20%) scale(var(--scene-scale,1)); opacity: 0; } }
 .phone-page img { display: block; user-select: none; }
-.phone-character, .phone-character > :is(img,video) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.phone-character, .phone-character > :is(img,video,canvas) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.phone-character > video { opacity: 0; }
 .phone-character { z-index: 3; animation: phone-character-in .68s cubic-bezier(.16,.85,.25,1) both; }
 @keyframes phone-character-in { from { transform: translate(-225px,105px) rotate(-7deg); opacity: .2; } }
 .phone-shoe { position: absolute; right: -63px; top: -55px; width: 1060px; height: auto; animation: phone-shoe-in .73s cubic-bezier(.12,.8,.25,1) both; }

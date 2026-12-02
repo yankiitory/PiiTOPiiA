@@ -1,3 +1,5 @@
+import { connectPhoneVideo } from './phone-video.js';
+
 const menu = document.querySelector('.menu-page');
 const page = document.querySelector('.phone-page');
 const trigger = menu.querySelector('.menu-phone');
@@ -7,6 +9,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let opened = false;
 let press;
 let closing = false;
+let stopCharacter = () => {};
 
 function prepare() {
   for (const image of page.querySelectorAll('[data-src]')) image.src = image.dataset.src;
@@ -24,27 +27,47 @@ function prepare() {
 }
 
 function playCharacter() {
-  // Safari's VP9 decoder does not reliably expose the alpha plane.
-  const safari = /Safari\//.test(navigator.userAgent) && !/Chrome\/|Chromium\/|Edg\//.test(navigator.userAgent);
   function useTransparentFrames() {
+    stopCharacter();
     const image = new Image();
     image.alt = '';
     image.src = reduced.matches ? './assets/phone/character-still.webp' : './assets/phone/character.webp';
     character.replaceChildren(image);
   }
-  if (safari || reduced.matches) {
+  if (reduced.matches) {
     useTransparentFrames();
     return;
   }
   const video = document.createElement('video');
-  video.src = './assets/phone/character.webm';
+  video.src = './assets/phone/character-alpha.mp4';
   video.muted = true;
   video.loop = true;
   video.playbackRate = 1;
   video.playsInline = true;
-  video.addEventListener('error', () => { if (opened && video.isConnected) useTransparentFrames(); }, { once: true });
-  character.replaceChildren(video);
-  video.play().catch(() => { if (opened && video.isConnected) useTransparentFrames(); });
+  const canvas = document.createElement('canvas');
+  canvas.width = 1920;
+  canvas.height = 1080;
+  character.replaceChildren(video, canvas);
+  let disconnect;
+  stopCharacter = () => {
+    disconnect?.();
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    stopCharacter = () => {};
+  };
+  function fallback() {
+    if (opened && video.isConnected && video.hasAttribute('src')) useTransparentFrames();
+  }
+  try {
+    disconnect = connectPhoneVideo(canvas, video);
+  } catch {
+    fallback();
+    return;
+  }
+  video.addEventListener('error', fallback, { once: true });
+  canvas.addEventListener('webglcontextlost', fallback, { once: true });
+  video.play().catch(fallback);
 }
 
 export function syncPhone() {
@@ -62,7 +85,7 @@ export function syncPhone() {
     for (const animation of page.getAnimations()) {
       if (!(animation instanceof CSSAnimation)) animation.cancel();
     }
-    character.querySelector('video')?.pause();
+    stopCharacter();
     character.replaceChildren();
     trigger.focus({ preventScroll: true });
   }
