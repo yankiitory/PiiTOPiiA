@@ -2,7 +2,40 @@ const page = document.querySelector('.menu-page');
 const heads = page.querySelector('.menu-heads');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+function paintSkyline(layer, seed, near) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 960;
+  canvas.height = 340;
+  const ctx = canvas.getContext('2d');
+  function random() {
+    seed = (1664525 * seed + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  const wall = ctx.createLinearGradient(0, 35, 0, 340);
+  wall.addColorStop(0, near ? '#56a3d7' : '#9db5e1');
+  wall.addColorStop(.56, near ? '#7bb3e6' : '#bad9f1');
+  wall.addColorStop(1, near ? '#d5c9ec' : '#e2e0ee');
+  for (let x = 0; x < canvas.width;) {
+    const w = 27 + Math.floor(random() * 56);
+    const top = Math.round(50 + random() * 137);
+    ctx.fillStyle = wall;
+    ctx.fillRect(x, top, w, 340 - top);
+    if (random() > .44) {
+      ctx.fillRect(x+w*.24, top-15, w*.57, 16);
+      ctx.fillRect(x+w*.52, top-34, 2, 20);
+    }
+    ctx.fillStyle = 'rgba(255, 255, 255, .30)';
+    for (let i=x+7; i<x+w-5; i+=11) {
+      for (let j=top+12; j<303; j+=16) if (random()>.45) ctx.fillRect(i,j,4,6);
+    }
+    x += w + Math.round(random()*6);
+  }
+  layer.style.backgroundImage = `url(${canvas.toDataURL()})`;
+}
+
 function populateSky(character) {
+  paintSkyline(page.querySelector('.skyline-far'), 61, false);
+  paintSkyline(page.querySelector('.skyline-near'), 92, true);
   const originals = [...character.querySelectorAll('canvas')];
   const placements = [[11, .35], [69, .15], [89, .24], [81, .64], [3, .84], [31, .95]];
   for (const [x, phase] of placements) {

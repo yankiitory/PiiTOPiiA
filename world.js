@@ -1,80 +1,25 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-let loading;
-export function loadWorld() {
-  loading ??= new GLTFLoader().loadAsync('./assets/menu/world/world.gltf').catch(error => {
-    loading = undefined;
-    throw error;
-  });
-  return loading;
-}
+import { createIsland } from './island.js';
 
-export async function showWorld(canvas) {
-  const { scene: artwork } = await loadWorld();
+export function showWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setClearColor(0xffffff, 0);
-  renderer.toneMapping = THREE.LinearToneMapping;
-  renderer.toneMappingExposure = 1.24;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
-  const bands = new THREE.DataTexture(new Uint8Array([58, 142, 223, 255]), 4, 1, THREE.RedFormat);
-  bands.needsUpdate = true;
-  const light = new THREE.DirectionalLight(0xfff7f2, 1.9);
-  light.position.set(7, 12, 6);
-  scene.add(light, new THREE.AmbientLight(0xfff4ff, .91));
-
-  const pastel = new THREE.Color('#fff4fc');
-  const materials = new Map();
-  function toon(source) {
-    if (!materials.has(source)) {
-      const material = new THREE.MeshToonMaterial({
-        color: source.color.clone().lerp(pastel, .16),
-        map: source.map, alphaMap: source.alphaMap, opacity: source.opacity,
-        transparent: source.transparent, alphaTest: source.alphaTest,
-        side: source.side, gradientMap: bands, flatShading: true,
-      });
-      material.onBeforeCompile = shader => {
-        shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>',
-          `#include <map_fragment>
-          #ifdef USE_MAP
-            float luminance = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(luminance), 0.08);
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95, 0.89, 1.0), 0.07);
-          #endif`);
-      };
-      materials.set(source, material);
-    }
-    return materials.get(source);
-  }
-
-  artwork.traverse(mesh => {
-    if (!mesh.isMesh) return;
-    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(toon) : toon(mesh.material);
-  });
-
-  const planet = artwork.getObjectByName('Sphere');
-  const tile = document.createElement('canvas');
-  tile.width = tile.height = 128;
-  const ink = tile.getContext('2d');
-  ink.fillStyle = '#72e4b4';
-  ink.fillRect(0, 0, 128, 128);
-  ink.fillStyle = 'rgba(245, 255, 244, .47)';
-  for (const [x, y] of [[32, 32], [96, 96]]) {
-    ink.beginPath();
-    ink.arc(x, y, 11, 0, Math.PI * 2);
-    ink.fill();
-  }
-  const dots = new THREE.CanvasTexture(tile);
-  dots.colorSpace = THREE.SRGBColorSpace;
-  dots.wrapS = dots.wrapT = THREE.RepeatWrapping;
-  dots.repeat.set(22, 11);
-  planet.material = new THREE.MeshToonMaterial({ map: dots, gradientMap: bands, flatShading: true });
-  const globe = new THREE.Group();
-  artwork.position.y = -5.947;
-  globe.add(artwork);
+  const key = new THREE.DirectionalLight(0xfff3dd, 2.22);
+  key.position.set(-7, 14, 10);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, far: 46 });
+  key.shadow.normalBias = .018;
+  key.shadow.bias = -.00022;
+  scene.add(key, new THREE.HemisphereLight(0xfff7ff, 0xd5d7ee, 1.63));
+  const globe = createIsland();
   scene.add(globe);
-  const camera = new THREE.OrthographicCamera(-10.5, 10.5, 8.55, -8.55, .1, 100);
-  camera.position.set(32, 3.6, 0);
-  camera.lookAt(0, 2.05, 0);
+  const camera = new THREE.OrthographicCamera(-7.3, 7.3, 6.05, -6.05, .1, 100);
+  camera.position.set(0, 12.4, 32);
+  camera.lookAt(0, -.13, 0);
   // Sample just the rendered silhouette for cloud opacity. The cloud RGB stays untouched.
   const silhouette = document.createElement('canvas');
   silhouette.width = 360;
@@ -113,9 +58,9 @@ export async function showWorld(canvas) {
   size();
   let pointer;
   const turn = (dx, dy) => {
-    globe.rotation.order = 'ZYX';
+    globe.rotation.order = 'XYZ';
     globe.rotation.y += dx;
-    globe.rotation.z = THREE.MathUtils.clamp(globe.rotation.z + dy, -1.2, 1.2);
+    globe.rotation.x = THREE.MathUtils.clamp(globe.rotation.x - dy, -1.05, 1.05);
     schedule();
   };
   canvas.addEventListener('pointerdown', event => {

@@ -908,3 +908,14 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 .menu-head .part-acc { z-index: 4; }
 
 .stage[data-state="leaving-id"] { background: white; }
+
+.menu-sky { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#fffefd 2%, #e0fbfa 26%, #b4e7ff 62%, #94cff8 80%, #d8dffa 100%); }
+.menu-sky::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle at center, rgb(255 255 255 / .53) 0 4.5px, transparent 5px) 0 0 / 23px 23px;
+  mask-image: linear-gradient(140deg, transparent 12%, #0008 44%, #0002 67%, #0009 96%);
+}
+.skyline { position: absolute; left: -960px; right: 0; bottom: 0; height: 39%; background: repeat-x bottom left / 960px 100%; animation: skyline-slide 63s linear infinite; }
+.skyline-far { height: 45%; bottom: 7%; opacity: .32; animation-duration: 108s; }
+.skyline-near { opacity: .54; }
+@keyframes skyline-slide { to { transform: translateX(960px); } }

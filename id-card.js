@@ -402,7 +402,7 @@ export function createIdPage(motion, reducedMotion, onComplete) {
   complete.addEventListener('click', () => {
     if (gesture || stamping || !stamp.hidden) return;
     stamping = true;
-    import('./world.js').then(module => module.loadWorld()).catch(() => {});
+    import('./world.js').catch(() => {});
     interactive = false;
     toolbar.inert = true;
     space.inert = true;
