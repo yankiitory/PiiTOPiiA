@@ -5,6 +5,49 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createIsland } from './island.js';
 export { drawPark as drawMenuPark } from './park.js';
 
+
+// Project a square pixel grid onto the two molded iris caps using their own surface planes.
+function pupilUV(geometry, matrix) {
+  const normal = new THREE.Vector3(0,1,0).applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(matrix));
+  if (normal.z < 0) normal.negate();
+  const across = new THREE.Vector3(0,1,0).cross(normal).normalize();
+  const up = normal.clone().cross(across).normalize();
+  const center = new THREE.Vector3().setFromMatrixPosition(matrix);
+  const vertex = new THREE.Vector3();
+  const position = geometry.attributes.position;
+  const uv = geometry.attributes.uv;
+  for (let i=0;i<position.count;i++) {
+    vertex.fromBufferAttribute(position,i).sub(center);
+    uv.setXY(i,.5+vertex.dot(across)/1.18,.5+vertex.dot(up)/1.18);
+  }
+}
+
+function pupilFinish(base) {
+  const canvas = document.createElement('canvas');
+  canvas.width=canvas.height=24;
+  const ink=canvas.getContext('2d');
+  ink.fillStyle='#000';
+  ink.fillRect(0,0,24,24);
+  const star = new Path2D();
+  for(let i=0;i<10;i++) {
+    const a=-Math.PI/2+i*Math.PI/5, r=i%2?5.3:11.8;
+    star[i?'lineTo':'moveTo'](12+r*Math.cos(a),12+r*Math.sin(a));
+  }
+  star.closePath();
+  ink.fillStyle='#fff8dc';
+  for(let y=0;y<24;y++) for(let x=0;x<24;x++) {
+    if(ink.isPointInPath(star,x+.5,y+.5)) ink.fillRect(x,y,1,1);
+  }
+  const map=new THREE.CanvasTexture(canvas);
+  map.colorSpace=THREE.SRGBColorSpace;
+  map.magFilter=map.minFilter=THREE.NearestFilter;
+  map.generateMipmaps=false;
+  const iris=base.clone();
+  iris.emissive.set('#fff9df');
+  iris.emissiveMap=map;
+  return iris;
+}
+
 export async function showWorld(canvas) {
   const { scene: face } = await new GLTFLoader().loadAsync('./assets/menu/pii-face.glb');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
@@ -49,7 +92,7 @@ export async function showWorld(canvas) {
   mount.add(tilt);
   // Keep the molded GLB silhouette and consolidate its layers into one mesh with two finishes.
   // An opaque glass coat keeps the buried overlap between lashes and eyes hidden.
-  const faceLayers = [[], []];
+  const faceLayers = [[], [], []];
   mount.updateMatrixWorld(true);
   face.traverse(node => {
     if (!node.isMesh) return;
@@ -74,13 +117,17 @@ export async function showWorld(canvas) {
         }
       }
     }
-    faceLayers[layer > .05 ? 0 : 1].push(geometry);
+    const pupil = /^(Cylinder002|Cylinder010)$/.test(node.name.replaceAll('.', ''));
+    if (pupil) pupilUV(geometry, node.matrixWorld);
+    faceLayers[pupil ? 2 : layer > .05 ? 0 : 1].push(geometry);
   });
   const faceGeometry = mergeGeometries(faceLayers.map(layer => mergeGeometries(layer)), true);
   const faceFinish = ['#c294e8', '#f0e2fd'].map(color => new THREE.MeshPhysicalMaterial({
     color, metalness: .43, roughness: .28, clearcoat: .94, clearcoatRoughness: .16, envMapIntensity: 1.04,
     side: THREE.DoubleSide,
   }));
+  const iris = pupilFinish(faceFinish[0]);
+  faceFinish.push(iris);
   const joinedFace = new THREE.Mesh(faceGeometry, faceFinish);
   joinedFace.castShadow = true;
   joinedFace.receiveShadow = true;
@@ -99,7 +146,11 @@ export async function showWorld(canvas) {
     if (canvas.parentElement.inert) return;
     if (motion && now - lastRender < 30) return;
     lastRender = now;
-    animate(motion ? (now - start) / 1000 : 0);
+    const time = motion ? (now - start) / 1000 : 0;
+    animate(time);
+    const blink = THREE.MathUtils.smoothstep(time % 3.15, 2.40, 2.68) *
+      (1 - THREE.MathUtils.smoothstep(time % 3.15, 2.75, 3.08));
+    iris.emissiveIntensity = 1.20 * (1 - blink);
     renderer.render(scene, camera);
 
   }

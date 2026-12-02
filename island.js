@@ -1,5 +1,6 @@
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { add, arch, box, cyl, line, oval, ring, star, batchAssembly } from './fairground-parts.js';
+import { shoeCarousel, prizeMachine, djBooth, plantCandyGarden, chocolateRoof, decorateFountain } from './candy-town.js';
 
 const tau = Math.PI * 2;
 const radius = 5.6;
@@ -74,18 +75,6 @@ export function createIsland() {
   const root = new T.Group();
   const dancing = [];
   const elapsed = { value: 0 };
-  const paints = new Map();
-  function material(color) {
-    if (color.isMaterial) return color;
-    if (!paints.has(color)) paints.set(color, new T.MeshPhysicalMaterial({ color, roughness: .46, flatShading: true, clearcoat: .58, clearcoatRoughness: .32 }));
-    return paints.get(color);
-  }
-  function add(parent, geometry, color, x=0, y=0, z=0) {
-    const mesh = new T.Mesh(geometry, material(color));
-    mesh.position.set(x,y,z);
-    parent.add(mesh);
-    return mesh;
-  }
   function at(x,z,angle=0) {
     const group = new T.Group();
     group.position.set(x,.035,z);
@@ -93,38 +82,6 @@ export function createIsland() {
     root.add(group);
     return group;
   }
-  const cyl = (p,x,y,z,rt,rb,h,c,n=12) => add(p,new T.CylinderGeometry(rt,rb,h,n),c,x,y,z);
-  const box = (p,x,y,z,w,h,d,c) => add(p,new T.BoxGeometry(w,h,d),c,x,y,z);
-  function oval(p,x,y,z,w,h,d,c) {
-    const m = add(p,new T.SphereGeometry(1,16,10),c,x,y,z);
-    m.scale.set(w,h,d);
-    return m;
-  }
-  function ring(p,x,y,z,r,t,c) {
-    const m = add(p,new T.TorusGeometry(r,t,6,40),c,x,y,z);
-    m.rotation.x = Math.PI/2;
-    return m;
-  }
-  function line(p,points,r,c) {
-    const path = new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)));
-    return add(p,new T.TubeGeometry(path,16,r,5,false),c);
-  }
-  function star(p,x,y,z,r,c) {
-    const shape = new T.Shape();
-    for (let i=0; i<10; i++) {
-      const a = Math.PI/2 + i*Math.PI/5, len = r*(i%2 ? .48 : 1);
-      shape[i ? 'lineTo' : 'moveTo'](Math.cos(a)*len,Math.sin(a)*len);
-    }
-    shape.closePath();
-    return add(p,new T.ExtrudeGeometry(shape,{depth:r*.16,bevelEnabled:false}),c,x,y,z);
-  }
-  function arch(p,x,y,z,w,h,c) {
-    const s=new T.Shape();
-    s.moveTo(-w/2,0); s.lineTo(w/2,0); s.lineTo(w/2,h-w/2);
-    s.absarc(0,h-w/2,w/2,0,Math.PI,false); s.closePath();
-    return add(p,new T.ExtrudeGeometry(s,{depth:.035,bevelEnabled:false}),c,x,y,z);
-  }
-
   const skin = new T.MeshPhysicalMaterial({
     map:dots('#a8dcfa','#a8dcfa',[12,5],9), flatShading:true, roughness:.53, clearcoat:.53, clearcoatRoughness:.37,
   });
@@ -167,64 +124,13 @@ export function createIsland() {
   hair.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); hair.setIndex(indices);hair.computeVertexNormals();
   add(root,hair,new T.MeshPhysicalMaterial({map:dots('#bba3ed','#faf9ff',[1,1],22),side:T.DoubleSide, roughness:.47, clearcoat:.6, clearcoatRoughness:.33 }));
   const {cream,gold,lavender,plum,tile,teal,blue,rose}=colors;
-  function flag(p,x,y,z,c) {
-    cyl(p,x,y+.20,z,.016,.022,.48,gold,6);
-    const s=new T.Shape();s.moveTo(0,0);s.lineTo(.44,-.06);s.lineTo(.31,-.14);s.lineTo(.42,-.21);s.lineTo(0,-.17);s.closePath();
-    add(p,new T.ExtrudeGeometry(s,{depth:.021,bevelEnabled:false}),c,x,y+.42,z);
-  }
-  function spire(p,x,z,r,h,roof) {
-    cyl(p,x,h/2,z,r*.90,r,h,cream);
-    cyl(p,x,.19,z,r*1.06,r*1.1,.32,lavender);
-    cyl(p,x,h-.14,z,r*1.14,r*.94,.31,'#bba3ed');
-    cyl(p,x,h+.02,z,r*1.15,r*1.15,.09,'#faf9ff');
-    arch(p,x,h*.53,z+r*.90,r*.58,h*.29,blue);
-    cyl(p,x,h+r*.85,z,.035,r*1.30,r*1.67,roof);
-    for(const t of [.13,.44,.72]) ring(p,x,h+r*1.67*t,z,r*1.30*(1-t),.029,'#cae88c');
-    oval(p,x,h+r*1.73,z,.073,.093,.073,gold);
-    flag(p,x,h+r*1.74,z,rose);
-  }
-  function castle() {
-    const p=at(-.95,-2.3,.06);
-    dancing.push(p);
-    box(p,0,.10,0,3.05,.20,2.26,'#bba3ed');
-    box(p,0,.77,0,2.62,1.36,1.85,'#faf9ff');
-    for(let i=-3;i<=3;i++) box(p,i*.36,1.52,.86,.23,.28,.28,cream);
-    spire(p,0,-.18,.70,2.70,'#73b9e4');
-    for(const x of [-1.25,1.25]) {
-      spire(p,x,-.78,.41,2.14,'#bba3ed'); spire(p,x,.82,.44,1.59,'#ceb5f2');
-    }
-    arch(p,0,.18,.94,.99,1.18,'#917eaf');
-    arch(p,0,.18,.99,.75,1.02,plum);
-    for(const x of [-.21,-.07,.07,.21]) box(p,x,.59,1.032,.022,.69,.035,'#917eaf');
-    for(const side of [-1,1]) {
-      for(let i=0;i<5;i++) box(p,side*(.63+(i%2)*.14),.34+i*.21,.932,.18,.064,.036,'#dcd4ed');
-    }
-    for(const side of [-1,1]) {
-      box(p,side*.68,.70,.97,.12,1.08,.18,cream);
-      box(p,side*.68,.20,1.01,.22,.22,.26,lavender);
-      box(p,side*.68,1.21,1.01,.21,.14,.24,lavender);
-      arch(p,side*.35,1.66,.47,.26,.55,blue);
-      box(p,side*.35,1.88,.51,.028,.41,.024,cream);
-    }
-    // A recessed rose window and raised leadwork give the keep a readable focal point.
-    const pane=oval(p,0,2.24,.525,.28,.28,.06,blue);
-    const tracery=ring(p,0,2.24,.586,.235,.035,cream);
-    tracery.rotation.x=0;
-    for(let i=0;i<6;i++) {
-      const a=i*Math.PI/3;
-      const spoke=box(p,.108*Math.sin(a),pane.position.y+.108*Math.cos(a),.593,.026,.215,.02,cream);
-      spoke.rotation.z=-a;
-    }
-    star(p,0,1.35,1.04,.19,gold);
-    for(let i=0;i<3;i++) box(p,0,.14-i*.04,1.12+i*.12,1.05+i*.10,.09,.21,'#dcd4ed');
-  }
   function city() {
-    const p=at(-3.25,.40,.21);
+    const p=at(-3.52,-.12,.21);
     dancing.push(p);
     const blocks=[[-.65,-.66,.80,2.19,'#95d6f1'],[.36,-.66,.81,1.73,'#ceb5f2'],[-.79,.33,.82,1.12,'#ceb5f2'],[.25,.39,.98,1.20,'#95d6f1']];
     for(const [x,z,w,h,c] of blocks) {
       box(p,x,h/2,z,w,h,.79,c);
-      box(p,x,h,z,w+.08,.10,.86,cream);
+      chocolateRoof(p,x,h,z,w,.79);
       box(p,x+.10,h+.13,z,.38,.24,.43,c);
       for(let floor=.57;floor<h-.11;floor+=.34) {
         for(const side of [-1,0,1]) box(p,x+side*w*.28,floor,z+.403,w*.16,.19,.026,'#6485a6');
@@ -316,6 +222,12 @@ export function createIsland() {
       const a=tau*i/8;
       line(p,[[.72*Math.sin(a),3.63,.72*Math.cos(a)],[.51*Math.sin(a),4.01,.51*Math.cos(a)],[.08*Math.sin(a),4.15,.08*Math.cos(a)]],.020,cream);
     }
+    // Iced biscuit rim with alternating sugar pearls on the saucer.
+    ring(p,0,3.49,0,1.02,.054,'#af8694');
+    for (let i=0;i<12;i++) {
+      const a=i*tau/12;
+      oval(p,1.04*Math.cos(a),3.52,1.04*Math.sin(a),.065,.069,.065,i%2?rose:cream);
+    }
     const orbit=ring(p,0,3.56,0,1.35,.043,gold);
     orbit.rotation.set(1.39,.24,-.18);
     cyl(p,0,4.24,0,.026,.055,.38,gold);
@@ -342,16 +254,15 @@ export function createIsland() {
       ring(p,.92*Math.cos(a),.35,.92*Math.sin(a),.12,.016,cream);
     }
     cyl(p,0,1.18,0,.048,.10,.46,'#95d6f1');
-    star(p,0,1.53,0,.24,gold);
+    decorateFountain(p);
   }
-  function tree(x,z,size) {
-    const p=at(x,z);p.scale.setScalar(size);
-    cyl(p,0,.34,0,.091,.13,.68,'#917eaf',7);
-    add(p,new T.IcosahedronGeometry(.54,0),'#9acd73',0,.91,0).scale.y=1.18;
-    add(p,new T.IcosahedronGeometry(.34,0),'#9acd73',-.23,1.14,.03);
-  }
-  castle(); city(); cupcake(); observatory(); fountain();
-  for(const [x,z,s] of [[-4.1,-1.95,.87],[-3.7,-2.8,.72],[-2.9,2.9,.63],[-3.6,3.1,.52],[3.9,-1.15,.74],[1.05,-4.37,.66],[1.85,-4.13,.81],[2.65,3.51,.58],[-1.65,3.83,.55]]) tree(x,z,s);
+  const carouselSite = at(-.64,-1.45,.08);
+  carouselSite.scale.y=.87;
+  const ride = shoeCarousel(carouselSite);
+  city(); cupcake(); observatory(); fountain();
+  prizeMachine(at(-3.03,2.28,.18));
+  djBooth(at(2.26,3.57,-.25));
+  plantCandyGarden(at);
   for(const [x,z] of [[-1.43,1.38],[1.43,1.38],[-1.20,3.94],[1.20,3.94]]) {
     cyl(root,x,.30,z,.038,.065,.55,plum,7);
     oval(root,x,.64,z,.12,.16,.12,'#cae88c');
@@ -368,31 +279,8 @@ export function createIsland() {
     }
   }
 
-  // Batch each moving district independently so it can move as a unit.
-  root.updateMatrixWorld(true);
-  const districts = new Map([[root, new Map()], ...dancing.map(group => [group, new Map()])]);
-  root.traverse(mesh=>{
-    if(!mesh.isMesh) return;
-    const district = districts.get(mesh.parent) ?? districts.get(root);
-    const geometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
-    geometry.applyMatrix4(mesh.matrixWorld);
-    if(!geometry.attributes.uv) geometry.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(geometry.attributes.position.count*2),2));
-    if(!district.has(mesh.material)) district.set(mesh.material,[]);
-    district.get(mesh.material).push(geometry);
-  });
-  const island = new T.Group();
-  const movers = [];
-  for(const [source, district] of districts) {
-    const group = new T.Group();
-    for(const [paint, geometries] of district) {
-      const mesh = new T.Mesh(mergeGeometries(geometries),paint);
-      mesh.castShadow=true;
-      mesh.receiveShadow=true;
-      group.add(mesh);
-    }
-    island.add(group);
-    if (source !== root) movers.push(group);
-  }
+  const island = root;
+  batchAssembly(island, [...dancing, ride.platform, ride.heelWheel]);
   const drops = new T.InstancedMesh(new T.IcosahedronGeometry(.053,0),
     new T.MeshBasicMaterial({ color:'#f2ffff' }), streams.length * 5);
   drops.frustumCulled = false;
@@ -400,9 +288,10 @@ export function createIsland() {
   const drop = new T.Object3D();
   function animate(time) {
     elapsed.value = time;
-    movers.forEach((group, index) => {
+    ride.animate(time);
+    dancing.forEach((group, index) => {
       const bounce = .5 + .5 * Math.sin(time * 2.9 + index * 1.75);
-      group.position.y = .23 * bounce * bounce;
+      group.position.y = .035 + .23 * bounce * bounce;
     });
     for (const [index, stream] of streams.entries()) {
       for(let i=0; i<5; i++) {
