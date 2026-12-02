@@ -867,21 +867,27 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 .menu-page { overflow: hidden; isolation: isolate; background: white; }
 .menu-heads, .menu-clouds { position: absolute; inset: 0; pointer-events: none; }
 .menu-drop { position: absolute; width: 182px; height: 110px; top: -180px; margin-left: -91px; animation: menu-fall var(--fall) linear var(--phase) infinite; }
-.menu-head.pii-character { inset: 0; width: 100%; height: 100%; opacity: .75; animation: head-drift 6s ease-in-out var(--phase) infinite alternate; }
+.menu-head.pii-character { inset: 0; width: 100%; height: 100%; opacity: 1; animation: head-drift 6s ease-in-out var(--phase) infinite alternate; }
 .menu-head .pii-face { filter: none; }
 .menu-world-poster, .menu-world { position: absolute; left: 360px; top: 111px; width: 1200px; height: 960px; touch-action: none; }
 .menu-world:not(.world-ready) { opacity: 0; }
 .menu-world-poster { pointer-events: none; }
 .menu-cloud { position: absolute; left: 0; }
-.menu-clouds { mix-blend-mode: multiply; }
-.menu-cloud img { opacity: .59; filter: drop-shadow(0 3px 6px white); display: block; width: 100%; animation: cloud-wobble 7s ease-in-out infinite alternate; }
+.menu-clouds {
+  mask-image: linear-gradient(white, white), var(--world-cloud-mask, none);
+  mask-size: 100% 100%, 1200px 960px;
+  mask-position: 0 0, 360px 111px;
+  mask-repeat: no-repeat;
+  mask-composite: subtract;
+}
+.menu-cloud img { filter: drop-shadow(0 3px 6px white); display: block; width: 100%; animation: cloud-wobble 7s ease-in-out infinite alternate; }
 .menu-cloud:nth-child(even) img { animation-delay: -3s; }
 .menu-question { position: absolute; width: 597px; left: 650px; top: 79px; pointer-events: none; }
 .menu-phone { position: absolute; top: 27px; left: 27px; width: 165px; height: 165px; }
 .menu-phone img { position: absolute; }
 .phone-lace { inset: 0; width: 100%; }
 .phone-art { width: 132px; left: 17px; top: 3px; transform-origin: 50% 76%; animation: phone-ring 4.5s ease-in-out infinite, phone-shine 5s ease-in-out infinite; }
-.id-finish-glow { position: absolute; inset: 0; z-index: 21; pointer-events: none; background-color: #fffafc; background-image: radial-gradient(ellipse, rgb(255 255 255 / .85), transparent 74%); opacity: 0; }
+.id-finish-glow { position: absolute; inset: 0; z-index: 21; pointer-events: none; background: white; opacity: 0; }
 @keyframes menu-fall { to { transform: translateY(1390px); } }
 @keyframes head-drift { from { transform: translateX(-13px) rotate(-4deg); } to { transform: translateX(13px) rotate(4deg); } }
 @keyframes cloud-wobble { from { transform: skew(-2deg) scale(.984,1.02); } to { transform: skew(2deg) scale(1.016,.98); } }
@@ -893,5 +899,12 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 }
 
 .menu-head .pii-face { isolation: isolate; }
-.menu-head .face-base { position: relative; }
-.menu-world { filter: drop-shadow(1px 0 #a3dec9) drop-shadow(-1px 0 #a3dec9) drop-shadow(0 1px #a3dec9) drop-shadow(0 -1px #a3dec9); }
+.menu-world { filter: drop-shadow(1px 0 #ab8cce) drop-shadow(-1px 0 #ab8cce) drop-shadow(0 1px #ab8cce) drop-shadow(0 -1px #ab8cce); }
+
+.menu-head .pii-face > :is(canvas:not(.face-seam), img:not(.pii-part)) { position: relative; z-index: 0; }
+.menu-head .face-seam { z-index: 1; }
+.menu-head .face-hair-layer { z-index: 2; }
+.menu-head .face-eyes { z-index: 3; }
+.menu-head .part-acc { z-index: 4; }
+
+.stage[data-state="leaving-id"] { background: white; }

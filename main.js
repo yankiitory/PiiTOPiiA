@@ -384,28 +384,25 @@ async function showIdPage() {
   await idPage.play();
 }
 
-async function showMenuPage() {
+async function showMenuPage(character) {
   const { revealMenu } = await import('./menu.js');
   scene.hidden = true;
   dots.hidden = true;
   stage.dataset.state = 'menu';
-  await revealMenu(customizePage.character);
+  await revealMenu(character);
 }
 
 async function openMenuPage(glow) {
   if (stage.dataset.state !== 'id-card') return;
   stage.dataset.state = 'leaving-id';
-  const fadeGlow = motion(glow, [
-    { opacity: 1, backgroundColor: '#fffafc' },
-    { opacity: .78, backgroundColor: '#eedfff', offset: .32 },
-    { opacity: .35, backgroundColor: '#daf9ed', offset: .65 },
-    { opacity: 0, backgroundColor: '#eefbf5' },
-  ], { duration: 1690, easing: 'ease-in-out' }).then(() => glow.remove());
-  await closeDoors();
-  history.pushState(history.state, '', menuHash);
   document.querySelector('.id-page').hidden = true;
+  const closing = closeDoors();
+  const fadeGlow = motion(glow, [{ opacity: 1 }, { opacity: 0 }],
+    { duration: 1200, easing: 'ease-in-out' }).then(() => glow.remove());
+  await closing;
+  history.pushState(history.state, '', menuHash);
   try {
-    await showMenuPage();
+    await showMenuPage(document.querySelector('.id-portrait .card-pii'));
   } finally {
     await Promise.all([
       motion(leftDoor, [{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }], { duration: 720 }),
@@ -419,7 +416,7 @@ async function openMenuPage(glow) {
 async function restoreMenuPage() {
   await Promise.all([customizePage.prepare(), colorPage.ready]);
   await customizePage.reveal(colorPage.getColor(history.state?.piiColor), history.state?.piiParts, false);
-  await showMenuPage();
+  await showMenuPage(customizePage.character);
 }
 
 function reportAssetError(error) {

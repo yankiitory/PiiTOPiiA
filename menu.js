@@ -3,27 +3,22 @@ const heads = page.querySelector('.menu-heads');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function populateSky(character) {
-  const face = character.querySelector('.pii-face');
-  const layers = ['.face-base', '.face-seam', '.face-hair-layer', '.face-eyes', '.part-acc'];
-  const originals = [...face.querySelectorAll('canvas')];
+  const originals = [...character.querySelectorAll('canvas')];
   const placements = [[11, .35], [69, .15], [89, .24], [81, .64], [3, .84], [31, .95]];
   for (const [x, phase] of placements) {
     const fall = document.createElement('div');
     fall.className = 'menu-drop';
     const duration = 24 + x % 7;
     fall.style.cssText = `left:${x}%;--fall:${duration}s;--phase:${-phase * duration}s;--rest:${phase * 1310}px`;
-    const characterHead = document.createElement('div');
-    characterHead.className = 'pii-character menu-head';
-    const copy = face.cloneNode(true);
-    copy.querySelectorAll('canvas').forEach((canvas, i) => canvas.getContext('2d').drawImage(originals[i], 0, 0));
-    copy.querySelector('.hair-sparkles')?.remove();
-    copy.querySelector(':scope > :is(canvas:not(.face-seam), img:not(.pii-part))').classList.add('face-base');
-    layers.forEach((selector, index) => {
-      const layer = copy.querySelector(selector);
-      if (layer) layer.style.zIndex = index;
+    const head = character.cloneNode(true);
+    head.classList.remove('custom-pii');
+    head.classList.add('card-pii', 'menu-head');
+    head.querySelectorAll('canvas').forEach((canvas, i) => {
+      canvas.getContext('2d').drawImage(originals[i], 0, 0);
     });
-    characterHead.append(copy);
-    fall.append(characterHead);
+    head.querySelector('.pii-legs')?.remove();
+    head.querySelector('.hair-sparkles')?.remove();
+    fall.append(head);
     heads.append(fall);
   }
 }
