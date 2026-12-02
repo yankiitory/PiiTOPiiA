@@ -1,6 +1,6 @@
 // The top half contains the original-resolution color frame and the bottom half its matte.
 // Packing both into one H.264 frame keeps alpha in sync while allowing hardware decoding.
-export function connectPhoneVideo(canvas, video) {
+export function connectPhoneVideo(canvas, video, onFirstFrame) {
   const context = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false });
   if (!context) throw new Error('WebGL unavailable for the phone video');
   const shaders = [
@@ -53,11 +53,16 @@ export function connectPhoneVideo(canvas, video) {
   const videoFrames = typeof video.requestVideoFrameCallback === 'function';
   let pending;
   let lastTime = -1;
+  let presented = false;
   function draw() {
     if (video.readyState >= 2 && (videoFrames || lastTime !== video.currentTime)) {
       lastTime = video.currentTime;
       context.texImage2D(context.TEXTURE_2D, 0, context.RGBA, context.RGBA, context.UNSIGNED_BYTE, video);
       context.drawArrays(context.TRIANGLE_STRIP, 0, 4);
+      if (!presented) {
+        presented = true;
+        onFirstFrame();
+      }
     }
     pending = videoFrames ? video.requestVideoFrameCallback(draw) : requestAnimationFrame(draw);
   }

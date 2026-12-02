@@ -32,6 +32,10 @@ function playCharacter() {
     const image = new Image();
     image.alt = '';
     image.src = reduced.matches ? './assets/phone/character-still.webp' : './assets/phone/character.webp';
+    image.decode().then(() => {
+      if (!opened || !image.isConnected) return;
+      character.classList.add('phone-character-ready');
+    }).catch(() => {});
     character.replaceChildren(image);
   }
   if (reduced.matches) {
@@ -60,7 +64,9 @@ function playCharacter() {
     if (opened && video.isConnected && video.hasAttribute('src')) useTransparentFrames();
   }
   try {
-    disconnect = connectPhoneVideo(canvas, video);
+    disconnect = connectPhoneVideo(canvas, video, () => {
+      if (opened && canvas.isConnected) character.classList.add('phone-character-ready');
+    });
   } catch {
     fallback();
     return;
@@ -86,6 +92,7 @@ export function syncPhone() {
       if (!(animation instanceof CSSAnimation)) animation.cancel();
     }
     stopCharacter();
+    character.classList.remove('phone-character-ready');
     character.replaceChildren();
     trigger.focus({ preventScroll: true });
   }
