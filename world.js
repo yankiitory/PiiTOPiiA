@@ -131,10 +131,10 @@ export async function showWorld(canvas) {
     const x = canvas.offsetLeft + (origin.x + 1) * canvas.clientWidth / 2;
     const float = parseFloat(getComputedStyle(canvas).getPropertyValue('--world-float'));
     const y = canvas.offsetTop + float + (1 - origin.y) * canvas.clientHeight / 2;
-    for (const [glyph, color, drift] of [['✦','#ac80df',1], ['♫','#60c6dc',.69]]) {
+    for (const [shape, drift] of [['star',1], ['note',.69]]) {
       const particle = document.createElement('span');
-      particle.textContent = glyph;
-      particle.style.cssText = `left:${x}px;top:${y}px;--spark:${color}`;
+      particle.className = `pixel-spark-${shape}`;
+      particle.style.cssText = `left:${x}px;top:${y}px;`;
       sparks.append(particle);
       const side = direction * drift;
       const rise = drift === 1 ? -1 : 1;

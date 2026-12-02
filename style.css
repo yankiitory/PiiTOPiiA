@@ -932,15 +932,13 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 
 .menu-signs { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
 .menu-spin-sparks { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-.menu-spin-sparks span {
-  position: absolute; font: 56px/1 sans-serif; color: var(--spark);
-  text-shadow: 0 0 8px white, 0 0 13px var(--spark);
-}
 
+.menu-spin-sparks span {
+  position: absolute; width: 56px; height: 56px; image-rendering: pixelated;
+  background: var(--spark-art) center / contain no-repeat;
+  filter: drop-shadow(0 0 5px #fff);
+}
+.pixel-spark-star { --spark-art: url('./assets/menu/spark-star.png'); }
+.pixel-spark-note { --spark-art: url('./assets/menu/spark-note.png'); }
 .menu-horizon-clouds { position: absolute; inset: 0 0 auto; height: 59%; overflow: hidden; pointer-events: none; }
-.halftone-lane { position: absolute; top: -5%; display: flex; width: max-content; animation: halftone-drift 48s linear infinite; opacity: .33; }
-.halftone-lane:nth-child(2) { top: 43%; opacity: .49; animation-duration: 34s; animation-delay: -10s; }
-.halftone-lane img { display: block; width: 820px; margin: 0 65px; animation: halftone-breathe 8.4s ease-in-out infinite; }
-.halftone-lane:nth-child(2) img { animation-delay: -3s; }
-@keyframes halftone-drift { to { transform: translateX(-950px); } }
-@keyframes halftone-breathe { 50% { scale: 1.14 1.16; } }
+.menu-horizon-clouds canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
