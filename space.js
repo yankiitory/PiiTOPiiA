@@ -13,19 +13,42 @@ function pixelStar() {
 export function addSpaceBackdrop(scene) {
   let seed=19;
   const random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
-  const stars=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial(),760);
+  const shape=new T.Shape();
+  const outline=[[-.5,-1.5],[.5,-1.5],[.5,-.5],[1.5,-.5],[1.5,.5],[.5,.5],
+    [.5,1.5],[-.5,1.5],[-.5,.5],[-1.5,.5],[-1.5,-.5],[-.5,-.5]];
+  outline.forEach(([x,y],i)=>shape[i?'lineTo':'moveTo'](x,y));
+  shape.closePath();
+  const cross=new T.ExtrudeGeometry(shape,{depth:.65,bevelEnabled:false});
+  const dot=new T.BoxGeometry(1,1,1);
+  const ink=new T.MeshLambertMaterial({flatShading:true});
   const point=new T.Object3D();
-  const colors=['#7569be','#413a97','#5f7cc8','#9694e7','#f8e6ab'];
-  for(let i=0;i<stars.count;i++){
-    const x=(random()-.5)*130;
-    const y=i<450?(random()-.5)*78: .30*x+(random()-.5)*15;
-    point.position.set(x,y,-32-random()*65);
-    point.scale.setScalar(.07+.23*random()**4);
-    point.updateMatrix();
-    stars.setMatrixAt(i,point.matrix);
-    stars.setColorAt(i,new T.Color(colors[Math.floor(random()*colors.length)]));
-  }
-  scene.add(stars);
+  const colors=['#aaa5dc','#93bfe2','#c6accf','#b0d6d3','#dfca9f'].map(color=>new T.Color(color));
+  const layers=[{z:-12,count:100,w:70,h:41,speed:1.75}, {z:-32,count:145,w:108,h:62,speed:1.35},
+    {z:-64,count:175,w:166,h:96,speed:.96}].map(({z,count,w,h,speed})=>{
+    const crosses=new T.InstancedMesh(cross,ink,Math.floor(count/5));
+    const dots=new T.InstancedMesh(dot,ink,count-crosses.count);
+    scene.add(crosses,dots);
+    crosses.frustumCulled=dots.frustumCulled=false;
+    const pieces=[];
+    for (const mesh of [crosses,dots]) for(let i=0;i<mesh.count;i++){
+      const size=.055+random()*(mesh===crosses?.14:.18);
+      pieces.push({mesh,i,size,x:random()*w,y:(random()-.5)*h,phase:random()*Math.PI*2});
+      mesh.setColorAt(i,colors[Math.floor(random()*colors.length)]);
+    }
+    return {z,w,speed,crosses,dots,pieces};
+  });
+  return time=>{
+    for(const {z,w,speed,crosses,dots,pieces} of layers){
+      for(const {mesh,i,size,x,y,phase} of pieces){
+        point.position.set((x+time*speed)%w-w/2,y+.22*Math.sin(time*.50+phase),z);
+        point.rotation.set(.29+.19*Math.sin(time*.72+phase),.46+.26*Math.cos(time*.64+phase),0);
+        point.scale.setScalar(size);
+        point.updateMatrix();
+        mesh.setMatrixAt(i,point.matrix);
+      }
+      crosses.instanceMatrix.needsUpdate=dots.instanceMatrix.needsUpdate=true;
+    }
+  };
 }
 
 export function addFloatingSpaceObjects(scene) {

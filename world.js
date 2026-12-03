@@ -77,7 +77,7 @@ export async function showWorld(canvas) {
   const bounce = new THREE.PointLight(0xe8e0ff, 24, 26);
   bounce.position.set(3, -1, 9);
   scene.add(bounce);
-  const { island: globe, animate } = createIsland();
+  const { island: globe, animate, buildings, hitTargets } = createIsland();
   // Recenter the unmodified GLB nodes on their original sphere, then lower the assembly.
   // Shrink across the face plane while retaining the depth of the molded eyes.
   const faceScale = .93;
@@ -142,6 +142,26 @@ export async function showWorld(canvas) {
   const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start = performance.now();
   let lastRender = -Infinity;
+  let selected;
+  let selectedAt = 0;
+  let rotation;
+  const tau = Math.PI * 2;
+  function select(building, focus = false, direction = 0) {
+    selected = building;
+    selectedAt = performance.now();
+    canvas.setAttribute('aria-label', `${building.label} 선택됨. 드래그하거나 방향키로 회전`);
+    if (focus) {
+      const from = globe.rotation.y;
+      const {x,z} = building.group.position;
+      const target = -Math.atan2(x,z);
+      let delta = THREE.MathUtils.euclideanModulo(target-from+Math.PI,tau)-Math.PI;
+      if (direction && delta*direction<0) delta += direction*tau;
+      // Re-align the map horizontally so landmarks remain above the rim.
+      if (motion) rotation = {from,delta,pitch:globe.rotation.x,start:selectedAt};
+      else globe.rotation.set(0,from+delta,0);
+    }
+    schedule();
+  }
   function render(now = performance.now()) {
     frame = 0;
     if (motion) schedule();
@@ -149,7 +169,14 @@ export async function showWorld(canvas) {
     if (motion && now - lastRender < 30) return;
     lastRender = now;
     const time = motion ? (now - start) / 1000 : 0;
-    animate(time, motion);
+    if (rotation) {
+      const progress = Math.min(1,(now-rotation.start)/730);
+      const eased = 1-(1-Math.max(0,progress))**3;
+      globe.rotation.y = rotation.from + rotation.delta*eased;
+      globe.rotation.x = rotation.pitch*(1-eased);
+      if (progress === 1) rotation = undefined;
+    }
+    animate(time, motion, selected, Math.max(0,(now-selectedAt)/1000));
     animateSpace(time);
     const blink = THREE.MathUtils.smoothstep(time % 3.15, 2.40, 2.68) *
       (1 - THREE.MathUtils.smoothstep(time % 3.15, 2.75, 3.08));
@@ -174,6 +201,35 @@ export async function showWorld(canvas) {
   observer.observe(document.querySelector('.stage'));
   size();
   let pointer;
+  const ray = new THREE.Raycaster();
+  const screenPoint = new THREE.Vector2();
+  const intersections = [];
+  function buildingAt(clientX, clientY) {
+    const bounds = canvas.getBoundingClientRect();
+    screenPoint.set(2*(clientX-bounds.left)/bounds.width-1,1-2*(clientY-bounds.top)/bounds.height);
+    ray.setFromCamera(screenPoint,camera);
+    intersections.length=0;
+    ray.intersectObject(globe,true,intersections);
+    const first = intersections.find(hit=>{
+      for(let object=hit.object;object;object=object.parent) if (!object.visible) return false;
+      return true;
+    });
+    return hitTargets.get(first?.object);
+  }
+  const page=canvas.parentElement;
+  // The list follows the districts around the rim. Use the facing angle for the
+  // first step, then use the selected district as the starting point.
+  function nextBuilding(direction) {
+    const distances = buildings.filter(building=>building!==selected).map(building=>{
+      const {x,z}=building.group.position;
+      const delta=-Math.atan2(x,z)-(rotation ? rotation.from+rotation.delta : globe.rotation.y);
+      return {building, distance:THREE.MathUtils.euclideanModulo(delta*direction,tau)};
+    });
+    distances.sort((a,b)=>a.distance-b.distance);
+    select(distances[0].building,true,direction);
+  }
+  page.querySelector('.menu-move-left').addEventListener('click',()=>nextBuilding(-1));
+  page.querySelector('.menu-move-right').addEventListener('click',()=>nextBuilding(1));
   let lastSpark = -Infinity;
   const sparks = canvas.parentElement.querySelector('.menu-spin-sparks');
   function sparkle(dx, dy) {
@@ -201,6 +257,7 @@ export async function showWorld(canvas) {
     }
   }
   const turn = (dx, dy) => {
+    rotation = undefined;
     globe.rotation.order = 'XYZ';
     const pitch = globe.rotation.x;
     globe.rotation.y += dx;
@@ -212,18 +269,37 @@ export async function showWorld(canvas) {
   canvas.addEventListener('pointerdown', event => {
     if (pointer || event.button !== 0) return;
     canvas.setPointerCapture(event.pointerId);
-    pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    pointer = {id:event.pointerId,startX:event.clientX,startY:event.clientY,x:event.clientX,y:event.clientY,dragging:false};
   });
   canvas.addEventListener('pointermove', event => {
-    if (pointer?.id !== event.pointerId) return;
+    if (!pointer) {
+      canvas.toggleAttribute('data-target',Boolean(buildingAt(event.clientX,event.clientY)));
+      return;
+    }
+    if (pointer.id !== event.pointerId) return;
+    if (!pointer.dragging && Math.hypot(event.clientX-pointer.startX,event.clientY-pointer.startY)<5) return;
+    pointer.dragging = true;
+    canvas.removeAttribute('data-target');
     if (event.clientX === pointer.x && event.clientY === pointer.y) return;
     const speed = 5 / canvas.getBoundingClientRect().width;
     turn((event.clientX - pointer.x) * speed, (pointer.y - event.clientY) * speed);
     pointer.x = event.clientX;
     pointer.y = event.clientY;
   });
+  canvas.addEventListener('pointerup', event => {
+    if (pointer?.id !== event.pointerId || pointer.dragging) return;
+    const building = buildingAt(event.clientX,event.clientY);
+    if (building) select(building);
+  });
+  canvas.addEventListener('pointerleave',()=>canvas.removeAttribute('data-target'));
   canvas.addEventListener('lostpointercapture', () => { pointer = null; });
   canvas.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      if (selected) select(selected);
+      else nextBuilding(1);
+      return;
+    }
     const delta = { ArrowLeft: [-.15, 0], ArrowRight: [.15, 0], ArrowUp: [0, .12], ArrowDown: [0, -.12] }[event.key];
     if (delta) { event.preventDefault(); turn(...delta); }
   });

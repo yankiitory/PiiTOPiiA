@@ -217,7 +217,7 @@
         <section class="scene menu-page" aria-label="PIITOPIA 메인 메뉴" hidden>
           <canvas class="menu-park" aria-hidden="true"></canvas>
           <img class="menu-world-poster" data-src="./assets/menu/world-front.webp" alt="PIITOPIA 월드">
-          <canvas class="menu-world" tabindex="0" aria-label="PIITOPIA 월드. 드래그하거나 방향키로 회전"></canvas>
+          <canvas class="menu-world" tabindex="0" aria-label="PIITOPIA 월드. 드래그하거나 방향키로 회전하고 건물을 선택"></canvas>
           <div class="menu-clouds" aria-hidden="true"></div>
           <div class="menu-spin-sparks" aria-hidden="true"></div>
           <div class="menu-news" aria-label="★★★Today's PIITOPIA News!★★★ A new resident has moved in. Welcome!">
@@ -226,6 +226,12 @@
           <div class="menu-question">
             <img class="question-copy" data-src="./assets/menu/question-copy.png" alt="Where should we go today?" draggable="false">
           </div>
+          <button type="button" class="menu-move menu-move-left" aria-label="이전 건물로 이동">
+            <img data-src="./assets/menu/move-arrow.png" alt="" draggable="false">
+          </button>
+          <button type="button" class="menu-move menu-move-right" aria-label="다음 건물로 이동">
+            <img data-src="./assets/menu/move-arrow.png" alt="" draggable="false">
+          </button>
           <button type="button" class="menu-phone" aria-label="휴대폰 메뉴 열기" aria-haspopup="dialog" aria-expanded="false">
             <img class="phone-lace" data-src="./assets/customize/lace-2.png" alt="">
             <img class="phone-art" data-src="./assets/menu/phone.webp" alt="" draggable="false">

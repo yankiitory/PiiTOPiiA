@@ -156,6 +156,7 @@ export function createIsland() {
         stripe.rotation.x=.23;
       }
     }
+    return p;
   }
   function cupcake() {
     const p=at(3.05,1.15,-.24);
@@ -201,6 +202,7 @@ export function createIsland() {
     arch(p,0,.18,.94,.53,.77,cream);arch(p,0,.18,.99,.39,.64,'#bba3ed');
     oval(p,.11,.44,1.04,.038,.038,.026,gold);
     for(const x of [-.65,.65]) oval(p,x,.75,.67,.12,.15,.072,'#faf9ff');
+    return p;
   }
   function observatory() {
     const p=at(2.85,-2.24,-.12);
@@ -232,6 +234,7 @@ export function createIsland() {
     orbit.rotation.set(1.39,.24,-.18);
     cyl(p,0,4.24,0,.026,.055,.38,gold);
     star(p,0,4.56,0,.24,'#cae88c');
+    return p;
   }
   const streams = [];
   const waterHome = new T.Vector3();
@@ -259,8 +262,12 @@ export function createIsland() {
   const carouselSite = at(-.64,-1.45,.08);
   carouselSite.scale.y=.87;
   const ride = shoeCarousel(carouselSite);
-  city(); cupcake(); observatory(); fountain();
-  const dj = djBooth(at(2.26,3.57,-.25));
+  const citySite = city();
+  const cupcakeSite = cupcake();
+  const observatorySite = observatory();
+  fountain();
+  const djSite = at(2.26,3.57,-.25);
+  const dj = djBooth(djSite);
   plantCandyGarden(at);
   for(const [x,z] of [[-1.43,1.38],[1.43,1.38],[-1.20,3.94],[1.20,3.94]]) {
     cyl(root,x,.30,z,.038,.065,.55,plum,7);
@@ -279,13 +286,34 @@ export function createIsland() {
   }
 
   const island = root;
-  batchAssembly(island, [...dancing, ride.platform, ride.heelWheel, ...dj.pivots]);
+  const buildings = [
+    {label:'초콜릿 시티', group:citySite},
+    {label:'DJ 부스', group:djSite},
+    {label:'컵케이크 집', group:cupcakeSite},
+    {label:'우주선 건물', group:observatorySite},
+    {label:'구두 회전목마', group:carouselSite},
+  ];
+  batchAssembly(island, [...dancing, carouselSite, ride.platform, ride.heelWheel, ...dj.pivots]);
+  const hitTargets = new Map();
+  for (const building of buildings) {
+    const finishes = new Map();
+    building.restScale = building.group.scale.clone();
+    building.group.traverse(mesh=>{
+      if (!mesh.isMesh) return;
+      hitTargets.set(mesh, building);
+      if (!finishes.has(mesh.material)) finishes.set(mesh.material, mesh.material.clone());
+      mesh.material = finishes.get(mesh.material);
+    });
+    building.finishes = [...finishes.values()];
+  }
   const drops = new T.InstancedMesh(new T.IcosahedronGeometry(.053,0),
     new T.MeshBasicMaterial({ color:'#f2ffff' }), streams.length * 5);
   drops.frustumCulled = false;
   island.add(drops);
   const drop = new T.Object3D();
-  function animate(time, motion) {
+  const highlight = new T.Color('#dba7ff');
+  const natural = new T.Color('#ffffff');
+  function animate(time, motion, selected, age) {
     elapsed.value = time;
     ride.animate(time);
     dj.animate(time, motion);
@@ -293,6 +321,22 @@ export function createIsland() {
       const bounce = .5 + .5 * Math.sin(time * 2.9 + index * 1.75);
       group.position.y = .035 + .23 * bounce * bounce;
     });
+    for(const building of buildings) {
+      const active = building === selected;
+      const t = active && motion ? age : Infinity;
+      const kick = t < .70 ? Math.exp(-t*3.6)*Math.abs(Math.sin(t*12)) : 0;
+      const reveal = active ? (motion ? Math.min(1,age*8) : 1) : 0;
+      const size = 1 + reveal*.09 + kick*.12;
+      const {group} = building;
+      group.scale.copy(building.restScale).multiplyScalar(size);
+      if (!dancing.includes(group)) group.position.y = .035;
+      group.position.y += kick * .50;
+      for(const finish of building.finishes){
+        finish.color.copy(natural).lerp(highlight,reveal*.34);
+        finish.emissive.copy(highlight);
+        finish.emissiveIntensity = reveal*.11 + kick*.29;
+      }
+    }
     for (const [index, stream] of streams.entries()) {
       for(let i=0; i<5; i++) {
         const t = (time*.95 + i/5 + index*.078) % 1;
@@ -304,5 +348,5 @@ export function createIsland() {
     }
     drops.instanceMatrix.needsUpdate = true;
   }
-  return { island, animate };
+  return { island, animate, buildings, hitTargets };
 }
