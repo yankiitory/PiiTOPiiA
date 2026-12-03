@@ -138,6 +138,39 @@ export async function showWorld(canvas) {
   const camera = new THREE.OrthographicCamera(-7.3, 7.3, 6.05, -6.05, .1, 100);
   camera.position.set(0, 10.6, 32);
   camera.lookAt(0, -.13, 0);
+  const scenery = canvas.parentElement;
+  const page = scenery.parentElement;
+  const zoomScale = 1.43;
+  let zoomed = false;
+  function setZoom(side, height, minimumY = -Infinity) {
+    zoomed = Boolean(side);
+    const scale = zoomed ? zoomScale : 1;
+    const anchorX = page.clientWidth * (side === 'left' ? .27 : .73);
+    scenery.style.setProperty('--zoom-x', `${anchorX*(1-scale)}px`);
+    scenery.style.setProperty('--zoom-y', `${Math.max(minimumY,height*(1-scale))}px`);
+    scenery.style.setProperty('--zoom-scale', scale);
+    if (zoomed) scenery.dataset.zoomSide = side;
+    else delete scenery.dataset.zoomSide;
+  }
+  function zoomTo(building) {
+    // Project onto the unzoomed composition so repeated clicks never flip sides
+    // merely because the scenery has already been enlarged.
+    const center = building.group.getWorldPosition(new THREE.Vector3());
+    center.y += 1.2;
+    center.project(camera);
+    const x = canvas.offsetLeft + (center.x+1)*canvas.clientWidth/2;
+    const y = canvas.offsetTop + (1-center.y)*canvas.clientHeight/2;
+    const bounds = new THREE.Box3().setFromObject(building.group);
+    let top = Infinity;
+    for (const bx of [bounds.min.x,bounds.max.x]) for (const bz of [bounds.min.z,bounds.max.z]) {
+      const corner = new THREE.Vector3(bx,bounds.max.y,bz).project(camera);
+      top = Math.min(top,canvas.offsetTop+(1-corner.y)*canvas.clientHeight/2);
+    }
+    const safeTop = page.clientHeight*.105;
+    setZoom(x < page.clientWidth/2 ? 'left' : 'right',
+      THREE.MathUtils.clamp(y,page.clientHeight*.23,page.clientHeight*.48),
+      safeTop-top*zoomScale);
+  }
   let frame = 0;
   const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start = performance.now();
@@ -165,7 +198,7 @@ export async function showWorld(canvas) {
   function render(now = performance.now()) {
     frame = 0;
     if (motion) schedule();
-    if (canvas.parentElement.inert) return;
+    if (page.inert) return;
     if (motion && now - lastRender < 30) return;
     lastRender = now;
     const time = motion ? (now - start) / 1000 : 0;
@@ -188,11 +221,13 @@ export async function showWorld(canvas) {
     if (!frame) frame = requestAnimationFrame(render);
   }
   function size() {
-    const bounds = canvas.getBoundingClientRect();
+    const bounds = page.getBoundingClientRect();
     if (!bounds.width) return;
-    const density = Math.min(devicePixelRatio, 704 / bounds.width);
-    renderer.setSize(Math.round(bounds.width * density), Math.round(bounds.height * density), false);
-    camera.right = camera.top * bounds.width / bounds.height;
+    const width = bounds.width * canvas.clientWidth/page.clientWidth;
+    const height = bounds.height * canvas.clientHeight/page.clientHeight;
+    const density = Math.min(devicePixelRatio, 704 / width);
+    renderer.setSize(Math.round(width * density), Math.round(height * density), false);
+    camera.right = camera.top * width / height;
     camera.left = -camera.right;
     camera.updateProjectionMatrix();
     schedule();
@@ -216,7 +251,6 @@ export async function showWorld(canvas) {
     });
     return hitTargets.get(first?.object);
   }
-  const page=canvas.parentElement;
   // The list follows the districts around the rim. Use the facing angle for the
   // first step, then use the selected district as the starting point.
   function nextBuilding(direction) {
@@ -289,15 +323,29 @@ export async function showWorld(canvas) {
   canvas.addEventListener('pointerup', event => {
     if (pointer?.id !== event.pointerId || pointer.dragging) return;
     const building = buildingAt(event.clientX,event.clientY);
-    if (building) select(building);
+    if (building) {
+      select(building);
+      zoomTo(building);
+    } else if (zoomed) setZoom(null,0);
   });
   canvas.addEventListener('pointerleave',()=>canvas.removeAttribute('data-target'));
   canvas.addEventListener('lostpointercapture', () => { pointer = null; });
+  scenery.addEventListener('click', event => {
+    if (event.target === scenery && zoomed) setZoom(null,0);
+  });
+  page.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && zoomed) {
+      event.preventDefault();
+      setZoom(null,0);
+    }
+  });
   canvas.addEventListener('keydown', event => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      if (selected) select(selected);
-      else nextBuilding(1);
+      if (selected) {
+        select(selected);
+        zoomTo(selected);
+      } else nextBuilding(1);
       return;
     }
     const delta = { ArrowLeft: [-.15, 0], ArrowRight: [.15, 0], ArrowUp: [0, .12], ArrowDown: [0, -.12] }[event.key];

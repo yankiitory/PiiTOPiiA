@@ -865,7 +865,14 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 }
 
 .menu-page { overflow: hidden; isolation: isolate; background: #fff; animation: world-float 6.8s ease-in-out infinite; }
+.menu-scenery {
+  position: absolute; inset: 0; transform-origin: top left;
+  transform: translate(var(--zoom-x, 0px), var(--zoom-y, 0px)) scale(var(--zoom-scale, 1));
+  transition: transform .72s cubic-bezier(.22, .72, .24, 1);
+}
 .menu-world-poster, .menu-world { position: absolute; left: 360px; top: 111px; width: 1200px; height: 960px; touch-action: none; }
+.menu-world:focus-visible { outline: none; }
+.menu-page:has(.menu-world:focus-visible) .menu-question { outline: 2px dashed #a56be4; outline-offset: 5px; }
 .menu-world:not(.world-ready) { opacity: 0; }
 .menu-world-poster { pointer-events: none; filter: drop-shadow(0 5px 12px #78c9ffb8); }
 .menu-question { position: absolute; width: 597px; left: 650px; top: 79px; pointer-events: none; }
@@ -900,6 +907,7 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 }
 @media (prefers-reduced-motion: reduce) {
   .menu-page { animation: none; }
+  .menu-scenery { transition: none; }
 }
 
 .menu-question {
@@ -1014,7 +1022,7 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 
 .menu-move {
   position: absolute; top: 50%; translate: 0 -50%; z-index: 3;
-  width: 100px; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%;
+  width: 88px; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%;
   background: none; transition: scale .18s ease, filter .18s ease;
 }
 .menu-move-left { left: 42px; }

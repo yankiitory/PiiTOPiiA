@@ -30,6 +30,7 @@ function decorateSign(sign, bows, clips) {
 }
 
 export function displaySigns(renderer, camera, canvas, addBackdrop) {
+  const page = canvas.closest('.menu-page');
   const scene = new T.Scene();
   const animateBackdrop = addBackdrop(scene);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -100,7 +101,7 @@ export function displaySigns(renderer, camera, canvas, addBackdrop) {
   let last = -Infinity;
   function render(now) {
     if (!reduced || screens.some(({image}) => !image.complete)) requestAnimationFrame(render);
-    if (canvas.parentElement.inert) return;
+    if (page.inert) return;
     if (!reduced && now-last < 64) return;
     last = now;
     const time = reduced ? 0 : (now-start)/1000;
