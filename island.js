@@ -298,10 +298,23 @@ export function createIsland() {
   for (const building of buildings) {
     const finishes = new Map();
     building.restScale = building.group.scale.clone();
+    building.pressed = {value:0};
     building.group.traverse(mesh=>{
       if (!mesh.isMesh) return;
       hitTargets.set(mesh, building);
-      if (!finishes.has(mesh.material)) finishes.set(mesh.material, mesh.material.clone());
+      if (!finishes.has(mesh.material)) {
+        const finish = mesh.material.clone();
+        finish.onBeforeCompile = shader => {
+          shader.uniforms.buildingPressed = building.pressed;
+          shader.fragmentShader = 'uniform float buildingPressed;\n' + shader.fragmentShader;
+          shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
+            #include <color_fragment>
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.87, .82, .98), buildingPressed * .43);
+          `);
+        };
+        finish.emissive.set('#efe8ff');
+        finishes.set(mesh.material,finish);
+      }
       mesh.material = finishes.get(mesh.material);
     });
     building.finishes = [...finishes.values()];
@@ -311,10 +324,11 @@ export function createIsland() {
   drops.frustumCulled = false;
   island.add(drops);
   const drop = new T.Object3D();
-  const highlight = new T.Color('#dba7ff');
-  const natural = new T.Color('#ffffff');
+  let previousTime = 0;
   function animate(time, motion, selected, age) {
     elapsed.value = time;
+    const fade = motion ? 1 - Math.exp(-21*Math.max(0,time-previousTime)) : 1;
+    previousTime = time;
     ride.animate(time);
     dj.animate(time, motion);
     dancing.forEach((group, index) => {
@@ -324,17 +338,19 @@ export function createIsland() {
     for(const building of buildings) {
       const active = building === selected;
       const t = active && motion ? age : Infinity;
-      const kick = t < .70 ? Math.exp(-t*3.6)*Math.abs(Math.sin(t*12)) : 0;
-      const reveal = active ? (motion ? Math.min(1,age*8) : 1) : 0;
-      const size = 1 + reveal*.09 + kick*.12;
-      const {group} = building;
+      const dip = t < .055 ? Math.sin(t/.055*Math.PI) : 0;
+      const pop = T.MathUtils.smoothstep(t,.046,.17) * (1-T.MathUtils.smoothstep(t,.17,.48));
+      const settling = T.MathUtils.smoothstep(t,.39,.47) * (1-T.MathUtils.smoothstep(t,.47,.60));
+      const lift = Math.max(0,pop-.05*settling);
+      const {group, pressed} = building;
+      pressed.value += ((active ? 1 : 0)-pressed.value)*fade;
+      const size = 1 + pressed.value*.10 + pop*.23 - settling*.055;
       group.scale.copy(building.restScale).multiplyScalar(size);
+      group.scale.y *= 1 - dip*.13 + pop*.06;
       if (!dancing.includes(group)) group.position.y = .035;
-      group.position.y += kick * .50;
-      for(const finish of building.finishes){
-        finish.color.copy(natural).lerp(highlight,reveal*.34);
-        finish.emissive.copy(highlight);
-        finish.emissiveIntensity = reveal*.11 + kick*.29;
+      group.position.y += lift*.83;
+      for(const finish of building.finishes) {
+        finish.emissiveIntensity = pressed.value*.085 + pop*.17;
       }
     }
     for (const [index, stream] of streams.entries()) {

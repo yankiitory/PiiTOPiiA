@@ -141,16 +141,22 @@ export async function showWorld(canvas) {
   const scenery = canvas.parentElement;
   const page = scenery.parentElement;
   const zoomScale = 1.43;
-  let zoomed = false;
-  function setZoom(side, height, minimumY = -Infinity) {
-    zoomed = Boolean(side);
-    const scale = zoomed ? zoomScale : 1;
+  const defaultLabel = canvas.getAttribute('aria-label');
+  function dismissZoom() {
+    delete scenery.dataset.zoomSide;
+    for (const property of ['--zoom-x','--zoom-y','--zoom-scale']) {
+      scenery.style.removeProperty(property);
+    }
+    selected = undefined;
+    canvas.setAttribute('aria-label',defaultLabel);
+    schedule();
+  }
+  function setZoom(side, height, minimumY) {
     const anchorX = page.clientWidth * (side === 'left' ? .27 : .73);
-    scenery.style.setProperty('--zoom-x', `${anchorX*(1-scale)}px`);
-    scenery.style.setProperty('--zoom-y', `${Math.max(minimumY,height*(1-scale))}px`);
-    scenery.style.setProperty('--zoom-scale', scale);
-    if (zoomed) scenery.dataset.zoomSide = side;
-    else delete scenery.dataset.zoomSide;
+    scenery.style.setProperty('--zoom-x', `${anchorX*(1-zoomScale)}px`);
+    scenery.style.setProperty('--zoom-y', `${Math.max(minimumY,height*(1-zoomScale))}px`);
+    scenery.style.setProperty('--zoom-scale', zoomScale);
+    scenery.dataset.zoomSide = side;
   }
   function zoomTo(building) {
     // Project onto the unzoomed composition so repeated clicks never flip sides
@@ -322,27 +328,32 @@ export async function showWorld(canvas) {
   });
   canvas.addEventListener('pointerup', event => {
     if (pointer?.id !== event.pointerId || pointer.dragging) return;
+    if (scenery.dataset.zoomSide) {
+      dismissZoom();
+      return;
+    }
     const building = buildingAt(event.clientX,event.clientY);
     if (building) {
       select(building);
       zoomTo(building);
-    } else if (zoomed) setZoom(null,0);
+    }
   });
   canvas.addEventListener('pointerleave',()=>canvas.removeAttribute('data-target'));
   canvas.addEventListener('lostpointercapture', () => { pointer = null; });
-  scenery.addEventListener('click', event => {
-    if (event.target === scenery && zoomed) setZoom(null,0);
-  });
+  page.addEventListener('click', event => {
+    if (event.target !== canvas && scenery.dataset.zoomSide) dismissZoom();
+  }, {capture:true});
   page.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && zoomed) {
+    if (event.key === 'Escape' && scenery.dataset.zoomSide) {
       event.preventDefault();
-      setZoom(null,0);
+      dismissZoom();
     }
   });
   canvas.addEventListener('keydown', event => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      if (selected) {
+      if (scenery.dataset.zoomSide) dismissZoom();
+      else if (selected) {
         select(selected);
         zoomTo(selected);
       } else nextBuilding(1);

@@ -115,8 +115,8 @@ export function addSpaceBackdrop(scene) {
   const cross=circledCross(), dot=new T.BoxGeometry(1,1,1);
   const ink=new T.MeshLambertMaterial({flatShading:true});
   const point=new T.Object3D();
-  const dotColors=['#aaa5dc','#93bfe2','#c6accf','#b0d6d3','#dfca9f'].map(color=>new T.Color(color));
-  const crossColors=['#27cbe9','#4a58fa','#8635e9','#ff42d0','#ff3e67','#ff9533','#fcf235','#6aea3b'].map(color=>new T.Color(color));
+  const dotColors=['#cbc3ed','#b9d8ee','#e7c7e4','#c5e9df','#eee3bb'].map(color=>new T.Color(color));
+  const crossColors=['#a6e0ef','#b8c6f3','#cfb7ef','#efc2e8','#f4bdca','#f6d0b0','#f8e9ae','#ccebab'].map(color=>new T.Color(color));
   const layers=[
     {z:-12,count:86,circles:11,w:62,h:37,speed:1.75},
     {z:-32,count:105,circles:11,w:96,h:54,speed:1.35},
@@ -128,7 +128,7 @@ export function addSpaceBackdrop(scene) {
     crosses.frustumCulled=dots.frustumCulled=false;
     const pieces=[];
     for(let i=0;i<circles;i++){
-      const size=(.57+random()*.47)/(1+layer*.13);
+      const size=(.043+random()*.109)/(1+layer*.13);
       const x=(i+random()*.46)*w/circles;
       const y=(i%3-1)*h*.29+(random()-.5)*h*.22;
       pieces.push({mesh:crosses,i,size,x,y,phase:random()*Math.PI*2});
@@ -142,7 +142,9 @@ export function addSpaceBackdrop(scene) {
   });
 
   const keys=[antiqueKey(false),antiqueKey(true)];
-  const finishes=['#389eaa','#de4ca3'].map(color=>new T.MeshStandardMaterial({color,metalness:.36,roughness:.30}));
+  const finishes=['#a0ddd9','#ebbbd9'].map(color=>new T.MeshStandardMaterial({
+    color,emissive:color,emissiveIntensity:.10,metalness:.23,roughness:.40,
+  }));
   const floatingKeys=[
     [15.5,8.0,-13,1.14,-.43], [47,8.15,-17,1.13,.46], [35,10.1,-20,.99,-.29],
     [51,-2.7,-14,1.19,.38], [13,3.5,-34,1.10,.24], [68,14,-37,1.35,-.36],
