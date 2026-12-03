@@ -867,7 +867,7 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 .menu-page { overflow: hidden; isolation: isolate; background: radial-gradient(ellipse at 80% 12%, #2c1a58 0%, transparent 57%), radial-gradient(ellipse at 27% 92%, #392057 0%, transparent 55%), linear-gradient(150deg, #0b123c, #100925); animation: world-float 6.8s ease-in-out infinite; }
 .menu-world-poster, .menu-world { position: absolute; left: 360px; top: 111px; width: 1200px; height: 960px; touch-action: none; }
 .menu-world:not(.world-ready) { opacity: 0; }
-.menu-world-poster { pointer-events: none; }
+.menu-world-poster { pointer-events: none; filter: drop-shadow(0 5px 12px #78c9ffb8); }
 .menu-question { position: absolute; width: 597px; left: 650px; top: 79px; pointer-events: none; }
 .menu-phone { position: absolute; top: 27px; left: 27px; width: 165px; height: 165px; }
 .menu-phone img { position: absolute; }
@@ -881,7 +881,7 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
   .menu-page * { animation: none !important; }
 }
 
-.menu-world { filter: drop-shadow(4px 0 #62f8bd) drop-shadow(-4px 0 #62f8bd) drop-shadow(0 4px #62f8bd) drop-shadow(0 -4px #62f8bd); }
+.menu-world { filter: drop-shadow(4px 0 #62f8bd) drop-shadow(-4px 0 #62f8bd) drop-shadow(0 4px #62f8bd) drop-shadow(0 -4px #62f8bd) drop-shadow(0 5px 12px #78c9ffb8); }
 
 
 .stage[data-state="leaving-id"] { background: white; }
@@ -908,7 +908,7 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
   isolation: isolate;
 }
 .menu-question::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; opacity: .86;
+  content: ''; position: absolute; inset: 0; z-index: -1; opacity: 1;
   background: url('./assets/menu/text-bar.png') center / 100% 100% no-repeat;
 }
 .question-copy { width: 76%; clip-path: inset(0 100% 0 0); animation: question-type 2.7s steps(26,end) .35s forwards; }
@@ -925,7 +925,7 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
   .question-copy { clip-path: inset(0); }
 }
 
-.menu-signs { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+.menu-signs { filter: drop-shadow(0 5px 10px #78c9ffa8); position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
 .menu-spin-sparks { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 
 .menu-spin-sparks span {
