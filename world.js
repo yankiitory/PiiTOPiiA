@@ -1,3 +1,4 @@
+import { addFloatingSpaceObjects } from './space.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -133,6 +134,7 @@ export async function showWorld(canvas) {
   joinedFace.receiveShadow = true;
   globe.add(joinedFace);
   scene.add(globe);
+  const animateSpace = addFloatingSpaceObjects(scene);
   const camera = new THREE.OrthographicCamera(-7.3, 7.3, 6.05, -6.05, .1, 100);
   camera.position.set(0, 10.6, 32);
   camera.lookAt(0, -.13, 0);
@@ -148,6 +150,7 @@ export async function showWorld(canvas) {
     lastRender = now;
     const time = motion ? (now - start) / 1000 : 0;
     animate(time, motion);
+    animateSpace(time);
     const blink = THREE.MathUtils.smoothstep(time % 3.15, 2.40, 2.68) *
       (1 - THREE.MathUtils.smoothstep(time % 3.15, 2.75, 3.08));
     iris.emissiveIntensity = 1.20 * (1 - blink);

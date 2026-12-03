@@ -29,8 +29,9 @@ function decorateSign(sign, bows, clips) {
   batchAssembly(trim);
 }
 
-export function displaySigns(renderer, camera, canvas) {
+export function displaySigns(renderer, camera, canvas, addBackdrop) {
   const scene = new T.Scene();
+  addBackdrop(scene);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   scene.add(new T.HemisphereLight(0xf5fdff, 0x8bc1de, 2.1));
   const light = new T.DirectionalLight(0xffffff, 2.05);
@@ -103,6 +104,10 @@ export function displaySigns(renderer, camera, canvas) {
     if (!reduced && now-last < 64) return;
     last = now;
     const time = reduced ? 0 : (now-start)/1000;
+    signal.position.y = .38 + .32*Math.sin(time*1.03);
+    signal.rotation.z = .18 + .052*Math.sin(time*.87);
+    led.position.y = .73 + .30*Math.sin(time*.92+1.3);
+    led.rotation.z = -.15 + .06*Math.sin(time*.78+1.2);
     for (const {ctx,texture,image,index,scroll} of screens) {
       const w=ctx.canvas.width,h=ctx.canvas.height;
       ctx.fillStyle=scroll ? '#e7fcff' : '#72b6ce';

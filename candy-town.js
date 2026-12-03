@@ -87,7 +87,10 @@ function pump(parent, scale, colour, fullSize) {
     star(shoe,.86,.40,side*.514,.135,berry).rotation.y=side===1?0:Math.PI;
     star(shoe,1.11,.37,side*.459,.082,lime).rotation.y=side===1?0:Math.PI;
   }
-  return fullSize ? ferrisHeel(shoe) : shoe;
+  if (!fullSize) return shoe;
+  // Seat the complete wheel assembly under the arch so its rim clears the upper.
+  const heel = groupAt(shoe,-.12,.015,0,.77);
+  return ferrisHeel(heel);
 }
 
 export function shoeCarousel(p) {

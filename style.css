@@ -864,15 +864,10 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
   text-shadow: 0 0 5px #fff, 0 0 12px rgb(180 128 236 / .58);
 }
 
-.menu-page { overflow: hidden; isolation: isolate; background: #eaf8ff; animation: world-float 6.8s ease-in-out infinite; }
-.menu-clouds { position: absolute; inset: 0; pointer-events: none; }
+.menu-page { overflow: hidden; isolation: isolate; background: radial-gradient(ellipse at 80% 12%, #2c1a58 0%, transparent 57%), radial-gradient(ellipse at 27% 92%, #392057 0%, transparent 55%), linear-gradient(150deg, #0b123c, #100925); animation: world-float 6.8s ease-in-out infinite; }
 .menu-world-poster, .menu-world { position: absolute; left: 360px; top: 111px; width: 1200px; height: 960px; touch-action: none; }
 .menu-world:not(.world-ready) { opacity: 0; }
 .menu-world-poster { pointer-events: none; }
-.menu-cloud { position: absolute; left: 0; }
-.menu-cloud { opacity: .65; }
-.menu-cloud img { filter: brightness(1.13) drop-shadow(0 0 5px white) drop-shadow(0 5px 9px #fff); display: block; width: 100%; animation: cloud-wobble 7s ease-in-out infinite alternate; }
-.menu-cloud:nth-child(even) img { animation-delay: -3s; }
 .menu-question { position: absolute; width: 597px; left: 650px; top: 79px; pointer-events: none; }
 .menu-phone { position: absolute; top: 27px; left: 27px; width: 165px; height: 165px; }
 .menu-phone img { position: absolute; }
@@ -883,7 +878,7 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 @keyframes phone-ring { 0%, 48%, 100% { rotate: -3deg; } 18% { rotate: 5deg; } 32% { rotate: -4deg; } 40% { rotate: 2deg; } }
 @keyframes phone-shine { 50% { filter: brightness(1.16); } }
 @media (prefers-reduced-motion: reduce) {
-  .menu-page *, .menu-cloud img { animation: none !important; }
+  .menu-page * { animation: none !important; }
 }
 
 .menu-world { filter: drop-shadow(4px 0 #62f8bd) drop-shadow(-4px 0 #62f8bd) drop-shadow(0 4px #62f8bd) drop-shadow(0 -4px #62f8bd); }
@@ -940,8 +935,6 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 }
 .pixel-spark-star { --spark-art: url('./assets/menu/spark-star.png'); }
 .pixel-spark-note { --spark-art: url('./assets/menu/spark-note.png'); }
-.menu-horizon-clouds { position: absolute; inset: 0 0 auto; height: 59%; overflow: hidden; pointer-events: none; }
-.menu-horizon-clouds canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 
 .menu-phone { padding: 0; border: 0; background: none; }
 .phone-page { z-index: 18; overflow: hidden; isolation: isolate; background: rgb(248 254 255 / .87); animation: phone-enter .43s cubic-bezier(.16,.83,.25,1) both; }
