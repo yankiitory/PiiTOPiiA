@@ -147,7 +147,7 @@ export async function showWorld(canvas) {
     if (motion && now - lastRender < 30) return;
     lastRender = now;
     const time = motion ? (now - start) / 1000 : 0;
-    animate(time);
+    animate(time, motion);
     const blink = THREE.MathUtils.smoothstep(time % 3.15, 2.40, 2.68) *
       (1 - THREE.MathUtils.smoothstep(time % 3.15, 2.75, 3.08));
     iris.emissiveIntensity = 1.20 * (1 - blink);

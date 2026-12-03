@@ -143,61 +143,27 @@ export function chocolateRoof(p,x,y,z,w,d) {
   }
 }
 
-const glass=new T.MeshPhysicalMaterial({color:'#d4f6ff',transparent:true,opacity:.12,roughness:.19,depthWrite:false});
-export function prizeMachine(p) {
-  p.scale.setScalar(1.23);
-  box(p,0,.32,0,1.23,.64,.87,lilac);
-  box(p,0,1.25,-.4,1.21,1.44,.085,mint);
-  box(p,0,1.98,0,1.30,.22,.96,lilac);
-  box(p,0,1.98,.51,1.14,.13,.056,milk);
-  for(const x of [-.565,.565]) for(const z of [-.39,.39]) box(p,x,1.26,z,.085,1.33,.09,lilac);
-  box(p,0,.66,0,1.22,.09,.86,soda);
-  box(p,0,1.28,.433,1.04,1.17,.014,glass);
-  for (const [x,y,s] of [[-.40,1.73,.19],[-.35,1.77,.11],[.41,.91,.12]]) {
-    tubeBetween(p,[x,y,.448],[x+s*.6,y+s,.448],.010,milk);
-  }
-  for(let row=0;row<2;row++) {
-    const y=.71+row*.46;
-    box(p,0,y,-.055,1.04,.043,.65,milk);
-    for(let i=0;i<3;i++) {
-      const x=(i-1)*.335,c=[berry,milk,lime,mint][(i+row*3)%4];
-      oval(p,x,y+.14,.02,.125,.14,.09,c);
-      oval(p,x,y+.28,.045,.14,.115,.10,c);
-      for(const s of [-1,1]) {
-        oval(p,x+s*.106,y+.37,.048,.058,.060,.046,c);
-        oval(p,x+s*.054,y+.29,.138,.019,.021,.013,ink);
-      }
-      oval(p,x,y+.245,.14,.045,.031,.02,milk);
-    }
-  }
-  cyl(p,.13,1.76,.20,.02,.02,.22,ink,8);
-  for(const s of [-1,1]) line(p,[[.13,1.69,.2],[.13+s*.115,1.59,.2],[.13+s*.076,1.53,.2]],.018,violet);
-  const deck=box(p,0,.53,.49,1.22,.12,.27,soda);
-  deck.rotation.x=.12;
-  cyl(p,-.35,.66,.51,.026,.034,.15,violet,8);
-  oval(p,-.35,.75,.51,.068,.068,.068,berry);
-  for(const x of [.21,.40]) cyl(p,x,.61,.53,.058,.058,.05,x>.3?lime:milk);
-  box(p,0,.26,.445,.60,.19,.028,ink);
-  box(p,0,.32,.472,.54,.035,.033,milk);
-  star(p,-.45,.28,.46,.10,lime);
-  ribbon(p,.45,1.99,.55,.30,berry);
-}
-
 export function djBooth(p) {
+  const records=[], speakers=[], bars=[], notes=[];
   const console=groupAt(p,0,.78,0);
   console.rotation.x=.34;
   box(p,0,.40,0,1.25,.72,.60,lilac);
   box(console,0,0,0,1.48,.13,.78,violet);
   for(const s of [-1,1]) {
     const x=s*.42;
-    cyl(console,x,.083,0,.257,.257,.046,ink,24);
-    ring(console,x,.11,0,.197,.014,soda);
-    cyl(console,x,.115,0,.085,.085,.036,s===1?berry:lime,12);
+    const record=groupAt(console,x,.083,0);
+    records.push(record);
+    cyl(record,0,0,0,.257,.257,.046,ink,24);
+    ring(record,0,.027,0,.197,.014,soda);
+    cyl(record,0,.032,0,.085,.085,.036,s===1?berry:lime,12);
+    box(record,.15,.030,0,.056,.018,.031,milk);
     line(console,[[x+.19,.14,-.24],[x+.22,.16,-.12],[x+.11,.16,-.035]],.022,milk);
     box(p,s*.94,.53,-.08,.43,1.06,.55,violet);
     for(const [y,r] of [[.34,.17],[.78,.115]]) {
-      oval(p,s*.94,y,.215,r,r,.055,ink);
-      ring(p,s*.94,y,.269,r*.74,.023,soda).rotation.x=0;
+      const cone=groupAt(p,s*.94,y,.215);
+      speakers.push(cone);
+      oval(cone,0,0,0,r,r,.055,ink);
+      ring(cone,0,0,.054,r*.74,.023,soda).rotation.x=0;
     }
   }
   for(let i=0;i<3;i++) {
@@ -206,9 +172,43 @@ export function djBooth(p) {
   }
   box(p,0,.45,.312,1.05,.39,.028,ink);
   for(let i=0;i<10;i++) {
-    const h=.075+.19*Math.abs(Math.sin(i*1.13));
-    box(p,(i-4.5)*.093,.32+h/2,.336,.06,h,.02,i%3?mint:berry);
+    const bar=groupAt(p,(i-4.5)*.093,.30,.336);
+    bars.push(bar);
+    box(bar,0,.5,0,.06,1,.02,i%3?mint:berry);
   }
+  for(let i=0;i<4;i++) {
+    const note=groupAt(p,0,0,0);
+    notes.push(note);
+    const color=[berry,mint,lime,lilac][i];
+    box(note,-.065,-.08,0,.13,.086,.065,color);
+    box(note,0,.045,0,.05,.26,.058,color);
+    box(note,.056,.155,0,.13,.05,.058,color);
+    box(note,.104,.111,0,.05,.09,.058,color);
+  }
+  return {
+    pivots:[p,...records,...speakers,...bars,...notes],
+    animate(time, motion) {
+      const beat=time*2.15;
+      const kick=Math.exp(-7*(beat%1));
+      p.rotation.z=.075*Math.sin(beat*Math.PI);
+      records.forEach((record,i)=>{record.rotation.y=beat*(i?-1.2:1.5)+.48*Math.sin(beat*tau);});
+      speakers.forEach((cone,i)=>{
+        const pulse=Math.exp(-8*((beat+i*.13)%1));
+        cone.scale.set(1+.18*pulse,1+.18*pulse,1+.55*pulse);
+      });
+      bars.forEach((bar,i)=>{
+        bar.scale.y=.055+(.095+.16*kick)*(.5+.5*Math.sin(beat*tau*(1+i%3*.25)+i*1.2));
+      });
+      notes.forEach((note,i)=>{
+        const phase=(beat*.5+i/4)%1;
+        const side=i%2?1:-1;
+        note.visible=motion && phase>.04 && phase<.87;
+        note.position.set(side*(.68+.47*phase),.95+phase*.99,.29);
+        note.rotation.z=side*(.15+.48*phase);
+        note.scale.setScalar(Math.sin(phase*Math.PI)*1.38);
+      });
+    },
+  };
 }
 
 function peppermint(parent,x,y,z,size,colour) {

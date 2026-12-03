@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { add, arch, box, cyl, line, oval, ring, star, batchAssembly } from './fairground-parts.js';
-import { shoeCarousel, prizeMachine, djBooth, plantCandyGarden, chocolateRoof, decorateFountain } from './candy-town.js';
+import { shoeCarousel, djBooth, plantCandyGarden, chocolateRoof, decorateFountain } from './candy-town.js';
 
 const tau = Math.PI * 2;
 const radius = 5.6;
@@ -260,8 +260,7 @@ export function createIsland() {
   carouselSite.scale.y=.87;
   const ride = shoeCarousel(carouselSite);
   city(); cupcake(); observatory(); fountain();
-  prizeMachine(at(-3.03,2.28,.18));
-  djBooth(at(2.26,3.57,-.25));
+  const dj = djBooth(at(2.26,3.57,-.25));
   plantCandyGarden(at);
   for(const [x,z] of [[-1.43,1.38],[1.43,1.38],[-1.20,3.94],[1.20,3.94]]) {
     cyl(root,x,.30,z,.038,.065,.55,plum,7);
@@ -280,15 +279,16 @@ export function createIsland() {
   }
 
   const island = root;
-  batchAssembly(island, [...dancing, ride.platform, ride.heelWheel]);
+  batchAssembly(island, [...dancing, ride.platform, ride.heelWheel, ...dj.pivots]);
   const drops = new T.InstancedMesh(new T.IcosahedronGeometry(.053,0),
     new T.MeshBasicMaterial({ color:'#f2ffff' }), streams.length * 5);
   drops.frustumCulled = false;
   island.add(drops);
   const drop = new T.Object3D();
-  function animate(time) {
+  function animate(time, motion) {
     elapsed.value = time;
     ride.animate(time);
+    dj.animate(time, motion);
     dancing.forEach((group, index) => {
       const bounce = .5 + .5 * Math.sin(time * 2.9 + index * 1.75);
       group.position.y = .035 + .23 * bounce * bounce;
