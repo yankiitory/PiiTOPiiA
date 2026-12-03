@@ -1001,3 +1001,9 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 .phone-first { --choice-hit: polygon(0 78%, 18% 43%, 98% 12%, 91% 99%, 0 99%); }
 .phone-id { --choice-hit: polygon(0 12%, 100% 27%, 86% 98%, 0 40%); }
 .phone-collection { --choice-hit: polygon(0 0, 100% 48%, 88% 100%, 7% 28%); }
+
+.menu-clouds { position: absolute; inset: 0; pointer-events: none; }
+.menu-cloud { position: absolute; left: 0; }
+.menu-cloud { opacity: .65; }
+.menu-cloud img { filter: brightness(1.13) drop-shadow(0 0 5px white) drop-shadow(0 5px 9px #fff); display: block; width: 100%; animation: cloud-wobble 7s ease-in-out infinite alternate; }
+.menu-cloud:nth-child(even) img { animation-delay: -3s; }
