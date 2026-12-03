@@ -128,7 +128,7 @@ export function addSpaceBackdrop(scene) {
     crosses.frustumCulled=dots.frustumCulled=false;
     const pieces=[];
     for(let i=0;i<circles;i++){
-      const size=(.043+random()*.109)/(1+layer*.13);
+      const size=(.086+random()*.105)/(1+layer*.13);
       const x=(i+random()*.46)*w/circles;
       const y=(i%3-1)*h*.29+(random()-.5)*h*.22;
       pieces.push({mesh:crosses,i,size,x,y,phase:random()*Math.PI*2});
