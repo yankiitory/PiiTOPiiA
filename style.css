@@ -870,7 +870,7 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
   transform: translate(var(--zoom-x, 0px), var(--zoom-y, 0px)) scale(var(--zoom-scale, 1));
   transition: transform .72s cubic-bezier(.22, .72, .24, 1);
 }
-.menu-world-poster, .menu-world { position: absolute; left: 360px; top: 111px; width: 1200px; height: 960px; touch-action: none; }
+.menu-world-poster, .menu-world { position: absolute; left: 100px; top: 111px; width: 1720px; height: 960px; touch-action: none; }
 .menu-world:focus-visible { outline: none; }
 .menu-page:has(.menu-world:focus-visible) .menu-question { outline: 2px dashed #a56be4; outline-offset: 5px; }
 .menu-world:not(.world-ready) { opacity: 0; }
@@ -914,6 +914,12 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
   left: 635px; top: 112px; width: 650px; height: 99px;
   display: grid; place-items: center;
   isolation: isolate;
+  transition: opacity .42s ease, transform .47s cubic-bezier(.21,.76,.29,1);
+}
+.menu-page:has(.menu-destination.is-open) .menu-question {
+  opacity: 0;
+  transform: translateY(-12px) scale(.97);
+  transition-duration: .29s;
 }
 .menu-question::before {
   content: ''; position: absolute; inset: 0; z-index: -1; opacity: 1;
@@ -935,6 +941,7 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
 @keyframes menu-marquee { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
   .question-copy { clip-path: inset(0); }
+  .menu-question { transition: none; }
 }
 
 .menu-signs { filter: drop-shadow(0 5px 10px #78c9ffa8); position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
@@ -1125,7 +1132,7 @@ html.has-hand-cursor .menu-world[data-target] { cursor: none; }
 .destination-friend-row img { display: block; width: 126px; }
 .destination-clothes { position: absolute; top: 359px; left: 152px; width: 128px; }
 [data-site="house"] .destination-copy { top: 523px; }
-.destination-friend-row img, .destination-clothes, .destination-lock, .destination-go img {
+.destination-friend-row img, .destination-clothes, .destination-lock img, .destination-go img {
   filter: hue-rotate(var(--destination-hue));
 }
 .destination-go, .destination-lock {
@@ -1134,16 +1141,9 @@ html.has-hand-cursor .menu-world[data-target] { cursor: none; }
   left: 61px;
   width: 314px;
 }
-.destination-go { padding: 0; border: 0; background: none; border-radius: 20px; }
+.destination-go, .destination-lock { padding: 0; border: 0; background: none; border-radius: 20px; }
 .destination-go > span { display: block; position: relative; transition: transform .25s cubic-bezier(.18,1.6,.31,1); }
-.destination-go img { display: block; width: 100%; }
-.destination-go i {
-  position: absolute;
-  inset: 26% auto 29% 8%;
-  width: 38px;
-  background: var(--destination-color);
-  clip-path: polygon(0 0,13% 0,40% 50%,13% 100%,0 100%,28% 50%,0 0,28% 0,40% 0,67% 50%,40% 100%,28% 100%,55% 50%,28% 0,56% 0,68% 0,96% 50%,68% 100%,56% 100%,84% 50%,56% 0);
-}
+.destination-go img, .destination-lock img { display: block; width: 100%; }
 .destination-go:is(:hover,:focus-visible) > span { transform: translateX(-8px) skewX(-5deg) scale(1.06); }
 .destination-go:active > span { transform: scale(.92); }
 .is-open .destination-title { animation: destination-title-in .52s cubic-bezier(.17,.83,.26,1.15) .07s both; }

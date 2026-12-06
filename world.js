@@ -245,7 +245,7 @@ export async function showWorld(canvas) {
     if (!bounds.width) return;
     const width = bounds.width * canvas.clientWidth/page.clientWidth;
     const height = bounds.height * canvas.clientHeight/page.clientHeight;
-    const density = Math.min(devicePixelRatio, 704 / width);
+    const density = Math.min(devicePixelRatio, 563 / height);
     renderer.setSize(Math.round(width * density), Math.round(height * density), false);
     camera.right = camera.top * width / height;
     camera.left = -camera.right;
@@ -335,7 +335,7 @@ export async function showWorld(canvas) {
     pointer.dragging = true;
     canvas.removeAttribute('data-target');
     if (event.clientX === pointer.x && event.clientY === pointer.y) return;
-    const speed = 5 / canvas.getBoundingClientRect().width;
+    const speed = 6.25 / canvas.getBoundingClientRect().width;
     turn((event.clientX - pointer.x) * speed, (pointer.y - event.clientY) * speed);
     pointer.x = event.clientX;
     pointer.y = event.clientY;

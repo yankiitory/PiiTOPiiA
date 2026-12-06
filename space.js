@@ -132,7 +132,7 @@ export function addIslandOrbit(scene) {
   for(let i=0;i<beadCount;i++){
     const tier = i%2;
     const angle = (Math.floor(i/2)+tier*.42)*Math.PI/34;
-    const radius = 6.18 + .46*tier;
+    const radius = 8.27 + .49*tier;
     point.position.set(radius*Math.sin(angle),tier?-.16:.18,radius*Math.cos(angle));
     const size = (i%9===0?.122:.062) + .015*Math.sin(i*1.9);
     point.scale.set(size*1.12,size*.86,size);
@@ -164,10 +164,10 @@ export function addIslandOrbit(scene) {
     new T.MeshBasicMaterial({map,transparent:true,opacity:.62,side:T.DoubleSide,depthWrite:false}),18);
   for(let i=0;i<panes.count;i++){
     const angle = i*Math.PI/9;
-    const radius = 6.97;
+    const radius = 9.07;
     point.position.set(radius*Math.sin(angle),.02,radius*Math.cos(angle));
     point.rotation.y = angle;
-    point.scale.set(i%3===0?1.58:2.16,i%3===0?.27:.33,1);
+    point.scale.set(i%3===0?1.90:2.68,i%3===0?.27:.33,1);
     point.updateMatrix();
     panes.setMatrixAt(i,point.matrix);
   }

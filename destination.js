@@ -50,6 +50,21 @@ export function destinationPanel(page, motion) {
     ],{duration:380,easing:'cubic-bezier(.20,.75,.31,1)'});
   });
 
+  lock.addEventListener('click', () => {
+    const face = lock.firstElementChild;
+    for (const animation of face.getAnimations()) animation.cancel();
+    const tint = getComputedStyle(face).filter;
+    const flash = tint + ' brightness(1.12) drop-shadow(0 0 8px #f18db2)';
+    face.animate(motion ? [
+      {transform:'scale(.93)',filter:flash},
+      {transform:'translateX(-11px) rotate(-3deg)',filter:flash,offset:.18},
+      {transform:'translateX(9px) rotate(2deg)',filter:tint,offset:.34},
+      {transform:'translateX(-7px) rotate(-2deg)',filter:flash,offset:.51},
+      {transform:'translateX(5px)',filter:tint,offset:.69},
+      {transform:'none',filter:tint},
+    ] : [{filter:flash},{filter:tint}],{duration:motion?410:200});
+  });
+
   return {
     element,
     open(site) {
