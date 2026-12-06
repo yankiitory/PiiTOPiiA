@@ -1,5 +1,4 @@
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 function pixelStar() {
   const shape = new T.Shape();
@@ -24,89 +23,6 @@ function circledCross() {
   outline.forEach(([x,y],i)=>plus[i?'lineTo':'moveTo'](x,y));
   plus.closePath();
   return new T.ExtrudeGeometry([ring,plus],{depth:.29,bevelEnabled:false,curveSegments:9});
-}
-
-// Cast handles with open lobes, fine scrollwork, and beveled key teeth.
-function antiqueKey(ovalBow) {
-  const parts=[];
-  function stroke(path,radius=.033,z=0) {
-    const points=path.getPoints(20).map(({x,y})=>new T.Vector3(x,y,z));
-    const closed=points[0].distanceToSquared(points.at(-1))<1e-8;
-    if (closed) points.pop();
-    const curve=new T.CatmullRomCurve3(points,closed);
-    parts.push(new T.TubeGeometry(curve,Math.min(100,points.length*2),radius,6,closed).toNonIndexed());
-  }
-  function stud(x,y,r,z=0) {
-    parts.push(new T.IcosahedronGeometry(r,1).translate(x,y,z));
-  }
-  const bow=new T.Path();
-  const y=1.08;
-  if (ovalBow) {
-    bow.absellipse(0,y,.70,.33,0,2*Math.PI,false);
-    stroke(bow,.044);
-    const inset=new T.Path();
-    inset.absellipse(0,y,.59,.245,0,2*Math.PI,false);
-    stroke(inset,.016,.065);
-    for(const side of [-1,1]) {
-      stud(side*.73,y,.08);
-      const loop=new T.Path();
-      loop.moveTo(0,y);
-      loop.bezierCurveTo(side*.34,y+.30,side*.53,y+.17,side*.54,y);
-      loop.bezierCurveTo(side*.53,y-.17,side*.34,y-.30,0,y);
-      stroke(loop,.021,.08);
-    }
-  } else {
-    bow.moveTo(-.20,y+.20);
-    bow.bezierCurveTo(-.47,y+.76,.47,y+.76,.20,y+.20);
-    bow.bezierCurveTo(.85,y+.45,.87,y-.27,.22,y-.18);
-    bow.bezierCurveTo(.45,y-.72,-.45,y-.72,-.22,y-.18);
-    bow.bezierCurveTo(-.87,y-.27,-.85,y+.45,-.20,y+.20);
-    stroke(bow,.046);
-    for(const level of [-.08,0,.08]) {
-      const strings=new T.Path();
-      strings.moveTo(-.62,y+level+.08);
-      strings.quadraticCurveTo(0,y+level-.06,.62,y+level+.08);
-      stroke(strings,.013,.07);
-    }
-  }
-  stud(0,y,.078,.082);
-  stud(0,y+(ovalBow?.43:.63),.091);
-  for(const side of [-1,1]) {
-    const scroll=new T.Path();
-    scroll.moveTo(0,.27);
-    scroll.bezierCurveTo(side*.05,.56,side*.35,.56,side*.56,y-.18);
-    scroll.bezierCurveTo(side*.34,y-.42,side*.25,y-.11,side*.41,y-.25);
-    stroke(scroll,.027);
-  }
-  const shaft=new T.Shape();
-  shaft.moveTo(-.11,.40);
-  shaft.quadraticCurveTo(-.06,-.09,-.10,-.53);
-  shaft.bezierCurveTo(-.25,-.97,-.07,-1.10,-.09,-1.35);
-  shaft.lineTo(.11,-1.35);
-  shaft.bezierCurveTo(.08,-1.09,.25,-.97,.10,-.53);
-  shaft.quadraticCurveTo(.06,-.09,.11,.40);
-  shaft.closePath();
-  const tooth=new T.Shape();
-  tooth.moveTo(-.09,-1.54);
-  tooth.lineTo(.54,-1.54); tooth.lineTo(.54,-1.40);
-  tooth.lineTo(.37,-1.40); tooth.lineTo(.37,-1.28);
-  tooth.lineTo(.52,-1.28); tooth.lineTo(.52,-1.13);
-  tooth.lineTo(.30,-1.13); tooth.lineTo(.30,-1.27);
-  tooth.lineTo(.09,-1.27); tooth.lineTo(.09,-1.14);
-  tooth.lineTo(-.09,-1.14); tooth.closePath();
-  parts.push(new T.ExtrudeGeometry([shaft,tooth],{depth:.13,bevelSize:.023,bevelThickness:.030,bevelSegments:2,curveSegments:12}).translate(0,0,-.065));
-  for (const level of [.38,.28,-1.08,-1.52]) {
-    parts.push(new T.SphereGeometry(.14,12,8).scale(1,.38,.71).translate(0,level,0).toNonIndexed());
-  }
-  const curl=new T.Path();
-  curl.moveTo(.04,-.74);
-  curl.bezierCurveTo(.17,-.47,-.20,-.45,-.06,-.78);
-  curl.quadraticCurveTo(.04,-.91,-.035,-.95);
-  stroke(curl,.022,.111);
-  stud(-.04,-.94,.045,.11);
-  const geometry=mergeGeometries(parts);
-  for(const part of parts) part.dispose();
-  return geometry;
 }
 
 export function addSpaceBackdrop(scene) {
@@ -141,20 +57,6 @@ export function addSpaceBackdrop(scene) {
     return {z,w,speed,crosses,dots,pieces};
   });
 
-  const keys=[antiqueKey(false),antiqueKey(true)];
-  const finishes=['#a0ddd9','#ebbbd9'].map(color=>new T.MeshStandardMaterial({
-    color,emissive:color,emissiveIntensity:.10,metalness:.23,roughness:.40,
-  }));
-  const floatingKeys=[
-    [15.5,8.0,-13,1.14,-.43], [47,8.15,-17,1.13,.46], [35,10.1,-20,.99,-.29],
-    [51,-2.7,-14,1.19,.38], [13,3.5,-34,1.10,.24], [68,14,-37,1.35,-.36],
-  ].map(([x,y,z,size,angle],i)=>{
-    const mesh=new T.Mesh(keys[i%2],finishes[i%2]);
-    mesh.scale.setScalar(size);
-    scene.add(mesh);
-    return {mesh,x,y,z,angle,width:i<4?61:98};
-  });
-
   return time=>{
     for(const {z,w,speed,crosses,dots,pieces} of layers){
       for(const {mesh,i,size,x,y,phase} of pieces){
@@ -165,10 +67,6 @@ export function addSpaceBackdrop(scene) {
         mesh.setMatrixAt(i,point.matrix);
       }
       crosses.instanceMatrix.needsUpdate=dots.instanceMatrix.needsUpdate=true;
-    }
-    for(const [index,{mesh,x,y,z,angle,width}] of floatingKeys.entries()){
-      mesh.position.set((x+time*(index<4?1.1:.76))%width-width/2,y+.64*Math.sin(time*.77+index),z);
-      mesh.rotation.set(.24*Math.sin(time*.46+index),.58*Math.cos(time*.63+index),angle+.19*Math.sin(time*.55+index));
     }
   };
 }
@@ -217,4 +115,66 @@ export function addFloatingSpaceObjects(scene) {
     mesh.position.set(x+.20*Math.sin(time*.62+i),y+.28*Math.sin(time*.95+i*2),z+.29*Math.sin(time*.57+i));
     mesh.rotation.set(.23*Math.cos(time*.74+i),.47*Math.sin(time*.72+i),.23*Math.sin(time*.66+i));
   });
+}
+
+// The flat panes and the two tiers of beads share the map's camera and depth.
+export function addIslandOrbit(scene) {
+  const orbit = new T.Group();
+  orbit.position.y = -.79;
+  orbit.rotation.set(.075,0,.063);
+  scene.add(orbit);
+
+  const point = new T.Object3D();
+  const beadColors = ['#93dfe9','#c0adf0','#f0bde8','#d9efad','#f5deac'].map(hex=>new T.Color(hex));
+  const beadCount = 136;
+  const beads = new T.InstancedMesh(new T.IcosahedronGeometry(1,1),
+    new T.MeshStandardMaterial({roughness:.39,flatShading:true}),beadCount);
+  for(let i=0;i<beadCount;i++){
+    const tier = i%2;
+    const angle = (Math.floor(i/2)+tier*.42)*Math.PI/34;
+    const radius = 6.18 + .46*tier;
+    point.position.set(radius*Math.sin(angle),tier?-.16:.18,radius*Math.cos(angle));
+    const size = (i%9===0?.122:.062) + .015*Math.sin(i*1.9);
+    point.scale.set(size*1.12,size*.86,size);
+    point.updateMatrix();
+    beads.setMatrixAt(i,point.matrix);
+    beads.setColorAt(i,beadColors[Math.floor(i/8)%beadColors.length]);
+  }
+  orbit.add(beads);
+
+  const ink = document.createElement('canvas');
+  ink.width = 160;
+  ink.height = 24;
+  const ctx = ink.getContext('2d');
+  const shine = ctx.createLinearGradient(0,0,0,24);
+  shine.addColorStop(0,'#f2ffff');
+  shine.addColorStop(.26,'#a3ecf461');
+  shine.addColorStop(.76,'#acbaf360');
+  shine.addColorStop(1,'#c0baf1ce');
+  ctx.fillStyle = shine;
+  ctx.fillRect(0,0,160,24);
+  ctx.strokeStyle = '#99bedec8';
+  ctx.strokeRect(.5,.5,159,23);
+  ctx.fillStyle = '#e9ffffe2';
+  for(let x=7;x<146;x+=10) ctx.fillRect(x,15,(x%3+2)*1.5,3);
+
+  const map = new T.CanvasTexture(ink);
+  map.colorSpace = T.SRGBColorSpace;
+  const panes = new T.InstancedMesh(new T.PlaneGeometry(1,1),
+    new T.MeshBasicMaterial({map,transparent:true,opacity:.62,side:T.DoubleSide,depthWrite:false}),18);
+  for(let i=0;i<panes.count;i++){
+    const angle = i*Math.PI/9;
+    const radius = 6.97;
+    point.position.set(radius*Math.sin(angle),.02,radius*Math.cos(angle));
+    point.rotation.y = angle;
+    point.scale.set(i%3===0?1.58:2.16,i%3===0?.27:.33,1);
+    point.updateMatrix();
+    panes.setMatrixAt(i,point.matrix);
+  }
+  orbit.add(panes);
+  return time=>{
+    beads.rotation.y = time*.14;
+    panes.rotation.y = -time*.074;
+    orbit.position.y = -.79 + .085*Math.sin(time*.83);
+  };
 }

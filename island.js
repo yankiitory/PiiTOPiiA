@@ -287,11 +287,11 @@ export function createIsland() {
 
   const island = root;
   const buildings = [
-    {label:'초콜릿 시티', group:citySite},
-    {label:'DJ 부스', group:djSite},
-    {label:'컵케이크 집', group:cupcakeSite},
-    {label:'우주선 건물', group:observatorySite},
-    {label:'구두 회전목마', group:carouselSite},
+    {site:'street',label:'초콜릿 시티', group:citySite},
+    {site:'club',label:'DJ 부스', group:djSite},
+    {site:'house',label:'컵케이크 집', group:cupcakeSite},
+    {site:'laboratory',label:'우주선 건물', group:observatorySite},
+    {site:'land',label:'구두 회전목마', group:carouselSite},
   ];
   batchAssembly(island, [...dancing, carouselSite, ride.platform, ride.heelWheel, ...dj.pivots]);
   const hitTargets = new Map();

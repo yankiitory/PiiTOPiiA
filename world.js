@@ -1,4 +1,5 @@
-import { addFloatingSpaceObjects } from './space.js';
+import { addFloatingSpaceObjects, addIslandOrbit } from './space.js';
+import { destinationPanel } from './destination.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -135,14 +136,19 @@ export async function showWorld(canvas) {
   globe.add(joinedFace);
   scene.add(globe);
   const animateSpace = addFloatingSpaceObjects(scene);
+  const animateOrbit = addIslandOrbit(scene);
   const camera = new THREE.OrthographicCamera(-7.3, 7.3, 6.05, -6.05, .1, 100);
   camera.position.set(0, 10.6, 32);
   camera.lookAt(0, -.13, 0);
   const scenery = canvas.parentElement;
   const page = scenery.parentElement;
+  const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const destination = destinationPanel(page, motion);
   const zoomScale = 1.43;
   const defaultLabel = canvas.getAttribute('aria-label');
   function dismissZoom() {
+    if (destination.element.contains(document.activeElement)) canvas.focus({preventScroll:true});
+    destination.close();
     delete scenery.dataset.zoomSide;
     for (const property of ['--zoom-x','--zoom-y','--zoom-scale']) {
       scenery.style.removeProperty(property);
@@ -151,9 +157,12 @@ export async function showWorld(canvas) {
     canvas.setAttribute('aria-label',defaultLabel);
     schedule();
   }
-  function setZoom(side, height, minimumY) {
-    const anchorX = page.clientWidth * (side === 'left' ? .27 : .73);
-    scenery.style.setProperty('--zoom-x', `${anchorX*(1-zoomScale)}px`);
+  function setZoom(side, x, height, minimumY) {
+    const width = page.clientWidth;
+    // Keep the selected building in view to the left of the destination card.
+    const center = side === 'left' ? .395 : .35;
+    const offset = Math.min(width*(center-zoomScale*.5), width*.59-x*zoomScale);
+    scenery.style.setProperty('--zoom-x', `${offset}px`);
     scenery.style.setProperty('--zoom-y', `${Math.max(minimumY,height*(1-zoomScale))}px`);
     scenery.style.setProperty('--zoom-scale', zoomScale);
     scenery.dataset.zoomSide = side;
@@ -173,12 +182,11 @@ export async function showWorld(canvas) {
       top = Math.min(top,canvas.offsetTop+(1-corner.y)*canvas.clientHeight/2);
     }
     const safeTop = page.clientHeight*.105;
-    setZoom(x < page.clientWidth/2 ? 'left' : 'right',
+    setZoom(x < page.clientWidth/2 ? 'left' : 'right', x,
       THREE.MathUtils.clamp(y,page.clientHeight*.23,page.clientHeight*.48),
       safeTop-top*zoomScale);
   }
   let frame = 0;
-  const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start = performance.now();
   let lastRender = -Infinity;
   let selected;
@@ -201,6 +209,11 @@ export async function showWorld(canvas) {
     }
     schedule();
   }
+  function openBuilding(building) {
+    select(building);
+    zoomTo(building);
+    destination.open(building.site);
+  }
   function render(now = performance.now()) {
     frame = 0;
     if (motion) schedule();
@@ -217,6 +230,7 @@ export async function showWorld(canvas) {
     }
     animate(time, motion, selected, Math.max(0,(now-selectedAt)/1000));
     animateSpace(time);
+    animateOrbit(time);
     const blink = THREE.MathUtils.smoothstep(time % 3.15, 2.40, 2.68) *
       (1 - THREE.MathUtils.smoothstep(time % 3.15, 2.75, 3.08));
     iris.emissiveIntensity = 1.20 * (1 - blink);
@@ -264,7 +278,7 @@ export async function showWorld(canvas) {
       const {x,z}=building.group.position;
       const delta=-Math.atan2(x,z)-(rotation ? rotation.from+rotation.delta : globe.rotation.y);
       return {building, distance:THREE.MathUtils.euclideanModulo(delta*direction,tau)};
-    });
+    }).filter(({distance})=>distance>.001 && distance<tau-.001);
     distances.sort((a,b)=>a.distance-b.distance);
     select(distances[0].building,true,direction);
   }
@@ -333,15 +347,14 @@ export async function showWorld(canvas) {
       return;
     }
     const building = buildingAt(event.clientX,event.clientY);
-    if (building) {
-      select(building);
-      zoomTo(building);
-    }
+    if (building) openBuilding(building);
   });
   canvas.addEventListener('pointerleave',()=>canvas.removeAttribute('data-target'));
   canvas.addEventListener('lostpointercapture', () => { pointer = null; });
   page.addEventListener('click', event => {
-    if (event.target !== canvas && scenery.dataset.zoomSide) dismissZoom();
+    if (event.target !== canvas && scenery.dataset.zoomSide && !destination.element.contains(event.target)) {
+      dismissZoom();
+    }
   }, {capture:true});
   page.addEventListener('keydown', event => {
     if (event.key === 'Escape' && scenery.dataset.zoomSide) {
@@ -353,10 +366,8 @@ export async function showWorld(canvas) {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       if (scenery.dataset.zoomSide) dismissZoom();
-      else if (selected) {
-        select(selected);
-        zoomTo(selected);
-      } else nextBuilding(1);
+      else if (selected) openBuilding(selected);
+      else nextBuilding(1);
       return;
     }
     const delta = { ArrowLeft: [-.15, 0], ArrowRight: [.15, 0], ArrowUp: [0, .12], ArrowDown: [0, -.12] }[event.key];
