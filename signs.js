@@ -50,7 +50,7 @@ export function displaySigns(renderer, camera, canvas, addBackdrop) {
     box(parent,w,h,.38,x,y,0,shell);
     box(parent,w*.95,h*.92,.105,x,y,.19,trim);
     const surface = document.createElement('canvas');
-    surface.width = 240;
+    surface.width = 192;
     surface.height = 56;
     const ctx = surface.getContext('2d');
     ctx.imageSmoothingEnabled = false;
@@ -68,16 +68,19 @@ export function displaySigns(renderer, camera, canvas, addBackdrop) {
     return {ctx,texture,image};
   }
 
-  // The backdrop renderer places the board behind the rotating map and the HUD.
   const led = new T.Group();
-  led.position.set(0,12.83,-7);
-  led.rotation.set(-.035,.04,-.018);
+  led.position.set(7.85,6.38,2.8);
+  led.rotation.set(0,-.30,-.15,'YXZ');
+  led.scale.setScalar(1.12);
   scene.add(led);
-  const {ctx,texture,image} = panel(led,0,0,10.1,1.27);
+  box(led,.23,1.67,.27,0,.80,0,shell);
+  box(led,.56,.12,.47,0,.04,0,trim);
+  const {ctx,texture,image} = panel(led,0,1.56,2.74,.88);
   decorateSign(led, [
-    [-4.80,.52,.68,.27,'#92cddd'], [4.77,-.49,.68,-.24,'#c4a7dd'],
+    [-1.25,1.95,.72,.32,'#92cddd'], [1.32,1.21,.68,-.24,'#c4a7dd'], [.02,.64,.49,-.15,'#c6afdf']
   ], [
-    [4.38,.66,.67,-.22,'#b8a7dd','star'], [-4.37,-.63,.68,.14,'#93cbdc','flower'],
+    [.83,2.05,.83,-.22,'#b8a7dd','star'], [-.69,1.10,.82,.15,'#93cbdc','flower'],
+    [1.44,1.77,.63,-.94,'#a5d8cf','flower'], [-.11,.94,.62,-.43,'#a0cfe4','star']
   ]);
   renderer.setClearColor(0x000000,0);
   canvas.className = 'menu-signs';
@@ -90,17 +93,19 @@ export function displaySigns(renderer, camera, canvas, addBackdrop) {
     last = now;
     const time = reduced ? 0 : (now-start)/1000;
     animateBackdrop(time);
+    led.position.y = 6.38 + .19*Math.sin(time*.89);
+    led.rotation.z = -.15 + .023*Math.sin(time*.77);
     const {width,height} = ctx.canvas;
     ctx.fillStyle='#e7fcff';
     ctx.fillRect(0,0,width,height);
     ctx.fillStyle='#85c8dc42';
     for(let x=1;x<width;x+=3) for(let y=1;y<height;y+=3) ctx.fillRect(x,y,1,1);
     if (image.complete && image.naturalWidth) {
-      const glyphHeight = 39;
+      const glyphHeight = 33;
       const glyphWidth = Math.round(image.naturalWidth * glyphHeight / image.naturalHeight);
-      const repeat = glyphWidth + 51;
+      const repeat = glyphWidth + 39;
       const shift = Math.floor(time*25) % repeat;
-      for (let x=10-shift; x<width; x+=repeat) ctx.drawImage(image,x,8,glyphWidth,glyphHeight);
+      for (let x=10-shift; x<width; x+=repeat) ctx.drawImage(image,x,11,glyphWidth,glyphHeight);
     }
     texture.needsUpdate=true;
     renderer.render(scene,camera);
