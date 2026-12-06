@@ -46,21 +46,11 @@ export function displaySigns(renderer, camera, canvas, addBackdrop) {
     mesh.position.set(x,y,z);
     parent.add(mesh);
   }
-  function sign(x,z,tilt,yaw,height) {
-    const group = new T.Group();
-    group.position.set(x,0,z);
-    group.rotation.set(0,yaw,tilt,'YXZ');
-    scene.add(group);
-    box(group,.23,height,.27,0,height/2-.035,0,shell);
-    box(group,.56,.12,.47,0,.04,0, trim);
-    return group;
-  }
-  const screens = [];
-  function panel(parent,x,y,w,h,file,index,scroll=false) {
+  function panel(parent,x,y,w,h) {
     box(parent,w,h,.38,x,y,0,shell);
     box(parent,w*.95,h*.92,.105,x,y,.19,trim);
     const surface = document.createElement('canvas');
-    surface.width = scroll ? 192 : 96;
+    surface.width = 240;
     surface.height = 56;
     const ctx = surface.getContext('2d');
     ctx.imageSmoothingEnabled = false;
@@ -74,63 +64,45 @@ export function displaySigns(renderer, camera, canvas, addBackdrop) {
       box(parent,.025,.026,.026,x+w*dx,y+h*dy,.246,shell);
     }
     const image = new Image();
-    image.src = `./assets/menu/pixel-${file}.png`;
-    screens.push({ctx,texture,image,index,scroll});
+    image.src = './assets/menu/pixel-word.png';
+    return {ctx,texture,image};
   }
 
-  const signal = sign(-7.9,1.6,.18,.25,4.65);
-  panel(signal,-.40,3.63,1.52,1.01,'heart',0);
-  panel(signal,.39,1.94,1.52,1.01,'star',1);
-  const led = sign(7.8,3.1,-.15,-.30,1.67);
-  panel(led,0,1.56,2.74,.88,'word',0,true);
-  decorateSign(signal, [
-    [-.62,4.22,.84,.16,'#ccabdf'], [.90,2.37,.56,-.34,'#91cde2'], [-.13,.91,.43,.15,'#baacdf']
-  ], [
-    [.13,4.54,.70,-.61,'#a6dcd7','star'], [-1.12,3.21,.69,-1.01,'#c5b7e5','flower'],
-    [-.25,2.60,.79,.32,'#88bfde','star'], [.86,1.42,.72,-.42,'#bbabdf','flower']
-  ]);
+  // The backdrop renderer places the board behind the rotating map and the HUD.
+  const led = new T.Group();
+  led.position.set(0,12.83,-7);
+  led.rotation.set(-.035,.04,-.018);
+  scene.add(led);
+  const {ctx,texture,image} = panel(led,0,0,10.1,1.27);
   decorateSign(led, [
-    [-1.25,1.95,.72,.32,'#92cddd'], [1.32,1.21,.68,-.24,'#c4a7dd'], [.02,.64,.49,-.15,'#c6afdf']
+    [-4.80,.52,.68,.27,'#92cddd'], [4.77,-.49,.68,-.24,'#c4a7dd'],
   ], [
-    [.83,2.05,.83,-.22,'#b8a7dd','star'], [-.69,1.10,.82,.15,'#93cbdc','flower'],
-    [1.44,1.77,.63,-.94,'#a5d8cf','flower'], [-.11,.94,.62,-.43,'#a0cfe4','star']
+    [4.38,.66,.67,-.22,'#b8a7dd','star'], [-4.37,-.63,.68,.14,'#93cbdc','flower'],
   ]);
   renderer.setClearColor(0x000000,0);
   canvas.className = 'menu-signs';
   const start = performance.now();
   let last = -Infinity;
   function render(now) {
-    if (!reduced || screens.some(({image}) => !image.complete)) requestAnimationFrame(render);
+    if (!reduced || !image.complete) requestAnimationFrame(render);
     if (page.inert) return;
     if (!reduced && now-last < 64) return;
     last = now;
     const time = reduced ? 0 : (now-start)/1000;
     animateBackdrop(time);
-    signal.position.y = .38 + .32*Math.sin(time*1.03);
-    signal.rotation.z = .18 + .052*Math.sin(time*.87);
-    led.position.y = .73 + .30*Math.sin(time*.92+1.3);
-    led.rotation.z = -.15 + .06*Math.sin(time*.78+1.2);
-    for (const {ctx,texture,image,index,scroll} of screens) {
-      const w=ctx.canvas.width,h=ctx.canvas.height;
-      ctx.fillStyle=scroll ? '#e7fcff' : '#72b6ce';
-      ctx.fillRect(0,0,w,h);
-      ctx.fillStyle=scroll ? '#85c8dc42' : '#f0feff3a';
-      for(let x=1;x<w;x+=3) for(let y=1;y<h;y+=3) ctx.fillRect(x,y,1,1);
-      if (image.complete && image.naturalWidth) {
-        const gh=scroll ? 32 : 40;
-        const gw=Math.round(image.naturalWidth * gh / image.naturalHeight);
-        if(scroll) {
-          const shift=Math.floor(time*35)%(gw+41);
-          ctx.drawImage(image,9-shift,12,gw,gh);
-          ctx.drawImage(image,50+gw-shift,12,gw,gh);
-        } else {
-          ctx.globalAlpha=.28+.72*(.5+.5*Math.cos(time*1.65+index*Math.PI));
-          ctx.drawImage(image,(w-gw)/2,8,gw,gh);
-          ctx.globalAlpha=1;
-        }
-      }
-      texture.needsUpdate=true;
+    const {width,height} = ctx.canvas;
+    ctx.fillStyle='#e7fcff';
+    ctx.fillRect(0,0,width,height);
+    ctx.fillStyle='#85c8dc42';
+    for(let x=1;x<width;x+=3) for(let y=1;y<height;y+=3) ctx.fillRect(x,y,1,1);
+    if (image.complete && image.naturalWidth) {
+      const glyphHeight = 39;
+      const glyphWidth = Math.round(image.naturalWidth * glyphHeight / image.naturalHeight);
+      const repeat = glyphWidth + 51;
+      const shift = Math.floor(time*25) % repeat;
+      for (let x=10-shift; x<width; x+=repeat) ctx.drawImage(image,x,8,glyphWidth,glyphHeight);
     }
+    texture.needsUpdate=true;
     renderer.render(scene,camera);
   }
   requestAnimationFrame(render);
