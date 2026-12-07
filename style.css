@@ -1174,8 +1174,8 @@ html.has-hand-cursor .menu-world[data-target] { cursor: none; }
 .menu-page[data-street] :is(.menu-scenery,.menu-news,.menu-question,.menu-destination) { display:none; }
 .menu-page[data-street] .menu-move { touch-action:none; }
 .street-view { position:absolute; inset:0; outline:none; overflow:hidden;
-  background:linear-gradient(#88d7ee 0%,#b8eaf5 32%,#f6f1e6 75%,#fff1de 100%); }
-.street-panorama { display:block; width:100%; height:100%; }
+  background:linear-gradient(#b4e5fc 0%,#d1ecff 36%,#f2edff 76%,#fdf7ff 100%); }
+.street-panorama { display:block; width:100%; height:100%; image-rendering:pixelated; }
 .street-walker { position:absolute; top:0; left:0; pointer-events:none; }
 .street-step { position:absolute; width:196px; height:153px; left:-98px; bottom:0; transform-origin:50% 97%; }
 .street-step .card-pii { left:0; top:0; width:100%; }

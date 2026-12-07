@@ -1,13 +1,33 @@
 import { clonePii } from './avatar.js';
 import * as T from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildCafe, buildArcade, buildBoutique } from './street-shops.js';
 
 const limit = T.MathUtils.clamp;
 const materials = new Map();
+const enamel = { roughness: .46, flatShading: true, clearcoat: .58, clearcoatRoughness: .32 };
+let bakedPaint;
+function pixelFinish() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 32;
+  const ctx = canvas.getContext('2d');
+  const pixels = ['#fdfbff', '#fff', '#eeebfa', '#f6f4ff'];
+  for (let y=0;y<32;y++) for(let x=0;x<32;x++){
+    const index = ((x*37 ^ y*19 ^ (x>>1)*(y>>1)*13) >>> 0) % 16;
+    ctx.fillStyle = pixels[index<7?1:index<12?0:index<15?3:2];
+    ctx.fillRect(x,y,1,1);
+  }
+  const map = new T.CanvasTexture(canvas);
+  map.wrapS = map.wrapT = T.RepeatWrapping;
+  map.magFilter = T.NearestFilter;
+  map.minFilter = T.NearestMipmapLinearFilter;
+  map.colorSpace = T.SRGBColorSpace;
+  return new T.MeshPhysicalMaterial({...enamel,vertexColors:true,map});
+}
 function material(color) {
   if (color?.isMaterial) return color;
-  if (!materials.has(color)) materials.set(color,new T.MeshStandardMaterial({color,roughness:.76}));
+  if (!materials.has(color)) materials.set(color,new T.MeshPhysicalMaterial({...enamel,color}));
   return materials.get(color);
 }
 const cube = new T.BoxGeometry(1,1,1);
@@ -33,7 +53,7 @@ function cyl(parent,x,y,z,rt,rb,h,color,sides=16) {
 }
 function label(parent,text,x,y,z,w,h,opts={}) {
   const surface = document.createElement('canvas');
-  surface.width = Math.min(1200,Math.max(128,Math.round(w/h*180)));
+  surface.width = Math.min(1200,Math.max(128,Math.round(w/h*96)));
   surface.height = 180;
   const g = surface.getContext('2d');
   if (opts.bg) { g.fillStyle = opts.bg; g.fillRect(0,0,surface.width,180); }
@@ -48,6 +68,7 @@ function label(parent,text,x,y,z,w,h,opts={}) {
   g.fillText(text,surface.width/2,92,surface.width*.95);
   const tex=new T.CanvasTexture(surface);
   tex.colorSpace=T.SRGBColorSpace;
+  tex.magFilter=T.NearestFilter;
   const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));
   m.position.set(x,y,z); parent.add(m); return m;
 }
@@ -77,11 +98,21 @@ function bake(group) {
     const colors=new Float32Array(geom.attributes.position.count*3);
     for(let i=0;i<colors.length;i+=3) m.material.color.toArray(colors,i);
     geom.setAttribute('color',new T.BufferAttribute(colors,3));
+    const positions = geom.attributes.position;
+    const normals = geom.attributes.normal;
+    const uv = new Float32Array(positions.count*2);
+    for (let i=0;i<positions.count;i++){
+      const side = Math.abs(normals.getX(i)) > Math.abs(normals.getZ(i));
+      const top = Math.abs(normals.getY(i)) > .7;
+      uv[i*2] = (side && !top ? positions.getZ(i) : positions.getX(i))*.36;
+      uv[i*2+1] = (top ? positions.getZ(i) : positions.getY(i))*.36;
+    }
+    geom.setAttribute('uv',new T.BufferAttribute(uv,2));
     pieces.push(geom); originals.push(m);
   });
   if (!pieces.length) return;
   const joined=mergeGeometries(pieces);
-  const model=new T.Mesh(joined,new T.MeshStandardMaterial({vertexColors:true,roughness:.78}));
+  const model=new T.Mesh(joined,bakedPaint ??= pixelFinish());
   for (const original of originals) {
     // Keep any nested decorative geometry at its world transform.
     for(const child of [...original.children]) group.attach(child);
@@ -93,12 +124,12 @@ function bake(group) {
 function sidewalk(root) {
   box(root,0,-.27,.9,110,.5,9.4,'#c8abc3');
   // Soft rose and cream pavers make the walking lane continuous across blocks.
-  const peach=['#ffddcc','#ffe4d4','#fbd4cd','#ffe8d9'];
+  const peach=['#e4c4ef','#f3d9ed','#d9caf9','#f7e6f6'];
   for(let row=0;row<6;row++) for(let i=-23;i<24;i++) {
     box(root,i*1.9+(row%2)*.95,-.006,-.35+row*.98,1.875,.056,.95,peach[Math.abs(i*3+row)%4]);
   }
   for(let i=-34;i<=34;i++) box(root,i*1.32,-.09,5.19,1.3,.27,.42,i%2?'#c6dbe1':'#fff0d8');
-  box(root,0,-.43,9.6,115,.4,8.5,'#8a91b1');
+  box(root,0,-.43,9.6,115,.4,8.5,'#a298c1');
   for(let i=-18;i<=18;i++) box(root,i*3.1,-.214,9.3,1.65,.015,.13,'#ffefcc');
   for(let x of [-12,12]) for(let i=0;i<9;i++) box(root,x,-.21,5.8+i*.82,2.35,.021,.42,'#fdf2e3');
 }
@@ -143,7 +174,7 @@ function skyline(scene) {
     for(let i=-24;i<=24;i++) {
       const n=Math.abs(Math.sin(i*341.7+band*47));
       const x=i*3.45+(band?1:0), h=3+n*9, z=band?-13:-24;
-      const palette=band?['#cad7e6','#d0cbde','#bed7e4']:['#c1d9ec','#cbddec','#c0dfed'];
+      const palette=band?['#bedcf1','#d4c9ec','#b8deed']:['#cae5fa','#e2daf4','#c0e9f4'];
       box(group,x,h/2-1,z,2.7+n,h,2,palette[Math.abs(i)%3]);
       box(group,x,h-.8,z,1.8,.42,1.8,palette[(Math.abs(i)+1)%3]);
       if(i%3===0) rod(group,[x,h-.7,z],[x,h+.6,z],.037,'#b5cddd');
@@ -219,15 +250,25 @@ export async function showStreet(menu,character) {
   const walker=page.querySelector('.street-walker'), step=walker.firstElementChild;
   const avatar=await clonePii(character);
   step.replaceChildren(avatar);
-  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+  const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:true,powerPreference:'high-performance'});
+  renderer.toneMapping=T.LinearToneMapping;
+  renderer.toneMappingExposure=1.10;
   renderer.setClearColor(0,0);
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
   const scene=new T.Scene();
-  scene.fog=new T.FogExp2('#dfedf3',.019);
+  scene.fog=new T.FogExp2('#e8e8fb',.024);
+  const studio=new RoomEnvironment();
+  const reflections=new T.PMREMGenerator(renderer);
+  scene.environment=reflections.fromScene(studio,.09).texture;
+  scene.environmentIntensity=.42;
+  studio.dispose();
+  reflections.dispose();
   const camera=new T.PerspectiveCamera(35,16/9,.1,130);
-  scene.add(new T.HemisphereLight('#fff9f1','#e1d1f0',2.02));
-  const sun=new T.DirectionalLight('#fff0d6',1.62);
+  const rim=new T.DirectionalLight('#c6dfff',1.25);
+  rim.position.set(22,16,-25);
+  scene.add(rim,new T.HemisphereLight('#f5fbff','#c0b5eb',1.19));
+  const sun=new T.DirectionalLight('#fffdff',2.55);
   sun.position.set(-23,38,20);scene.add(sun);sun.castShadow=true;
   Object.assign(sun.shadow.camera,{left:-44,right:44,top:22,bottom:-22,far:110});
   sun.shadow.mapSize.set(4096,2048);sun.shadow.bias=-.00022;sun.shadow.normalBias=.025;
@@ -241,27 +282,31 @@ export async function showStreet(menu,character) {
   const moveSky=skyTraffic(scene);
   const cars=['#ecadbe','#9ed6dd','#c0afd9','#f5cc96'].map(makeCar);
   cars.forEach(car=>scene.add(car));
-  let x=-23.8,z=2.4,camX=-23.8,direction=1;
-  const keys=new Set(), touches=new Map();
-  function reset(){keys.clear();touches.clear();}
+  const centers=[-24,0,24];
+  let x=centers[0],z=2.4,camX=x,direction=1;
+  let destination=null;
+  const keys=new Set();
+  function reset(){keys.clear();destination=null;}
   const active=()=>location.hash==='#pii-street' && !menu.inert;
   window.addEventListener('blur',reset);
   window.addEventListener('popstate',reset);
   for(const name of ['keydown','keyup']) window.addEventListener(name,e=>{
     if(!active() || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
     e.preventDefault();
-    if(name==='keydown') keys.add(e.key); else keys.delete(e.key);
+    if(name==='keydown'){
+      if(e.key==='ArrowLeft' || e.key==='ArrowRight') destination=null;
+      keys.add(e.key);
+    } else keys.delete(e.key);
   });
   for(const [i,control] of [...menu.querySelectorAll('.menu-move')].entries()){
-    const sign=i?1:-1;control.setAttribute('aria-label',i?'거리 오른쪽으로 걷기':'거리 왼쪽으로 걷기');
-    control.addEventListener('pointerdown',e=>{
-      if(!active() || e.button!==0) return;
-      control.setPointerCapture(e.pointerId); touches.set(e.pointerId,sign);
-      // One tap always registers a step, even between consecutive frames.
-      x=limit(x+.28*sign,-34.5,34.5); direction=sign;
+    const sign=i?1:-1;
+    control.setAttribute('aria-label',i?'오른쪽 구역으로 이동':'왼쪽 구역으로 이동');
+    control.addEventListener('click',()=>{
+      if(!active()) return;
+      const origin=destination ?? x;
+      const ordered=sign===1?centers:[...centers].reverse();
+      destination=ordered.find(center=>(center-origin)*sign>.15) ?? null;
     });
-    control.addEventListener('lostpointercapture',e=>touches.delete(e.pointerId));
-    control.addEventListener('click',e=>{if(active() && e.detail===0){x=limit(x+sign*1.4,-34.5,34.5);direction=sign;}});
   }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const anchor=new T.Vector3();
@@ -271,18 +316,24 @@ export async function showStreet(menu,character) {
     const dt=limit((now-last)/1000,0,.065);last=now;
     if(!active() || document.hidden) {reset();return;}
     time+=dt;
-    const dx=limit(Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'))+[...touches.values()].reduce((a,b)=>a+b,0),-1,1);
+    const dx=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'));
     const dz=Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp'));
     const norm=Math.hypot(dx,dz)||1;
     const oldX=x,oldZ=z;
     x=limit(x+dx/norm*dt*6.3,-34.5,34.5);z=limit(z+dz/norm*dt*2.1,1.15,4.7);
-    if(dx) direction=Math.sign(dx);
+    if(destination!==null){
+      const remaining=destination-x;
+      const stride=Math.min(Math.abs(remaining),dt*limit(Math.abs(remaining)*3,3.3,12.5));
+      x+=Math.sign(remaining)*stride;
+      if(stride===Math.abs(remaining)) destination=null;
+    }
+    if(x!==oldX) direction=Math.sign(x-oldX);
     walker.classList.toggle('walking',oldX!==x||oldZ!==z);
     // At the near edge of the pavement the visible span is narrower. Keep
     // the entire avatar in frame even at the two ends of the promenade.
     const cameraEnd=35.9-(20.5-z)*.53;
     camX+=(limit(x,-cameraEnd,cameraEnd)-camX)*(1-Math.exp(-dt*5));
-    camera.position.set(camX,5.85,20.5);camera.lookAt(camX,3.38,0);camera.updateMatrixWorld();
+    camera.position.set(camX,5.55,20.5);camera.lookAt(camX,2.95,0);camera.updateMatrixWorld();
     anchor.set(x,.08,z).project(camera);
     walker.style.transform=`translate(${(anchor.x+1)*960}px,${(1-anchor.y)*540}px) scale(${18/(20.5-z)})`;
     step.style.scale=`${direction===1?1:-1} 1`;
@@ -297,7 +348,7 @@ export async function showStreet(menu,character) {
   }
   menu.dataset.street='true';page.hidden=false;
   for(const el of menu.querySelectorAll('.menu-scenery,.menu-destination')) el.inert=true;
-  function resize(){const width=Math.min(1920,Math.round(menu.getBoundingClientRect().width*Math.min(1.5,devicePixelRatio)));renderer.setSize(Math.max(1,width),Math.max(1,Math.round(width*9/16)),false);}
+  function resize(){const width=Math.min(1000,Math.round(menu.getBoundingClientRect().width*devicePixelRatio));renderer.setSize(Math.max(1,width),Math.max(1,Math.round(width*9/16)),false);}
   new ResizeObserver(resize).observe(menu);resize();
   page.focus({preventScroll:true});
   frame(performance.now());
