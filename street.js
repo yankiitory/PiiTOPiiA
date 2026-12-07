@@ -6,7 +6,7 @@ const limit = (value,min,max) => Math.min(max,Math.max(min,value));
 export async function showStreet(menu,character) {
   const page=menu.querySelector('.street-view'), canvas=page.querySelector('canvas');
   const walker=page.querySelector('.street-walker'), step=walker.firstElementChild;
-  const names=['kissaten','bus','car','tree','booth','spiral-lamp','quilt-lamp','boutique','gacha','graffiti'];
+  const names=['kissaten','boutique','gacha','booth','tree','spiral-lamp'];
   const textures=names.map(async name=>{
     const sprite=new Image();
     sprite.src=`./assets/street/${name}.webp`;
