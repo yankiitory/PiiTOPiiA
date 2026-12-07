@@ -6,12 +6,16 @@ const limit = (value,min,max) => Math.min(max,Math.max(min,value));
 export async function showStreet(menu,character) {
   const page=menu.querySelector('.street-view'), canvas=page.querySelector('canvas');
   const walker=page.querySelector('.street-walker'), step=walker.firstElementChild;
-  const cafe=new Image(), graffiti=new Image();
-  cafe.src='./assets/street/cafe-32bit.png';
-  graffiti.src='./assets/street/piitopia-graffiti.png';
-  const [avatar]=await Promise.all([clonePii(character),cafe.decode(),graffiti.decode()]);
+  const names=['kissaten','bus','car','tree','booth','spiral-lamp','quilt-lamp','boutique','gacha','graffiti'];
+  const textures=names.map(async name=>{
+    const sprite=new Image();
+    sprite.src=`./assets/street/${name}.webp`;
+    await sprite.decode();
+    return [name,sprite];
+  });
+  const [avatar,...loaded]=await Promise.all([clonePii(character),...textures]);
   step.replaceChildren(avatar);
-  const paint = createStreetArt(canvas,cafe,graffiti);
+  const paint=createStreetArt(canvas,page.querySelector('.street-foreground'),Object.fromEntries(loaded));
   const centers=[-24,0,24];
   let x=centers[0],z=2.4,camX=x,direction=1;
   let destination=null;

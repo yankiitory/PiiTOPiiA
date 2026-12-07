@@ -4,12 +4,6 @@ export const streetWidth = 384;
 export const streetHeight = 216;
 const detailScale = 3;
 const stripWidth = streetWidth * 3;
-const milk = '#fff7fc', vanilla = '#fff2df', mint = '#ade8d7';
-const peach = '#f6c2bb', rose = '#f36ab8', mauve = '#ad69be';
-const lilac = '#cb9af6', lightLilac = '#ead6f4', violet = '#8870ce';
-const blue = '#79d5f0', glassBlue = '#6388cc', jade = '#54beab';
-const plum = '#9a718e';
-
 function surface(width,height,scale=1) {
   const canvas=document.createElement('canvas');
   canvas.width=width*scale;
@@ -45,40 +39,10 @@ function oval(g,x,y,rx,ry,color) {
     rect(g,x-w,y+row,w*2+1,1,color);
   }
 }
-const letters = {
-  A:[14,17,17,31,17,17,17], B:[30,17,17,30,17,17,30], C:[14,17,16,16,16,17,14],
-  D:[30,17,17,17,17,17,30], E:[31,16,16,30,16,16,31], F:[31,16,16,30,16,16,16],
-  G:[14,17,16,23,17,17,15], H:[17,17,17,31,17,17,17], I:[14,4,4,4,4,4,14],
-  J:[7,2,2,2,18,18,12], K:[17,18,20,24,20,18,17], L:[16,16,16,16,16,16,31],
-  M:[17,27,21,21,17,17,17], N:[17,25,21,19,17,17,17], O:[14,17,17,17,17,17,14],
-  P:[30,17,17,30,16,16,16], Q:[14,17,17,17,21,18,13], R:[30,17,17,30,20,18,17],
-  S:[15,16,16,14,1,1,30], T:[31,4,4,4,4,4,4], U:[17,17,17,17,17,17,14],
-  V:[17,17,17,17,17,10,4], W:[17,17,17,21,21,27,17], X:[17,17,10,4,10,17,17],
-  Y:[17,17,10,4,4,4,4], Z:[31,1,2,4,8,16,31],
-  a:[0,0,14,1,15,17,15], i:[4,0,12,4,4,4,14], o:[0,0,14,17,17,17,14],
-  p:[0,0,30,17,30,16,16], t:[8,8,30,8,8,9,6], ' ':[0,0,0,0,0,0,0],
-  '1':[4,12,4,4,4,4,14], '2':[14,17,1,2,4,8,31], '3':[30,1,1,14,1,1,30]
-};
-function text(g,copy,x,y,color,size=1,slant=0) {
-  [...copy].forEach((letter,index)=>{
-    letters[letter]?.forEach((bits,row)=>{
-      for(let col=0;col<5;col++) if(bits & (16>>col)){
-        rect(g,x+(index*6+col)*size+Math.round((6-row)*slant),y+row*size,size,size,color);
-      }
-    });
-  });
-}
 function star(g,x,y,color,size=1) {
   rect(g,x-size,y-3*size,2*size,6*size,color);
   rect(g,x-3*size,y-size,6*size,2*size,color);
   rect(g,x-2*size,y-2*size,4*size,4*size,color);
-}
-function blossom(g,x,y,color,size=1) {
-  oval(g,x-2*size,y,2*size,2*size,color);
-  oval(g,x+2*size,y,2*size,2*size,color);
-  oval(g,x,y-2*size,2*size,2*size,color);
-  oval(g,x,y+2*size,2*size,2*size,color);
-  rect(g,x-size,y-size,2*size,2*size,'#ffdf9e');
 }
 function glitter(g,x,y,w,h,colors,spacing=4) {
   for(let j=0;j<h;j+=spacing)for(let i=0;i<w;i+=spacing){
@@ -86,251 +50,13 @@ function glitter(g,x,y,w,h,colors,spacing=4) {
     if(seed%7<3)rect(g,x+i+(seed%3)*.5,y+j,.5,seed%5===0?1:.5,colors[seed%colors.length]);
   }
 }
-function filigree(g,x,y,w,color) {
-  for(let i=3;i<w-2;i+=8){
-    rect(g,x+i,y,3,.5,color);
-    rect(g,x+i-1,y+1,1,.5,color);
-    rect(g,x+i+3,y+1,1,.5,color);
-    rect(g,x+i+1,y+2,.5,.5,color);
-  }
-}
 function sparkle(g,x,y,r,color) {
   polygon(g,[[x,y-r],[x+2,y-2],[x+r,y],[x+2,y+2],[x,y+r],[x-2,y+2],[x-r,y],[x-2,y-2]],color);
 }
-function bow(g,x,y,main,shade,scale=1) {
-  for(const side of [-1,1]){
-    const point=(dx,dy)=>[x+side*dx*scale,y+dy*scale];
-    polygon(g,[point(1,0),point(12,-7),point(18,-6),point(21,0),point(18,6),point(11,6),point(1,2)],main);
-    polygon(g,[point(2,3),point(13,5),point(16,13),point(9,11),point(6,15),point(5,7)],shade);
-    rect(g,x+(side===-1?-16:12)*scale,y-3*scale,3*scale,2*scale,milk);
-    rect(g,x+(side===-1?-10:8)*scale,y+2*scale,2*scale,2*scale,milk);
-  }
-  rect(g,x-3*scale,y-3*scale,6*scale,7*scale,vanilla);
-}
-function plant(g,x,y,flowerColor) {
-  rect(g,x-8,y-2,19,2,'#caa9d0');
-  polygon(g,[[x-7,y-11],[x+7,y-11],[x+5,y],[x-5,y]],'#cc96a6');
-  rect(g,x-8,y-12,16,3,'#e8b2b6');
-  rect(g,x-4,y-9,3,7,'#edb7b7');
-  for(const [dx,dy,flip] of [[-6,-18,-1],[4,-19,1],[-2,-23,-1]]){
-    polygon(g,[[x,y-11],[x+dx,y+dy],[x+dx+flip*5,y+dy-2],[x+dx+flip*4,y+dy+4]],jade);
-    rect(g,x+dx-1,y+dy,4,2,mint);
-  }
-  blossom(g,x+2,y-24,flowerColor);
-}
-function trim(g,x,y,w,color) {
-  rect(g,x,y,w,2,color);
-  for(let i=2;i<w-1;i+=6)rect(g,x+i,y+2,2,1,color);
-}
-function awning(g,x,y,w,colors) {
-  for(let i=0;i<w;i+=8){
-    const c=colors[(i/8)%colors.length];
-    const end=Math.min(i+8,w);
-    polygon(g,[[x+i,y],[x+end,y],[x+end+4,y+8],[x+i+4,y+8]],c);
-    rect(g,x+i+4,y+8,end-i,3,c);
-    rect(g,x+i+5,y+11,Math.max(0,end-i-2),2,c);
-  }
-  rect(g,x+3,y, w-2,1,milk);
-}
-function glazing(g,x,y,w,h,base=blue) {
-  rect(g,x,y,w,h,base);
-  rect(g,x,y,w,4,glassBlue);
-  polygon(g,[[x+1,y+h-8],[x+w-9,y+3],[x+w-1,y+3],[x+1,y+h-2]],'#c8e9f0');
-  polygon(g,[[x+7,y+h],[x+w-1,y+8],[x+w-1,y+12],[x+14,y+h]],'#b6e0ee');
-}
-function facade(g,x,y,w,h,front,side,roof) {
-  const floor=y+h;
-  polygon(g,[[x+w,y],[x+w+12,y+8],[x+w+12,floor-1],[x+w,floor]],side);
-  rect(g,x,y,w,h,front);
-  rect(g,x-4,y,w+8,4,roof);
-  rect(g,x-5,y,w+10,1,milk);
-  rect(g,x,y+4,w,3,side);
-  rect(g,x-2,floor-3,w+6,3,side);
-  rect(g,x-5,floor,w+22,3,'#e2c4e3');
-}
-// Reduce each original to its intended pixel density once, preserving the artwork.
-function pixelSprite(image,width){
-  const height=Math.round(width*image.height/image.width);
-  const sprite=surface(width,height);
-  sprite.imageSmoothingEnabled=true;
-  sprite.imageSmoothingQuality='high';
-  sprite.drawImage(image,0,0,width,height);
-  return sprite.canvas;
-}
-function gacha(g,x,y,color,cap,index) {
-  rect(g,x-4,y+40,33,3,'#c6add7');
-  polygon(g,[[x,y+19],[x+27,y+19],[x+27,y+39],[x+24,y+42],[x,y+42]],color);
-  rect(g,x+23,y+23,4,16,cap);
-  rect(g,x+2,y+24,20,1,milk);
-  rect(g,x+6,y+34,12,4,cap);rect(g,x+7,y+34,10,2,'#a084af');
-  oval(g,x+12,y+29,3,2,vanilla);rect(g,x+12,y+27,1,3,'#d9acc1');
-  oval(g,x+13,y+11,13,11,'#a5d5e7');
-  rect(g,x+4,y+3,18,3,'#d0eff3');
-  for(let i=0;i<7;i++){
-    const a=x+5+(i*7%18), b=y+9+(i*11%11);
-    oval(g,a,b,3,3,[lilac,peach,'#ffe4a6',mint,rose][(i+index)%5]);
-    rect(g,a-1,b-2,2,1,milk);
-  }
-  rect(g,x+4,y+5,2,5,milk);
-  rect(g,x+1,y+18,25,4,cap);rect(g,x+3,y+18,21,1,milk);
-  filigree(g,x+1,y+38,24,milk);
-  sparkle(g,x+4,y+25,2,milk);sparkle(g,x+21,y+26,2,vanilla);
-  rect(g,x+5,y-1,18,3,color);rect(g,x+7,y-2,14,1,milk);
-}
-function arcade(g,x) {
-  facade(g,x,81,144,71,lilac,'#8c58cb','#ab78eb');
-  rect(g,x+11,64,120,17,'#ab78eb');
-  rect(g,x+15,62,112,3,'#f2e1fa');
-  rect(g,x+18,69,106,8,'#694eae');
-  filigree(g,x+16,65,111,'#f8c8fb');
-  text(g,'CAPSULE CLUB',x+36,69,milk);
-  for(const side of [0,1]){
-    const crest=x+17+side*110;
-    oval(g,crest,60,7,4,'#ab6ddb');
-    oval(g,crest,59,5,3,'#ffa5e0');
-    sparkle(g,crest,59,3,'#fff1b0');
-  }
-  glitter(g,x,81,144,15,['#ffdaf8','#8863cb']);
-  filigree(g,x+4,86,138,'#ffd3f3');
-  star(g,x+24,73,vanilla);star(g,x+117,73,vanilla);
-  for(let i=0;i<4;i++){
-    const window=x+7+i*34;
-    glazing(g,window,98,28,49);
-    rect(g,window+13,101,1,43,'#e2d1f1');
-  }
-  awning(g,x-4,89,145,['#b38afe',milk,'#f999d9',milk]);
-  gacha(g,x+12,113,rose,'#cf8bbf',0);
-  gacha(g,x+58,113,mint,'#75bbae',1);
-  gacha(g,x+104,113,lilac,'#a786d1',2);
-  blossom(g,x+16,83,milk);blossom(g,x+129,83,'#ffe6ab');
-}
-function booth(g,x) {
-  facade(g,x,83,101,70,'#f6b9e5','#ab6bca','#d98ee7');
-  for(let j=0;j<5;j++)for(let i=0;i<7;i++){
-    sparkle(g,x+7+i*14+j%2*4,91+j*12,2,'#f7dff0');
-  }
-  rect(g,x+5,77,91,15,'#a46dcd');rect(g,x+9,77,83,2,'#fff0f8');
-  filigree(g,x+8,89,85,'#f9d2fb');
-  text(g,'ENDLESS',x+30,81,milk);
-  for(const side of [0,1]){
-    const crest=x+21+side*59;
-    blossom(g,crest,74,'#c886ed');
-    blossom(g,crest+6,72,'#f38fcf');
-  }
-  sparkle(g,x+16,86,3,'#ffe7ae');sparkle(g,x+84,85,3,mint);
-  glazing(g,x+9,101,33,43,'#a5d4ed');
-  polygon(g,[[x+9,133],[x+19,120],[x+26,128],[x+34,119],[x+42,127],[x+42,144],[x+9,144]],'#acd9bc');
-  polygon(g,[[x+9,138],[x+22,128],[x+30,134],[x+42,129],[x+42,144],[x+9,144]],'#91c9b0');
-  for(const [dx,dy,col] of [[19,112,rose],[29,133,'#b499dd'],[36,120,'#ffe0a6']]){
-    rect(g,x+dx,dy,1,8,'#77adac');blossom(g,x+dx,dy,col);
-  }
-  rect(g,x+49,100,36,52,'#7754ad');
-  rect(g,x+50,143,35,8,'#d4b6db');
-  for(let i=0;i<9;i++){
-    const px=x+49+i*4;
-    ['#f5d6ed','#c9d9f4','#b5e3dd','#eab7dd'].forEach((c,j)=>rect(g,px,101+j*10,4,10+(j===3?1+i%3:0),c));
-    rect(g,px,102,1,28,i%2?'#f8e9f9':'#dbe9f7');
-  }
-  for(let i=0;i<12;i++)rect(g,x+9+i*7,93+Math.round(Math.sin((i%4)/3*Math.PI)*3),2,2,'#dd9cca');
-  for(const i of [10,94]){
-    blossom(g,x+i,94,'#e7a9d3');
-    sparkle(g,x+i+2,91,2,milk);
-  }
-  bow(g,x+53,94,rose,'#d5acd9',1);
-  rect(g,x+9,148,30,1,'#bd91c5');
-  plant(g,x+102,156,'#d5aee6');
-}
-function dress(g,x,y,color,shade) {
-  rect(g,x-2,y-5,4,6,'#ffe0cb');
-  rect(g,x-4,y+1,8,5,color);
-  polygon(g,[[x-4,y+5],[x+4,y+5],[x+8,y+14],[x+6,y+16],[x-7,y+16],[x-8,y+14]],color);
-  rect(g,x-4,y+7,8,2,shade);
-  rect(g,x-5,y+14,10,1,milk);
-  rect(g,x,y+16,1,6,'#967fa9');
-  rect(g,x-4,y+21,9,1,'#967fa9');
-}
-function boutique(g,x) {
-  facade(g,x,69,217,84,'#f5aedc','#a569bc','#e07cbf');
-  polygon(g,[[x+54,70],[x+63,61],[x+151,61],[x+162,70]],'#efd3ee');
-  bow(g,x+109,52,'#d5b2ed','#b18cca',2);
-  oval(g,x+109,52,6,4,milk);oval(g,x+110,52,2,3,'#a38ac9');
-  rect(g,x+15,77,187,17,'#9c65b4');
-  text(g,'RIBBON PARLOUR',x+26,79,milk,2);
-  trim(g,x+4,95,210,'#f9d4ed');
-  filigree(g,x+19,74,183,'#fcddf7');
-  filigree(g,x+18,93,185,'#ffc6e8');
-  glitter(g,x+1,70,213,8,['#fff4fa','#ffcaea']);
-  for(const offset of [20,197]){
-    sparkle(g,x+offset,67,4,'#ffe9a9');
-    star(g,x+offset+4,63,'#fff6cc');
-  }
-  for(const offset of [10,134]){
-    const px=x+offset;
-    rect(g,px,112,72,36,'#fce3ef');
-    glazing(g,px+2,114,68,32,'#c0deef');
-    rect(g,px+34,114,2,31,'#f4d5e9');
-    dress(g,px+18,123,'#bea5e8','#a788cd');
-    dress(g,px+54,123,offset===10?rose:mint,offset===10?'#d38bb9':'#81bdb8');
-    sparkle(g,px+33,122,3,milk);
-    rect(g,px-2,147,76,2,'#cd93bc');
-  }
-  glazing(g,x+93,112,31,37,'#a9d3e9');
-  rect(g,x+108,114,1,34,'#fcd8e9');
-  rect(g,x+92,147,33,4,'#c58fba');
-  rect(g,x+105,135,2,2,vanilla);rect(g,x+111,135,2,2,vanilla);
-  awning(g,x-3,99,219,['#f483c7',milk]);
-  for (const side of [0,1]){
-    const panel=x+6+side*201;
-    rect(g,panel,116,7,24,'#dcaad1');
-    rect(g,panel+2,118,3,16,'#f9d6eb');
-  }
-  plant(g,x+3,156,'#ffe4a6');plant(g,x+210,157,milk);
-}
-function tree(g,x,y,color,shaded,highlight) {
-  rect(g,x-15,y-2,33,3,'#d6b9de');
-  rect(g,x-2,y-24,5,24,'#bd92ac');
-  for(const [dx,dy,r] of [[-9,-30,9],[8,-32,11],[-2,-41,13]]){
-    oval(g,x+dx,y+dy,r,r-1,shaded);
-    oval(g,x+dx-1,y+dy-2,r-1,r-3,color);
-    rect(g,x+dx-4,y+dy-r+3,6,2,highlight);
-  }
-  blossom(g,x-11,y-30,milk);blossom(g,x+11,y-32,'#f7dba7');
-  rect(g,x-9,y-3,18,4,'#c5a7d3');
-}
-function lamp(g,x,y) {
-  rect(g,x-5,y-2,13,3,'#d3b8d8');
-  rect(g,x-3,y-5,8,4,violet);
-  rect(g,x,y-56,3,53,'#a599ca');
-  rect(g,x,y-56,1,50,'#d1c3ec');
-  rect(g,x+2,y-57,12,3,'#b8a6d6');
-  rect(g,x+12,y-55,3,3,'#b8a6d6');
-  polygon(g,[[x+10,y-53],[x+17,y-53],[x+20,y-48],[x+8,y-48]],'#a194c8');
-  rect(g,x+10,y-48,8,3,'#fff5cd');
-  rect(g,x+12,y-45,4,1,'#f9dbb6');
-}
-function bench(g,x,y) {
-  rect(g,x-2,y-2,28,3,'#d9badb');
-  rect(g,x+2,y-12,23,5,'#e2abd3');
-  rect(g,x,y-7,28,3,'#c694be');
-  rect(g,x+2,y-4,3,4,'#b49dc7');rect(g,x+22,y-4,3,4,'#b49dc7');
-}
-function garden(g,x,y,w) {
-  rect(g,x-2,y-1,w+4,3,'#d7b7db');
-  rect(g,x,y-6,w,7,'#cbb2d7');
-  rect(g,x,y-7,w,2,'#efd8ec');
-  for(let i=3;i<w-2;i+=6){
-    const dx=x+i;
-    const stem=3+(i*5%7);
-    rect(g,dx,y-7-stem,1,stem,'#8bc5ad');
-    rect(g,dx-2,y-9,2,1,'#a4dbc2');
-    rect(g,dx+1,y-11,2,1,'#a4dbc2');
-    blossom(g,dx,y-8-stem,[milk,'#f6c5e1','#ffe2b7'][(i/6-.5)%3]);
-  }
-}
-function frontage(g,graffiti) {
-  rect(g,0,139,stripWidth,52,'#fae3f9');
+function pavement(g) {
+  rect(g,0,139,stripWidth,52,'#e5bede');
   rect(g,0,140,stripWidth,4,'#d39edd');
-  rect(g,0,190,stripWidth,26,'#6f5a9b');
+  rect(g,0,190,stripWidth,26,'#624b85');
   rect(g,0,188,stripWidth,2,'#ccb4d9');
   rect(g,0,191,stripWidth,1,'#715ba9');
   rect(g,0,213,stripWidth,3,'#7562ab');
@@ -348,37 +74,43 @@ function frontage(g,graffiti) {
   for(const x of [379,761])for(let i=0;i<6;i++){
     rect(g,x+i*6,191,4,25,'#e7d8eb');
   }
-  g.save();
-  g.translate(0,-12);
-  const muralWidth=111;
-  const muralHeight=Math.round(muralWidth*graffiti.height/graffiti.width);
-  facade(g,247,152-muralHeight,muralWidth,muralHeight,'#8061a5','#684d93','#a884bd');
-  g.drawImage(pixelSprite(graffiti,177),247,152-muralHeight,muralWidth,muralHeight);
-  for(const [x,y] of [[27,65],[405,71],[772,75],[1081,71]]){
-    rect(g,x,y,14,46,'#8859bd');
-    rect(g,x+1,y+1,12,43,'#ef96d7');
-    rect(g,x+2,y+2,10,40,'#ffceed');
-    for(let i=0;i<3;i++){
-      sparkle(g,x+7,y+7+i*12,3,['#984dbf','#da4eb3','#976bdf'][i]);
-      rect(g,x+4,y+11+i*12,6,.5,'#eb76ca');
-    }
-    rect(g,x+1,y+45,11,1,'#f9bce8');
-  }
-  arcade(g,441);booth(g,620);
-  boutique(g,832);
-  const trees=[[27,mint,jade],[365,'#ead0ef','#cbacd9'],[420,'#c9ebc4','#a1cdb7'],
-    [745,mint,jade],[809,'#eaccf0','#c7a7d4'],[1082,'#bee7d2','#92c9bb'],[1135,mint,jade]];
-  for(const [x,color,darker] of trees)tree(g,x,159,color,darker,'#eaf5e8');
-  for(const x of [20,229,356,438,603,739,824,1064,1123])lamp(g,x,158);
-  for(const x of [11,328,410,741,794,1093])bench(g,x,164);
-  for(const [x,color] of [[17,rose],[355,milk],[602,'#e2abe5'],[728,'#ffe3ba'],[1074,rose],[1126,lilac]]){
-    plant(g,x,164,color);
-  }
-  for(const [x,y,w] of [[496,157,17],[697,155,19],[875,157,26],[989,157,24]]){
-    garden(g,x,y,w);
-  }
-  g.restore();
 }
+function spriteAt(g,sprite,x,base,width){
+  const height=Math.round(width*sprite.height/sprite.width);
+  const y=base-height;
+  g.drawImage(sprite,x,y,width,height);
+  return {x,y,width,height,base};
+}
+
+function storefronts(g,art) {
+  // The store and patio edges meet the rear edge of the brick walkway.
+  rect(g,42,147,194,3,'#d9a4cc');
+  polygon(g,[[49,135],[217,135],[236,146],[236,149],[42,149],[42,146]],'#f7d4e9');
+  const cafe=spriteAt(g,art.kissaten,40,147,198);
+
+  const muralHeight=Math.round(113*art.graffiti.height/art.graffiti.width);
+  polygon(g,[[363,141-muralHeight],[373,148-muralHeight],[373,140],[363,144]],'#705b9f');
+  rect(g,247,141-muralHeight,117,3,'#d1a8ee');
+  spriteAt(g,art.graffiti,249,142,113);
+
+  const gacha=spriteAt(g,art.gacha,431,149,94);
+  const booth=spriteAt(g,art.booth,589,148,60);
+  const boutique=spriteAt(g,art.boutique,808,149,245);
+
+  for(const [x,base,width] of [[11,152,35],[372,150,35],[531,151,36],[705,149,40],[774,151,32],[1065,151,41],[1126,150,31]]){
+    oval(g,x+Math.round(width*.5),base,Math.round(width*.41),2,'#c897cc');
+    spriteAt(g,art.tree,x,base,width);
+  }
+  for(const [x,base,width] of [[10,154,12],[231,152,12],[406,151,12],[557,153,12],[725,151,12],[790,152,12],[1055,152,12],[1110,152,12]]){
+    oval(g,x+6,base,7,2,'#c08dc2');
+    spriteAt(g,art['spiral-lamp'],x,base,width);
+  }
+  for(const x of [369,572,688,1089]){
+    spriteAt(g,art['quilt-lamp'],x,155,19);
+  }
+  return [cafe,gacha,booth,boutique];
+}
+
 function skyline(g,layer) {
   const lower=153;
   const hues=layer===0?['#cfd1fa','#dfccfa','#c7cdf6']:['#a297da','#b9aaed','#acbaf0'];
@@ -405,7 +137,7 @@ function cloud(g,x,y) {
     [x+36,y+9],[x+36,y+13],[x+46,y+13],[x+46,y+16],[x+54,y+16],[x+50,y+19],[x+6,y+19]],'#e1dcf7');
 }
 function sky(g) {
-  const bands=['#7664d7','#9379eb','#ac92f4','#c6b5fb','#dac5fd','#ecd1fc','#fae1f9'];
+  const bands=['#8872e3','#9b87ee','#aca0f7','#c2b6fa','#d4ccfc','#e1d7fc','#f7e4f9'];
   for(let i=0;i<bands.length;i++){
     const y=i*22;
     rect(g,0,y,stripWidth,22,bands[i]);
@@ -438,35 +170,100 @@ function balloon(g,x,y) {
   oval(g,x,y-1,8,12,'#eec4ec');
   oval(g,x,y-1,4,12,'#fbdae4');
   rect(g,x-6,y-10,4,2,'#fff4f9');
-  star(g,x+1,y-1,vanilla);
+  star(g,x+1,y-1,'#fff2df');
   rect(g,x-6,y+11,12,3,'#d6a4cf');
   rect(g,x-4,y+14,1,5,'#b49abd');rect(g,x+3,y+14,1,5,'#b49abd');
   rect(g,x-4,y+19,8,4,'#d8a2b2');rect(g,x-4,y+18,8,1,'#f0c9b6');
 }
-function carSprite(color,shadow) {
-  const g=surface(63,25);
-  rect(g,3,21,57,3,'#a094bd');
-  for(const x of [14,47]){
-    oval(g,x,19,5,5,'#8b7da7');oval(g,x,19,2,2,'#dbcae8');
+function silhouette(sprite,color){
+  const layer=surface(sprite.width,sprite.height);
+  layer.drawImage(sprite,0,0);
+  layer.globalCompositeOperation='source-in';
+  rect(layer,0,0,sprite.width,sprite.height,color);
+  layer.globalCompositeOperation='source-atop';
+  const lower=Math.round(sprite.height*.72);
+  rect(layer,0,lower,sprite.width,sprite.height-lower,'#2c1c4140');
+  rect(layer,0,lower-2,sprite.width,2,'#9f759725');
+  layer.globalAlpha=.09;
+  layer.drawImage(sprite,0,0);
+  return layer.canvas;
+}
+
+function drawTraffic(g,cars,cameraLeft,time,foreground){
+  const period=foreground?790:stripWidth+280;
+  for(let i=0;i<cars.length;i++){
+    const sprite=cars[i], direction=i%2===0?1:-1;
+    const width=foreground?(i%2===0?122:142):(i%2===0?56:75);
+    const height=Math.round(width*sprite.height/sprite.width);
+    const origin=foreground? 388+i*283 : 142+i*379;
+    const pace=foreground?75:43;
+    const offset=foreground?cameraLeft*.27:0;
+    const worldX=wrap(origin+time*pace*direction-offset,period)-147;
+    const x=Math.round(worldX-(foreground?0:cameraLeft));
+    if(x>streetWidth||x+width<0)continue;
+    const base=(foreground?226:215)+i%2*4;
+    g.save();
+    g.translate(direction===1?x+width:x,base-height);
+    g.scale(-direction,1);
+    g.drawImage(sprite,0,0,width,height);
+    g.restore();
   }
-  polygon(g,[[2,16],[4,11],[13,10],[23,3],[42,3],[50,10],[58,11],[61,14],[61,19],[54,20],[7,20],[2,18]],color);
-  polygon(g,[[17,10],[24,4],[41,4],[47,10]],'#b7def0');
-  rect(g,32,4,2,7,shadow);
-  rect(g,23,6,5,1,milk);
-  rect(g,7,17,45,2,shadow);
-  rect(g,54,13,6,2,vanilla);rect(g,3,13,4,2,'#e6a1c0');
-  rect(g,11,19,7,2,'#8b7da7');rect(g,44,19,7,2,'#8b7da7');
-  return g.canvas;
+}
+
+function storefrontLights(g,stores,cameraLeft,time){
+  const accents=[
+    [[.12,.22],[.32,.13],[.65,.17],[.86,.25]],
+    [[.17,.20],[.80,.20],[.62,.61]],
+    [[.30,.19],[.70,.20],[.51,.60]],
+    [[.11,.15],[.49,.23],[.73,.18],[.87,.51]]
+  ];
+  const windows=[
+    [.16,.52,.17,.20],
+    [.21,.34,.18,.31],
+    [.31,.29,.38,.52],
+    [.06,.40,.17,.33]
+  ];
+  stores.forEach(({x,y,width,height},index)=>{
+    const left=x-cameraLeft;
+    if(left>streetWidth||left+width<0)return;
+    const cycle=(time*.26+index*.35)%2.4;
+    if(cycle<1){
+      // Catch a passing glint across a recessed window pane.
+      const [u,v,w,h]=windows[index];
+      const window={x:left+Math.round(width*u),y:y+Math.round(height*v),
+        width:Math.round(width*w),height:Math.round(height*h)};
+      const sheen=Math.round(window.x-8+(window.width+16)*cycle);
+      g.save();
+      g.beginPath();
+      g.rect(window.x,window.y,window.width,window.height);
+      g.clip();
+      polygon(g,[[sheen+5,window.y],[sheen+8,window.y],[sheen-2,window.y+window.height],
+        [sheen-5,window.y+window.height]],'#fff3ff46');
+      g.restore();
+    }
+    for(const [sequence,[u,v]] of accents[index].entries()){
+      const phase=(time*.8+index*.7+sequence*.42)%3.5;
+      if(phase<.42){
+        const px=left+Math.round(width*u),py=y+Math.round(height*v);
+        sparkle(g,px,py,phase<.12||phase>.33?2:4,sequence%2?'#ffd1ee':'#fff9d5');
+      }
+    }
+  });
 }
 function wrap(value,period) {
   return ((value%period)+period)%period;
 }
-export function createStreetArt(canvas,cafe,graffiti) {
+export function createStreetArt(canvas,foreground,art) {
   canvas.width=streetWidth*detailScale;
   canvas.height=streetHeight*detailScale;
+  foreground.width=canvas.width;
+  foreground.height=canvas.height;
   const g=canvas.getContext('2d',{ alpha:false });
   g.imageSmoothingEnabled=false;
   g.scale(detailScale,detailScale);
+  const near=foreground.getContext('2d');
+  near.imageSmoothingEnabled=false;
+  near.scale(detailScale,detailScale);
   const background=surface(stripWidth,streetHeight,detailScale);
   const distant=surface(stripWidth,streetHeight,detailScale);
   const skylineFront=surface(stripWidth,streetHeight,detailScale);
@@ -474,13 +271,10 @@ export function createStreetArt(canvas,cafe,graffiti) {
   sky(background);
   skyline(distant,0);
   skyline(skylineFront,1);
-  frontage(buildings,graffiti);
-  polygon(buildings,[[39,110],[221,110],[239,146],[239,150],[32,150],[32,144]],'#e1a9cf');
-  rect(buildings,32,148,207,2,'#bb83bb');
-  const cafeWidth=198;
-  const cafeHeight=Math.round(cafeWidth*cafe.height/cafe.width);
-  buildings.drawImage(pixelSprite(cafe,395),37,149-cafeHeight,cafeWidth,cafeHeight);
-  const cars=[carSprite('#f4b8d5','#db9ec6'),carSprite('#a9ddd7','#84c0c8'),carSprite('#cbb6ea','#aa99cf')];
+  pavement(buildings);
+  const stores=storefronts(buildings,art);
+  const cars=[art.car,art.bus,art.car,art.bus];
+  const silhouettes=[silhouette(art.car,'#4e365e'),silhouette(art.bus,'#60416a'),silhouette(art.car,'#51365f')];
   return (cameraLeft,time)=>{
     g.drawImage(background.canvas,-Math.round(cameraLeft*.23),0,stripWidth,streetHeight);
     g.drawImage(distant.canvas,-Math.round(cameraLeft*.38),0,stripWidth,streetHeight);
@@ -495,6 +289,7 @@ export function createStreetArt(canvas,cafe,graffiti) {
     }
     g.drawImage(skylineFront.canvas,-Math.round(cameraLeft*.68),0,stripWidth,streetHeight);
     g.drawImage(buildings.canvas,-cameraLeft,0,stripWidth,streetHeight);
+    storefrontLights(g,stores,cameraLeft,time);
     for(let i=0;i<24;i++){
       const x=(i*47+78)%stripWidth-cameraLeft;
       if(x < -5 || x > streetWidth+5) continue;
@@ -503,14 +298,8 @@ export function createStreetArt(canvas,cafe,graffiti) {
       if(pulse>.66) sparkle(g,x,y,3+(i%2),i%2?'#fff5d4':'#fcf4ff');
       else rect(g,x,y,1,1,i%2?'#fbc9f4':'#e3d8ff');
     }
-    cars.forEach((car,index)=>{
-      const direction=index===1?-1:1;
-      const x=Math.round(wrap(time*42*direction+index*430+125,stripWidth+150))-90-cameraLeft;
-      const y=index===1?195:186;
-      if(direction===1)g.drawImage(car,x,y);
-      else{
-        g.save();g.translate(x+car.width,y);g.scale(-1,1);g.drawImage(car,0,0);g.restore();
-      }
-    });
+    drawTraffic(g,cars,cameraLeft,time,false);
+    near.clearRect(0,0,streetWidth,streetHeight);
+    drawTraffic(near,silhouettes,cameraLeft,time,true);
   };
 }
