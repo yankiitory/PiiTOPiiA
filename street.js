@@ -6,9 +6,12 @@ const limit = (value,min,max) => Math.min(max,Math.max(min,value));
 export async function showStreet(menu,character) {
   const page=menu.querySelector('.street-view'), canvas=page.querySelector('canvas');
   const walker=page.querySelector('.street-walker'), step=walker.firstElementChild;
-  const avatar=await clonePii(character);
+  const cafe=new Image(), graffiti=new Image();
+  cafe.src='./assets/street/cafe-32bit.png';
+  graffiti.src='./assets/street/piitopia-graffiti.png';
+  const [avatar]=await Promise.all([clonePii(character),cafe.decode(),graffiti.decode()]);
   step.replaceChildren(avatar);
-  const paint = createStreetArt(canvas);
+  const paint = createStreetArt(canvas,cafe,graffiti);
   const centers=[-24,0,24];
   let x=centers[0],z=2.4,camX=x,direction=1;
   let destination=null;
@@ -46,7 +49,7 @@ export async function showStreet(menu,character) {
     const dz=Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp'));
     const norm=Math.hypot(dx,dz)||1;
     const oldX=x,oldZ=z;
-    x=limit(x+dx/norm*dt*6.3,-34.5,34.5);z=limit(z+dz/norm*dt*2.1,1.15,4.7);
+    x=limit(x+dx/norm*dt*6.3,-34.5,34.5);z=limit(z+dz/norm*dt*2.1,-1,6.1);
     if(destination!==null){
       const remaining=destination-x;
       const stride=Math.min(Math.abs(remaining),dt*limit(Math.abs(remaining)*3,3.3,12.5));
