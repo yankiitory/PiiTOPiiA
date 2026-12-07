@@ -1,3 +1,4 @@
+import { clonePii } from './avatar.js';
 import { showSparkles } from './color.js';
 
 const pencilRadius = 2.6;
@@ -66,14 +67,7 @@ export function createIdPage(motion, reducedMotion, onComplete) {
   }
 
   async function reveal(character) {
-    const snapshot = character.cloneNode(true);
-    snapshot.classList.replace('custom-pii', 'card-pii');
-    snapshot.querySelector('.hair-sparkles')?.remove();
-    const original = [...character.querySelectorAll('canvas')];
-    snapshot.querySelectorAll('canvas').forEach((copy, index) => {
-      copy.getContext('2d').drawImage(original[index], 0, 0);
-    });
-    await Promise.all([...snapshot.querySelectorAll('img')].map(image => image.decode()));
+    const snapshot = await clonePii(character);
     portrait.replaceChildren(snapshot);
     page.hidden = false;
   }

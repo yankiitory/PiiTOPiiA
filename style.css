@@ -1168,3 +1168,27 @@ html.has-hand-cursor .menu-world[data-target] { cursor: none; }
   .menu-destination, .menu-destination.is-open { transition: none; }
   .destination-go > span { transition: none; }
 }
+
+/* Pii-street shares the map's phone, lace and navigation controls. */
+.menu-page[data-street] { animation: none; }
+.menu-page[data-street] :is(.menu-scenery,.menu-news,.menu-question,.menu-destination) { display:none; }
+.menu-page[data-street] .menu-move { touch-action:none; }
+.street-view { position:absolute; inset:0; outline:none; overflow:hidden;
+  background:linear-gradient(#88d7ee 0%,#b8eaf5 32%,#f6f1e6 75%,#fff1de 100%); }
+.street-panorama { display:block; width:100%; height:100%; }
+.street-walker { position:absolute; top:0; left:0; pointer-events:none; }
+.street-step { position:absolute; width:196px; height:153px; left:-98px; bottom:0; transform-origin:50% 97%; }
+.street-step .card-pii { left:0; top:0; width:100%; }
+.street-walker::before { content:''; position:absolute; width:136px; height:19px; left:-68px; top:-13px;
+  background:#78699c50; border-radius:50%; filter:blur(3px); }
+.street-walker.walking .street-step { animation:street-walk .39s ease-in-out infinite alternate; }
+@keyframes street-walk { 0% {transform:rotate(-3deg) scale(1.01,.98)} 50% {transform:translateY(-9px) scale(.99,1.03)} 100% {transform:rotate(3deg) scale(1.01,.98)} }
+.street-cloud-wipe { position:absolute; inset:0; z-index:12; overflow:hidden; }
+.street-cloud-wipe i { position:absolute; width:35%; height:38%; background:#fff; filter:brightness(1.05);
+  clip-path:polygon(0 65%,5% 65%,5% 52%,12% 52%,12% 42%,23% 42%,23% 30%,30% 30%,30% 19%,42% 19%,42% 12%,55% 12%,55% 18%,62% 18%,62% 29%,70% 29%,70% 35%,81% 35%,81% 47%,90% 47%,90% 55%,97% 55%,97% 72%,100% 72%,100% 83%,93% 83%,93% 90%,9% 90%,9% 84%,0 84%);
+  animation: street-cloud-in .52s cubic-bezier(.2,.82,.25,1) var(--delay) both; }
+.street-cloud-wipe { filter:drop-shadow(0 0 17px white); }
+@keyframes street-cloud-in { from { scale:.06; translate:-65px 45px; opacity:0; } to { scale:1.28; translate:0; opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .street-walker.walking .street-step, .street-cloud-wipe i { animation:none; } }
+
+.menu-page:has(.street-cloud-wipe:not([hidden])) :is(.menu-phone,.menu-move) { z-index:13; pointer-events:none; }

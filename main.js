@@ -415,6 +415,63 @@ async function openMenuPage(glow) {
   }
 }
 
+const streetHash = '#pii-street';
+const menu = document.querySelector('.menu-page');
+const wipe = menu.querySelector('.street-cloud-wipe');
+let enteringStreet = false;
+
+async function showStreetPage() {
+  const [street, {syncPhone}] = await Promise.all([import('./street.js'), import('./phone.js')]);
+  // A normal arrival already owns the painted avatar. Rebuild it from the
+  // same history entry used by the ID card when reloading or going forward.
+  if (!customizePage.character.querySelector('.pii-face > canvas')) {
+    await Promise.all([customizePage.prepare(), colorPage.ready]);
+    await customizePage.reveal(colorPage.getColor(history.state?.piiColor), history.state?.piiParts, false);
+  }
+  for (const image of menu.querySelectorAll('.menu-phone [data-src], .menu-move [data-src]')) {
+    if (!image.hasAttribute('src')) image.src = image.dataset.src;
+  }
+  scene.hidden = dots.hidden = true;
+  menu.hidden = false;
+  await street.showStreet(menu, customizePage.character);
+  stage.dataset.state = 'street';
+  syncPhone();
+}
+
+function cloudCover() {
+  wipe.hidden = false;
+  if (!wipe.childElementCount) {
+    for (let row = 0; row < 5; row++) {
+      for (let col = 0; col < 8; col++) {
+        const cloud = document.createElement('i');
+        cloud.style.cssText = `left:${col*14-10+row%2*5}%;top:${row*25-13}%;--delay:${col*40+row%3*45}ms`;
+        wipe.append(cloud);
+      }
+    }
+  }
+  return motion(wipe, [{backgroundColor:'transparent'}, {backgroundColor:'transparent',offset:.48}, {backgroundColor:'#fff'}], {duration:850});
+}
+
+menu.querySelector('.destination-go').addEventListener('click', async () => {
+  if (enteringStreet || stage.dataset.state !== 'menu') return;
+  enteringStreet = true;
+  try {
+    await Promise.all([cloudCover(),import('./street.js')]);
+    history.pushState({...history.state}, '', streetHash);
+    await showStreetPage();
+    await motion(wipe, [{opacity:1},{opacity:0}], {duration:620});
+  } catch (error) {
+    if (location.hash === streetHash) history.replaceState(history.state, '', menuHash);
+    menu.removeAttribute('data-street');
+    menu.querySelector('.street-view').hidden = true;
+    reportAssetError(error);
+  } finally {
+    wipe.hidden = true;
+    wipe.getAnimations().forEach(animation => animation.cancel());
+    enteringStreet = false;
+  }
+});
+
 function reportAssetError(error) {
   console.error('PIITOPIA assets could not load:', error);
 }
@@ -423,11 +480,14 @@ continueButtons.forEach(button => {
   button.addEventListener('click', () => openColorPage().catch(reportAssetError));
 });
 window.addEventListener('popstate', () => {
-  if (stage.dataset.state === 'menu' && [menuHash, '#pii-phone'].includes(location.hash)) {
+  const base = location.hash === '#pii-phone' ? history.state?.phoneOrigin || menuHash : location.hash;
+  if ((stage.dataset.state === 'menu' && base === menuHash) || (stage.dataset.state === 'street' && base === streetHash)) {
     import('./phone.js').then(({ syncPhone }) => syncPhone()).catch(reportAssetError);
   } else window.location.reload();
 });
-if ([menuHash, '#pii-phone'].includes(location.hash)) {
+if (location.hash === streetHash || (location.hash === '#pii-phone' && history.state?.phoneOrigin === streetHash)) {
+  showStreetPage().catch(reportAssetError);
+} else if ([menuHash, '#pii-phone'].includes(location.hash)) {
   showMenuPage().catch(reportAssetError);
 } else if (location.hash === cardHash) {
   showIdPage().catch(reportAssetError);

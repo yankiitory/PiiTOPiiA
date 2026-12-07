@@ -18,6 +18,7 @@ export function drawPark(canvas) {
   const start = performance.now();
   let last = -Infinity;
   function render(now) {
+    if (page.dataset.street) return;
     if (motion) requestAnimationFrame(render);
     if (page.inert || (motion && now-last < 64)) return;
     last = now;

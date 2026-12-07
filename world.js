@@ -216,6 +216,7 @@ export async function showWorld(canvas) {
   }
   function render(now = performance.now()) {
     frame = 0;
+    if (page.dataset.street) return;
     if (motion) schedule();
     if (page.inert) return;
     if (motion && now - lastRender < 30) return;
@@ -274,6 +275,7 @@ export async function showWorld(canvas) {
   // The list follows the districts around the rim. Use the facing angle for the
   // first step, then use the selected district as the starting point.
   function nextBuilding(direction) {
+    if (page.dataset.street) return;
     const distances = buildings.filter(building=>building!==selected).map(building=>{
       const {x,z}=building.group.position;
       const delta=-Math.atan2(x,z)-(rotation ? rotation.from+rotation.delta : globe.rotation.y);
@@ -352,7 +354,7 @@ export async function showWorld(canvas) {
   canvas.addEventListener('pointerleave',()=>canvas.removeAttribute('data-target'));
   canvas.addEventListener('lostpointercapture', () => { pointer = null; });
   page.addEventListener('click', event => {
-    if (event.target !== canvas && scenery.dataset.zoomSide && !destination.element.contains(event.target)) {
+    if (!page.dataset.street && event.target !== canvas && scenery.dataset.zoomSide && !destination.element.contains(event.target)) {
       dismissZoom();
     }
   }, {capture:true});

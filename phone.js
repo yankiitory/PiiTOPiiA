@@ -107,8 +107,8 @@ trigger.addEventListener('click', async () => {
   ], { duration: reduced.matches ? 85 : 260, easing: 'ease-out' });
   await press.finished;
   press = null;
-  if (location.hash !== '#pii-menu') return;
-  history.pushState({ ...history.state, phoneFromMenu: true }, '', '#pii-phone');
+  if (!['#pii-menu', '#pii-street'].includes(location.hash)) return;
+  history.pushState({ ...history.state, phoneFromMenu: true, phoneOrigin: location.hash }, '', '#pii-phone');
   syncPhone();
 });
 
