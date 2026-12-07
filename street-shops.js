@@ -148,6 +148,134 @@ function facade(g,x,y,w,h,front,side,roof) {
   rect(g,x-2,floor-3,w+6,3,side);
   rect(g,x-5,floor,w+22,3,'#e2c4e3');
 }
+const cafeCyan='#91cddd', cafePink='#e5a6cd', cafeWood='#bf9ca9';
+const cafeGold='#dcc2b3', cafeIvory='#f6e5db';
+
+function cafeEye(g,x,y) {
+  oval(g,x,y,5,5,'#d2e3e6');
+  oval(g,x,y-1,4,4,milk);
+  oval(g,x+1,y,2,3,'#8bbeb3');
+  rect(g,x+1,y-1,2,3,'#7769aa');
+  rect(g,x,y-2,1,2,'#fffafb');
+}
+
+function cafeLace(g,x,y,w) {
+  rect(g,x,y,w,2,'#badfed');
+  for(let i=1;i<w-2;i+=4){
+    rect(g,x+i,y+1,3,2,milk);
+    rect(g,x+i+1,y+3,2,1,cafeIvory);
+  }
+}
+
+function cafeWindow(g,x,y) {
+  rect(g,x-2,y-1,55,36,cafeWood);
+  rect(g,x,y,51,34,'#acd6ec');
+  for(let i=1;i<51;i+=6)rect(g,x+i,y+1,2,32,i%12===1?'#d4c7e5':'#c7e5f0');
+  for(let row=4;row<34;row+=5){
+    rect(g,x,y+row,51,1,'#e1e0f2');
+    for(let i=1;i<51;i+=6)rect(g,x+i,y+row,2,1,milk);
+  }
+  rect(g,x-3,y+33,57,2,cafeGold);
+}
+
+function cafeChair(g,x,y) {
+  oval(g,x,y-14,6,8,cafeGold);
+  oval(g,x,y-14,4,6,cafePink);
+  rect(g,x-2,y-17,1,3,'#f8d4e5');
+  rect(g,x-4,y-7,2,8,cafeWood);
+  rect(g,x+4,y-7,2,8,cafeWood);
+  oval(g,x+1,y-5,6,2,'#edb8d8');
+}
+
+function cafeTable(g,x,y) {
+  rect(g,x-2,y-9,5,12,cafeGold);
+  oval(g,x,y+3,5,2,cafeWood);
+  polygon(g,[[x-15,y-15],[x+15,y-15],[x+13,y-4],[x+7,y+1],[x-6,y],[x-13,y-5]],cafePink);
+  for(let i=-11;i<13;i+=5)rect(g,x+i,y-11,1,8,'#f3c4dc');
+  oval(g,x,y-15,15,4,'#f4c4df');
+  for(let i=-9;i<=9;i+=3)rect(g,x+i,y-2+Math.round(Math.abs(i)*-.24),2,1,milk);
+  oval(g,x+2,y-18,6,2,cafeIvory);
+  oval(g,x+2,y-20,4,3,'#b68986');
+  rect(g,x,y-22,3,1,'#e4bdac');
+  rect(g,x-9,y-21,4,4,milk);rect(g,x-10,y-20,1,2,cafeGold);
+}
+
+function cafeFence(g,x,y) {
+  for(let i=0;i<2;i++){
+    const start=x+i*23;
+    for(let dx=0;dx<=20;dx+=4){
+      const crown=Math.round(5*Math.sin(Math.PI*dx/20));
+      rect(g,start+dx,y-8-crown,1,8+crown,cafeGold);
+      rect(g,start+dx,y-9-crown,3,1,cafeGold);
+      if(dx%8===0)rect(g,start+dx,y-4,2,2,'#91c9b3');
+    }
+    rect(g,start,y-5,21,1,cafeGold);
+    rect(g,start,y-1,21,1,cafeCyan);
+    rect(g,start,y-11,2,12,cafeWood);
+    blossom(g,start+6,y-6,i?cafePink:cafeCyan);
+    blossom(g,start+15,y-5,i?cafeCyan:cafePink);
+  }
+}
+
+function cafe(g,x) {
+  const width=176;
+  facade(g,x,43,width,95,'#e8cfc2','#c7a8ad',cafeCyan);
+  for(let y=56;y<118;y+=5)for(let i=(y%2)*3;i<width-4;i+=7){
+    rect(g,x+i,y,3,1,(i+y)%3?'#eddbd1':'#dcbeb8');
+  }
+  rect(g,x,119,width,19,'#aed8e6');
+  rect(g,x,120,width,2,'#ddedf3');
+  rect(g,x,135,width,2,cafeCyan);
+  const center=x+88;
+  for(const left of [x+8,x+117]){
+    cafeWindow(g,left,82);
+    rect(g,left-3,66,57,2,cafeGold);
+    awning(g,left-4,69,56,[cafeCyan,cafePink]);
+    cafeLace(g,left-1,81,55);
+  }
+  rect(g,center-17,77,34,62,'#93c7cb');
+  rect(g,center-14,77,28,61,cafeWood);
+  for(const left of [center-12,center+2]){
+    glazing(g,left,80,10,39,'#a9d9ed');
+    rect(g,left,120,10,15,'#deafba');
+    for(let i=1;i<10;i+=3)rect(g,left+i,121,1,13,'#f1d1c9');
+  }
+  rect(g,center-4,102,3,3,cafeGold);rect(g,center+2,102,3,3,cafeGold);
+  oval(g,center,141,19,4,'#ceb4d7');
+  oval(g,center,140,18,3,cafePink);
+  for(let i=-12;i<=12;i+=4)rect(g,center+i,139+(i%3+3)%3,2,1,lightLilac);
+
+  rect(g,x-1,42,width+2,14,cafeCyan);
+  rect(g,x-1,42,width+2,2,'#ccecf4');
+  rect(g,x+2,55,width-4,2,'#75b8cc');
+  for(const px of [x+20,x+58,x+118,x+156]){
+    polygon(g,[[px-15,46],[px-7,49],[px+3,50],[px+14,46],[px+14,50],[px+4,55],[px-6,54],[px-15,50]],cafePink);
+    rect(g,px-7,51,12,1,'#f7d4e7');
+    cafeEye(g,px,46);
+  }
+
+  // Oval centerpiece, layered lace, and three tiny eyes in its ribbon.
+  oval(g,center,68,23,14,'#d6b7e7');
+  oval(g,center,65,24,12,'#b7dceb');
+  oval(g,center,68,21,9,'#c5a4e6');
+  rect(g,center-10,63,18,1,'#e9d8f7');
+  cafeLace(g,center-18,77,36);
+  for(const px of [x+6,center,x+170]){
+    bow(g,px,48,cafePink,'#ca92bd');
+    cafeEye(g,px,47);
+    if(px===center){ cafeEye(g,px-9,44); cafeEye(g,px+9,44); }
+  }
+
+  cafeChair(g,x+18,150);cafeChair(g,x+57,150);
+  cafeChair(g,x+117,150);cafeChair(g,x+154,150);
+  cafeTable(g,x+38,149);cafeTable(g,x+135,149);
+  plant(g,x-3,152,cafePink);plant(g,x+175,151,cafeCyan);
+  polygon(g,[[x+153,124],[x+166,124],[x+170,148],[x+150,148]],cafeWood);
+  polygon(g,[[x+154,126],[x+165,126],[x+168,146],[x+152,146]],cafeIvory);
+  blossom(g,x+159,130,cafePink);
+  for(let row=134;row<146;row+=3)rect(g,x+154,row,11,1,cafeCyan);
+  cafeFence(g,x,157);cafeFence(g,x+132,157);
+}
 function graffiti(g,x) {
   facade(g,x,112,109,40,'#f5bfea','#ac77cc','#fff0fb');
   for(let j=0;j<4;j++) for(let i=0;i<8;i++){
@@ -458,7 +586,7 @@ function carSprite(color,shadow) {
 function wrap(value,period) {
   return ((value%period)+period)%period;
 }
-export function createStreetArt(canvas,cafeSprite) {
+export function createStreetArt(canvas) {
   canvas.width=streetWidth*detailScale;
   canvas.height=streetHeight*detailScale;
   const g=canvas.getContext('2d',{ alpha:false });
@@ -472,27 +600,13 @@ export function createStreetArt(canvas,cafeSprite) {
   skyline(distant,0);
   skyline(skylineFront,1);
   frontage(buildings);
-  const cafeRatio=cafeSprite.width/cafeSprite.height;
-  const cafeWidth=Math.min(216,Math.round(131*cafeRatio));
-  const cafeHeight=Math.round(cafeWidth/cafeRatio);
-  const cafeLeft=Math.round(135-cafeWidth/2);
-  // Sample once at the sprite's logical pixel density. Camera movement then
-  // blits the same sharp pixels rather than resampling the illustration.
-  const spriteWidth=320;
-  const spriteHeight=Math.round(spriteWidth/cafeRatio);
-  const cafePixels=surface(spriteWidth,spriteHeight);
-  cafePixels.imageSmoothingEnabled=true;
-  cafePixels.imageSmoothingQuality='high';
-  cafePixels.drawImage(cafeSprite,0,0,spriteWidth,spriteHeight);
-  // A continuous terrace under the translucent gaps in the seating and fence.
-  polygon(buildings,[[38,111],[230,111],[242,156],[242,161],[27,161],[27,153]],'#f8d6e4');
-  rect(buildings,28,158,213,3,'#d99dc5');
-  for(let row=0;row<5;row++)for(let col=0;col<16;col++){
-    const x=33+col*12+row%2*3;
-    rect(buildings,x,117+row*9,11,8,['#ffe9e8','#ffdfed','#f3c6e3'][(row+col)%3]);
+  // Seat the terrace at the same level as the surrounding sidewalk.
+  polygon(buildings,[[43,132],[232,132],[239,156],[239,160],[38,160],[38,154]],'#efd4eb');
+  for(let row=0;row<2;row++)for(let col=0;col<16;col++){
+    rect(buildings,41+col*12+row*3,145+row*7,11,6,row?'#f9dfef':'#f5d8e7');
   }
-  rect(buildings,27,161,215,2,'#c9a0dc');
-  buildings.drawImage(cafePixels.canvas,cafeLeft,161-cafeHeight,cafeWidth,cafeHeight);
+  rect(buildings,41,159,195,1,'#e0b8dd');
+  cafe(buildings,49);
   const cars=[carSprite('#f4b8d5','#db9ec6'),carSprite('#a9ddd7','#84c0c8'),carSprite('#cbb6ea','#aa99cf')];
   return (cameraLeft,time)=>{
     g.drawImage(background.canvas,-Math.round(cameraLeft*.23),0,stripWidth,streetHeight);

@@ -6,11 +6,9 @@ const limit = (value,min,max) => Math.min(max,Math.max(min,value));
 export async function showStreet(menu,character) {
   const page=menu.querySelector('.street-view'), canvas=page.querySelector('canvas');
   const walker=page.querySelector('.street-walker'), step=walker.firstElementChild;
-  const cafeSprite=new Image();
-  cafeSprite.src='./assets/street/magic-cafe.png';
-  const [avatar]=await Promise.all([clonePii(character),cafeSprite.decode()]);
+  const avatar=await clonePii(character);
   step.replaceChildren(avatar);
-  const paint = createStreetArt(canvas,cafeSprite);
+  const paint = createStreetArt(canvas);
   const centers=[-24,0,24];
   let x=centers[0],z=2.4,camX=x,direction=1;
   let destination=null;
