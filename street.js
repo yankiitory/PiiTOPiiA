@@ -6,16 +6,9 @@ const limit = (value,min,max) => Math.min(max,Math.max(min,value));
 export async function showStreet(menu,character) {
   const page=menu.querySelector('.street-view'), canvas=page.querySelector('canvas');
   const walker=page.querySelector('.street-walker'), step=walker.firstElementChild;
-  const names=['kissaten','boutique','gacha','booth','tree','spiral-lamp'];
-  const textures=names.map(async name=>{
-    const sprite=new Image();
-    sprite.src=`./assets/street/${name}.webp`;
-    await sprite.decode();
-    return [name,sprite];
-  });
-  const [avatar,...loaded]=await Promise.all([clonePii(character),...textures]);
+  const avatar=await clonePii(character);
   step.replaceChildren(avatar);
-  const paint=createStreetArt(canvas,page.querySelector('.street-foreground'),Object.fromEntries(loaded));
+  const paint=createStreetArt(canvas,page.querySelector('.street-foreground'));
   const centers=[-24,0,24];
   let x=centers[0],z=2.4,camX=x,direction=1;
   let destination=null;
