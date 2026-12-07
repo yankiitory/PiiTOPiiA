@@ -472,8 +472,18 @@ export function createStreetArt(canvas,cafeSprite) {
   skyline(distant,0);
   skyline(skylineFront,1);
   frontage(buildings);
-  const cafeWidth=215;
-  const cafeHeight=Math.round(cafeWidth*cafeSprite.height/cafeSprite.width);
+  const cafeRatio=cafeSprite.width/cafeSprite.height;
+  const cafeWidth=Math.min(216,Math.round(131*cafeRatio));
+  const cafeHeight=Math.round(cafeWidth/cafeRatio);
+  const cafeLeft=Math.round(135-cafeWidth/2);
+  // Sample once at the sprite's logical pixel density. Camera movement then
+  // blits the same sharp pixels rather than resampling the illustration.
+  const spriteWidth=320;
+  const spriteHeight=Math.round(spriteWidth/cafeRatio);
+  const cafePixels=surface(spriteWidth,spriteHeight);
+  cafePixels.imageSmoothingEnabled=true;
+  cafePixels.imageSmoothingQuality='high';
+  cafePixels.drawImage(cafeSprite,0,0,spriteWidth,spriteHeight);
   // A continuous terrace under the translucent gaps in the seating and fence.
   polygon(buildings,[[38,111],[230,111],[242,156],[242,161],[27,161],[27,153]],'#f8d6e4');
   rect(buildings,28,158,213,3,'#d99dc5');
@@ -482,9 +492,7 @@ export function createStreetArt(canvas,cafeSprite) {
     rect(buildings,x,117+row*9,11,8,['#ffe9e8','#ffdfed','#f3c6e3'][(row+col)%3]);
   }
   rect(buildings,27,161,215,2,'#c9a0dc');
-  buildings.imageSmoothingEnabled=true;
-  buildings.imageSmoothingQuality='high';
-  buildings.drawImage(cafeSprite,27,161-cafeHeight,cafeWidth,cafeHeight);
+  buildings.drawImage(cafePixels.canvas,cafeLeft,161-cafeHeight,cafeWidth,cafeHeight);
   const cars=[carSprite('#f4b8d5','#db9ec6'),carSprite('#a9ddd7','#84c0c8'),carSprite('#cbb6ea','#aa99cf')];
   return (cameraLeft,time)=>{
     g.drawImage(background.canvas,-Math.round(cameraLeft*.23),0,stripWidth,streetHeight);
