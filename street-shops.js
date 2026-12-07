@@ -132,46 +132,133 @@ function facade(g,x,y,w,h,front,side,roof) {
   rect(g,x-2,floor-3,w+6,3,side);
   rect(g,x-5,floor,w+22,3,'#e2c4e3');
 }
-function cafe(g,x) {
-  const y=76, w=171, floor=153;
-  facade(g,x,y,w,77,'#dfada8','#bb879c','#c68f9c');
-  // Chocolate drip cornice and pastel sprinkles.
-  for(let i=3;i<w-3;i+=8){
-    const drip=3+(i*13%7);
-    rect(g,x+i,y+2,7,drip,'#ac7990');
-    rect(g,x+i+1,y+drip+2,5,1,'#ac7990');
-    rect(g,x+i+(i%3),y+3,2,1,i%3===0?mint:vanilla);
+const cafeCyan='#91cddd', cafePink='#e5a6cd', cafeWood='#b38c94';
+const cafeGold='#d6b8a0', cafeIvory='#f6e5db';
+
+function cafeEye(g,x,y) {
+  oval(g,x,y,5,5,'#d2e3e6');
+  oval(g,x,y-1,4,4,milk);
+  oval(g,x+1,y,2,3,'#8bbeb3');
+  rect(g,x+1,y-1,2,3,'#627d91');
+  rect(g,x,y-2,1,2,'#fffafb');
+}
+
+function cafeLace(g,x,y,w) {
+  rect(g,x,y,w,2,'#badfed');
+  for(let i=1;i<w-2;i+=4){
+    rect(g,x+i,y+1,3,2,milk);
+    rect(g,x+i+1,y+3,2,1,cafeIvory);
   }
-  rect(g,x+13,88,145,16,'#ab768e');
-  trim(g,x+13,103,145,'#efc1bb');
-  text(g,'KISSA',x+56,90,vanilla,2);
-  star(g,x+33,96,peach); star(g,x+135,96,peach);
-  awning(g,x-4,108,174,['#e59dae',vanilla]);
-  for(const offset of [10,109]){
-    const px=x+offset;
-    rect(g,px-2,121,56,27,'#eec7b9');
-    glazing(g,px,123,52,23,'#a4cede');
-    rect(g,px,137,52,1,'#edd2c6');
-    rect(g,px+25,124,1,20,vanilla);
-    for(let i=0;i<4;i++){
-      const a=px+6+i*12;
-      rect(g,a-2,144,7,1,milk);rect(g,a,141,4,3,peach);
-      rect(g,a,140,4,1,vanilla);rect(g,a+1,139,2,1,rose);
+}
+
+function cafeWindow(g,x,y) {
+  rect(g,x-2,y-1,55,36,cafeWood);
+  rect(g,x,y,51,34,'#acd6ec');
+  for(let i=1;i<51;i+=6)rect(g,x+i,y+1,2,32,i%12===1?'#d4c7e5':'#c7e5f0');
+  for(let row=4;row<34;row+=5){
+    rect(g,x,y+row,51,1,'#e1e0f2');
+    for(let i=1;i<51;i+=6)rect(g,x+i,y+row,2,1,milk);
+  }
+  rect(g,x-3,y+33,57,2,cafeGold);
+}
+
+function cafeChair(g,x,y) {
+  oval(g,x,y-14,6,8,cafeGold);
+  oval(g,x,y-14,4,6,cafePink);
+  rect(g,x-2,y-17,1,3,'#f8d4e5');
+  rect(g,x-4,y-7,2,8,cafeWood);
+  rect(g,x+4,y-7,2,8,cafeWood);
+  oval(g,x+1,y-5,6,2,'#edb8d8');
+}
+
+function cafeTable(g,x,y) {
+  rect(g,x-2,y-9,5,12,cafeGold);
+  oval(g,x,y+3,5,2,cafeWood);
+  polygon(g,[[x-15,y-15],[x+15,y-15],[x+13,y-4],[x+7,y+1],[x-6,y],[x-13,y-5]],cafePink);
+  for(let i=-11;i<13;i+=5)rect(g,x+i,y-11,1,8,'#f3c4dc');
+  oval(g,x,y-15,15,4,'#f4c4df');
+  for(let i=-9;i<=9;i+=3)rect(g,x+i,y-2+Math.round(Math.abs(i)*-.24),2,1,milk);
+  oval(g,x+2,y-18,6,2,cafeIvory);
+  oval(g,x+2,y-20,4,3,'#b68986');
+  rect(g,x,y-22,3,1,'#e4bdac');
+  rect(g,x-9,y-21,4,4,milk);rect(g,x-10,y-20,1,2,cafeGold);
+}
+
+function cafeFence(g,x,y) {
+  for(let i=0;i<2;i++){
+    const start=x+i*23;
+    for(let dx=0;dx<=20;dx+=4){
+      const crown=Math.round(5*Math.sin(Math.PI*dx/20));
+      rect(g,start+dx,y-8-crown,1,8+crown,cafeGold);
+      rect(g,start+dx,y-9-crown,3,1,cafeGold);
+      if(dx%8===0)rect(g,start+dx,y-4,2,2,'#91c9b3');
     }
-    rect(g,px-2,147,56,2,'#bd91a7');
+    rect(g,start,y-5,21,1,cafeGold);
+    rect(g,start,y-1,21,1,cafeCyan);
+    rect(g,start,y-11,2,12,cafeWood);
+    blossom(g,start+6,y-6,i?cafePink:cafeCyan);
+    blossom(g,start+15,y-5,i?cafeCyan:cafePink);
   }
-  glazing(g,x+72,122,27,27,'#98c5db');
-  rect(g,x+72,144,27,7,'#bd8ba1');
-  rect(g,x+91,135,3,2,vanilla);
-  plant(g,x+3,floor+4,milk); plant(g,x+167,floor+4,rose);
-  // Sculpted cup sign, with stepped porcelain and coffee-colored shading.
-  oval(g,x+94,73,26,3,'#edc5d1');
-  oval(g,x+114,60,11,8,'#e4b1bb');
-  oval(g,x+114,59,7,4,'#bfdff7');
-  polygon(g,[[x+70,54],[x+111,54],[x+108,66],[x+101,71],[x+79,71],[x+73,65]],vanilla);
-  oval(g,x+90,54,20,4,'#fff8ed');oval(g,x+89,54,16,2,'#be8891');
-  rect(g,x+80,59,3,7,'#fffafa');star(g,x+93,63,'#efb6bc');
-  rect(g,x+82,47,5,1,milk);rect(g,x+86,43,3,4,milk);rect(g,x+89,41,7,2,milk);
+}
+
+function cafe(g,x) {
+  const width=176;
+  facade(g,x,43,width,95,'#e8cfc2','#c7a8ad',cafeCyan);
+  for(let y=56;y<118;y+=5)for(let i=(y%2)*3;i<width-4;i+=7){
+    rect(g,x+i,y,3,1,(i+y)%3?'#eddbd1':'#dcbeb8');
+  }
+  rect(g,x,119,width,19,'#aed8e6');
+  rect(g,x,120,width,2,'#ddedf3');
+  rect(g,x,135,width,2,cafeCyan);
+  const center=x+88;
+  for(const left of [x+8,x+117]){
+    cafeWindow(g,left,82);
+    rect(g,left-3,66,57,2,cafeGold);
+    awning(g,left-4,69,56,[cafeCyan,cafePink]);
+    cafeLace(g,left-1,81,55);
+  }
+  rect(g,center-17,77,34,62,'#93c7cb');
+  rect(g,center-14,77,28,61,cafeWood);
+  for(const left of [center-12,center+2]){
+    glazing(g,left,80,10,39,'#a9d9ed');
+    rect(g,left,120,10,15,'#deafba');
+    for(let i=1;i<10;i+=3)rect(g,left+i,121,1,13,'#f1d1c9');
+  }
+  rect(g,center-4,102,3,3,cafeGold);rect(g,center+2,102,3,3,cafeGold);
+  oval(g,center,141,19,4,'#ceb4d7');
+  oval(g,center,140,18,3,cafePink);
+  for(let i=-12;i<=12;i+=4)rect(g,center+i,139+(i%3+3)%3,2,1,lightLilac);
+
+  rect(g,x-1,42,width+2,14,cafeCyan);
+  rect(g,x-1,42,width+2,2,'#ccecf4');
+  rect(g,x+2,55,width-4,2,'#75b8cc');
+  for(const px of [x+20,x+58,x+118,x+156]){
+    polygon(g,[[px-15,46],[px-7,49],[px+3,50],[px+14,46],[px+14,50],[px+4,55],[px-6,54],[px-15,50]],cafePink);
+    rect(g,px-7,51,12,1,'#f7d4e7');
+    cafeEye(g,px,46);
+  }
+
+  // Oval centerpiece, layered lace, and three tiny eyes in its ribbon.
+  oval(g,center,68,23,14,'#d6b7e7');
+  oval(g,center,65,24,12,'#b7dceb');
+  oval(g,center,68,21,9,'#c5a4e6');
+  rect(g,center-10,63,18,1,'#e9d8f7');
+  cafeLace(g,center-18,77,36);
+  for(const px of [x+6,center,x+170]){
+    bow(g,px,48,cafePink,'#ca92bd');
+    cafeEye(g,px,47);
+    if(px===center){ cafeEye(g,px-9,44); cafeEye(g,px+9,44); }
+  }
+
+  cafeChair(g,x+18,150);cafeChair(g,x+57,150);
+  cafeChair(g,x+117,150);cafeChair(g,x+154,150);
+  cafeTable(g,x+38,149);cafeTable(g,x+135,149);
+  plant(g,x-3,152,cafePink);plant(g,x+175,151,cafeCyan);
+  polygon(g,[[x+153,124],[x+166,124],[x+170,148],[x+150,148]],cafeWood);
+  polygon(g,[[x+154,126],[x+165,126],[x+168,146],[x+152,146]],cafeIvory);
+  blossom(g,x+159,130,cafePink);
+  for(let row=134;row<146;row+=3)rect(g,x+154,row,11,1,cafeCyan);
+  cafeFence(g,x,157);cafeFence(g,x+132,157);
 }
 function graffiti(g,x) {
   facade(g,x,112,109,40,'#efd0e6','#d3a9d1','#f3e2ef');
@@ -363,7 +450,7 @@ function frontage(g) {
   for(const [x,color] of [[17,rose],[355,milk],[602,'#e2abe5'],[728,'#ffe3ba'],[1074,rose],[1126,lilac]]){
     plant(g,x,164,color);
   }
-  for(const [x,y,w] of [[100,157,34],[180,157,20],[262,156,23],[496,157,17],[697,155,19],[875,157,26],[989,157,24]]){
+  for(const [x,y,w] of [[262,156,23],[496,157,17],[697,155,19],[875,157,26],[989,157,24]]){
     garden(g,x,y,w);
   }
 }
