@@ -197,25 +197,23 @@ function candyWalk(g) {
     rect(g,x-1,y-1,2,1,'#fbe4b9');
   }
 }
-function candyHills(g,layer){
-  if(layer===0){
-    for(let i=0;i<10;i++){
-      const x=25+i*126, peak=65+(i*11%20), half=53+i%3*5;
-      polygon(g,[[x-half-9,142],[x-half+16,110],[x-19,peak+15],[x-9,peak+4],
-        [x+7,peak],[x+21,peak+12],[x+42,110],[x+half+16,143]],i%2?'#e9c4d0':'#dcd0f2');
-      polygon(g,[[x-30,peak+35],[x-19,peak+15],[x-9,peak+4],[x+7,peak],[x+21,peak+12],
-        [x+36,peak+34],[x+20,peak+32],[x+10,peak+39],[x-4,peak+32],[x-18,peak+38]],'#fef1fa');
-      rect(g,x-24,peak+48,45,3,'#eee2f8');
-      rect(g,x-30,peak+58,60,3,'#f3dde9');
+function skyline(g,layer) {
+  const lower=153;
+  const hues=layer===0?['#d9c9ef','#ead0e8','#c9dedc']:['#c9b8df','#dcbad8','#b7d6cf'];
+  for(let i=0;i<32;i++){
+    const width=19+(i*41%20);
+    const x=i*37-(i%2)*6;
+    const height=22+(i*31%41)+(layer===0?17:0);
+    const top=lower-height;
+    const color=hues[i%hues.length];
+    rect(g,x,top,width,height,color);
+    rect(g,x+4,top-4-(i%3)*2,width-10,6+(i%3)*2,color);
+    if(i%4===1)rect(g,x+width-12,top-15,1,14,color);
+    for(let y=top+6;y<lower-5;y+=8)for(let j=4;j<width-3;j+=6){
+      if((i*5+y+j)%4===0)continue;
+      rect(g,x+j,y,3,3,layer===0?'#f9e9f4':'#e9e5f2');
     }
-    return;
   }
-  for(let i=0;i<13;i++){
-    const x=i*95+14, y=133+i%3*6;
-    oval(g,x,y,60,14,i%2?'#a9d7c7':'#bae2d3');
-    oval(g,x+22,y+6,55,11,'#b4dbc8');
-  }
-
 }
 function cloud(g,x,y) {
   const points = [[0,16],[0,11],[5,11],[5,7],[13,7],[13,3],[20,3],[20,0],[33,0],[33,4],[40,4],
@@ -294,11 +292,11 @@ export function createStreetArt(canvas,foreground) {
   g.imageSmoothingEnabled=false;
   const background=surface(stripWidth,streetHeight);
   const distant=surface(stripWidth,streetHeight);
-  const hills=surface(stripWidth,streetHeight);
+  const cityFront=surface(stripWidth,streetHeight);
   const promenade=surface(stripWidth,streetHeight);
   sky(background);
-  candyHills(distant,0);
-  candyHills(hills,1);
+  skyline(distant,0);
+  skyline(cityFront,1);
   candyWalk(promenade);
   const silhouettes=[
     trafficSilhouette(false,'#695384'),
@@ -318,7 +316,7 @@ export function createStreetArt(canvas,foreground) {
       rect(g,x-3,y-rise,2,1,'#8caacb');rect(g,x-1,y,3,1,'#8caacb');
       rect(g,x+2,y-rise,2,1,'#8caacb');
     }
-    g.drawImage(hills.canvas,-Math.round(cameraLeft*.68),0);
+    g.drawImage(cityFront.canvas,-Math.round(cameraLeft*.68),0);
     g.drawImage(promenade.canvas,-cameraLeft,0);
     near.clearRect(0,0,streetWidth,streetHeight);
     drawTraffic(near,silhouettes,cameraLeft,time);
