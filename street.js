@@ -1,14 +1,14 @@
 import { clonePii } from './avatar.js';
-import { createStreetArt, streetWidth, streetHeight } from './street-shops.js';
+import { createStreetArt, loadStreetArt, streetWidth, streetHeight } from './street-shops.js';
 
 const limit = (value,min,max) => Math.min(max,Math.max(min,value));
 
 export async function showStreet(menu,character) {
   const page=menu.querySelector('.street-view'), canvas=page.querySelector('canvas');
   const walker=page.querySelector('.street-walker'), step=walker.firstElementChild;
-  const avatar=await clonePii(character);
+  const [avatar,art]=await Promise.all([clonePii(character),loadStreetArt()]);
   step.replaceChildren(avatar);
-  const paint=createStreetArt(canvas,page.querySelector('.street-foreground'));
+  const paint=createStreetArt(canvas,page.querySelector('.street-foreground'),art);
   const centers=[-24,0,24];
   let x=centers[0],z=2.4,camX=x,direction=1;
   let destination=null;
