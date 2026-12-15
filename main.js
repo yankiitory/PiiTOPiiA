@@ -3,6 +3,13 @@ import { createColorPage } from './color.js';
 import { createCustomizePage } from './customize.js';
 
 const stage = document.querySelector('.stage');
+if(sessionStorage.getItem('pii-first-glow')){
+  sessionStorage.removeItem('pii-first-glow');
+  const glow=document.createElement('div');glow.className='first-screen-glow';stage.append(glow);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    glow.animate([{opacity:1},{opacity:0}],{duration:700,easing:'ease-out',fill:'forwards'}).finished.then(()=>glow.remove());
+  }));
+}
 const scene = document.querySelector('.scene');
 const envelope = document.querySelector('.envelope-position');
 const closed = document.querySelector('.envelope-closed');
@@ -438,6 +445,43 @@ async function showStreetPage() {
   syncPhone();
 }
 
+const laboratoryHash='#pii-laboratory';
+async function showLaboratoryPage(){
+  const [{showLaboratory},{syncPhone}]=await Promise.all([import('./laboratory.js'),import('./phone.js')]);
+  if(!customizePage.character.querySelector('.pii-face > canvas')){
+    await Promise.all([customizePage.prepare(),colorPage.ready]);
+    await customizePage.reveal(colorPage.getColor(history.state?.piiColor),history.state?.piiParts,false);
+  }
+  for(const image of menu.querySelectorAll('.menu-phone [data-src]'))if(!image.src)image.src=image.dataset.src;
+  scene.hidden=dots.hidden=true;menu.hidden=false;
+  await showLaboratory(menu,customizePage.character);
+  stage.dataset.state='laboratory';syncPhone();
+}
+const bubbles=document.createElement('div');bubbles.className='laboratory-wipe';bubbles.hidden=true;menu.append(bubbles);
+function bubbleCover(){
+  bubbles.replaceChildren();
+  // A round, stepped pixel bubble with a white rim and pastel reflected light.
+  const sprite=document.createElement('canvas');sprite.width=sprite.height=32;
+  const ctx=sprite.getContext('2d');
+  for(let y=0;y<32;y++)for(let x=0;x<32;x++){
+    const d=Math.hypot(x-15.5,y-15.5);
+    if(d>14)continue;
+    ctx.fillStyle=d>12?'#ffffff':x+y>37?'#eee8f5':'#edf7fc';
+    ctx.fillRect(x,y,1,1);
+  }
+  ctx.fillStyle='#fff';ctx.fillRect(8,7,5,3);ctx.fillRect(7,9,3,5);ctx.fillRect(12,6,3,2);
+  bubbles.style.setProperty('--bubble-art',`url('${sprite.toDataURL()}')`);
+  for(let i=0;i<38;i++){
+    const b=document.createElement('i');
+    // Different sizes, trajectories and timing avoid a repeating tiled pattern.
+    const x=((i*.61803398875)%1)*112-8,y=((i*.41421356237+.17)%1)*120-10;
+    b.style.cssText=`left:${x}%;top:${y}%;--delay:${(i*73)%340}ms;--bubble-size:${120+(i*97)%240}px;--drift:${-65+(i*41)%130}px;--rise:${-45-(i*29)%120}px`;
+    bubbles.append(b);
+  }
+  bubbles.hidden=false;
+  return motion(bubbles,[{backgroundColor:'transparent'},{backgroundColor:'transparent',offset:.3},{backgroundColor:'#fbfdff'}],{duration:1150});
+}
+
 function cloudCover() {
   wipe.hidden = false;
   if (!wipe.childElementCount) {
@@ -455,6 +499,20 @@ function cloudCover() {
 menu.querySelector('.destination-go').addEventListener('click', async () => {
   if (enteringStreet || stage.dataset.state !== 'menu') return;
   enteringStreet = true;
+  if(menu.querySelector('.menu-destination').dataset.site==='laboratory'){
+    try{
+      await Promise.all([cloudCover(),import('./laboratory.js')]);
+      history.pushState({...history.state},'',laboratoryHash);
+      await showLaboratoryPage();
+      await motion(wipe,[{opacity:1},{opacity:0}],{duration:600});
+    }catch(error){
+      history.replaceState(history.state,'',menuHash);menu.removeAttribute('data-laboratory');
+      const lab=menu.querySelector('.laboratory-view');if(lab)lab.hidden=true;
+      for(const el of menu.querySelectorAll('.menu-scenery,.menu-destination'))el.inert=false;
+      reportAssetError(error);
+    }finally{wipe.hidden=true;wipe.getAnimations().forEach(a=>a.cancel());enteringStreet=false;}
+    return;
+  }
   try {
     await Promise.all([cloudCover(),import('./street.js')]);
     history.pushState({...history.state}, '', streetHash);
@@ -472,6 +530,25 @@ menu.querySelector('.destination-go').addEventListener('click', async () => {
   }
 });
 
+menu.querySelector('.street-return').addEventListener('click',async()=>{
+  if(enteringStreet || ![streetHash,laboratoryHash].includes(location.hash))return;
+  enteringStreet=true;
+  const bus=menu.querySelector('.street-return');
+  try{
+    await bus.animate([{scale:1},{scale:.89,filter:'brightness(1.6)',offset:.36},{scale:1.04}],
+      {duration:matchMedia('(prefers-reduced-motion: reduce)').matches?85:260,easing:'ease-out'}).finished;
+    const cover=wipe;
+    await cloudCover();
+    history.pushState({...history.state},'',menuHash);
+    menu.removeAttribute('data-street');menu.removeAttribute('data-laboratory');menu.querySelector('.street-view').hidden=true;
+    const laboratory=menu.querySelector('.laboratory-view');if(laboratory)laboratory.hidden=true;
+    for(const el of menu.querySelectorAll('.menu-scenery,.menu-destination'))el.inert=false;
+    await showMenuPage();
+    await motion(cover,[{opacity:1},{opacity:0}],{duration:620});
+  }catch(error){reportAssetError(error);}
+  finally{for(const layer of [wipe,bubbles]){layer.hidden=true;layer.getAnimations().forEach(a=>a.cancel());}enteringStreet=false;}
+});
+
 function reportAssetError(error) {
   console.error('PIITOPIA assets could not load:', error);
 }
@@ -481,11 +558,13 @@ continueButtons.forEach(button => {
 });
 window.addEventListener('popstate', () => {
   const base = location.hash === '#pii-phone' ? history.state?.phoneOrigin || menuHash : location.hash;
-  if ((stage.dataset.state === 'menu' && base === menuHash) || (stage.dataset.state === 'street' && base === streetHash)) {
+  if ((stage.dataset.state === 'menu' && base === menuHash) || (stage.dataset.state === 'street' && base === streetHash) || (stage.dataset.state==='laboratory' && base===laboratoryHash)) {
     import('./phone.js').then(({ syncPhone }) => syncPhone()).catch(reportAssetError);
   } else window.location.reload();
 });
-if (location.hash === streetHash || (location.hash === '#pii-phone' && history.state?.phoneOrigin === streetHash)) {
+if(location.hash===laboratoryHash || (location.hash==='#pii-phone'&&history.state?.phoneOrigin===laboratoryHash)){
+  showLaboratoryPage().catch(reportAssetError);
+} else if (location.hash === streetHash || (location.hash === '#pii-phone' && history.state?.phoneOrigin === streetHash)) {
   showStreetPage().catch(reportAssetError);
 } else if ([menuHash, '#pii-phone'].includes(location.hash)) {
   showMenuPage().catch(reportAssetError);

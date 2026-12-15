@@ -22,6 +22,7 @@
             keyTimes="0;0.35;0.68;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"/>
         </feDisplacementMap>
       </filter>
+      <filter id="category-regular" x="-2%" y="-5%" width="104%" height="110%"><feMorphology in="SourceGraphic" operator="erode" radius=".16"/></filter>
       <filter id="sketch-wiggle" x="-9%" y="-12%" width="118%" height="124%" color-interpolation-filters="sRGB">
         <feTurbulence type="fractalNoise" baseFrequency=".024" numOctaves="2" seed="5" result="grain"/>
         <feDisplacementMap in="SourceGraphic" in2="grain" scale="3" xChannelSelector="R" yChannelSelector="G"/>
@@ -244,6 +245,7 @@
             <img class="phone-lace" data-src="./assets/customize/lace-2.png" alt="">
             <img class="phone-art" data-src="./assets/menu/phone.webp" alt="" draggable="false">
           </button>
+          <button type="button" class="street-return" aria-label="버스를 타고 3D 지구로 돌아가기"><img src="./assets/street/return-bus.png" alt="" draggable="false"></button>
           <aside class="menu-destination" aria-labelledby="destination-title" aria-hidden="true" inert>
             <div class="destination-surface">
               <img class="destination-scene" alt="" draggable="false">

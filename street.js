@@ -1,3 +1,4 @@
+import {openNpcDialog,warmNpcDialog} from './npc-dialog.js';
 import { clonePii } from './avatar.js';
 import { createStreetArt, loadStreetArt, streetWidth, streetHeight } from './street-shops.js';
 
@@ -8,7 +9,14 @@ export async function showStreet(menu,character) {
   const walker=page.querySelector('.street-walker'), step=walker.firstElementChild;
   const [avatar,art]=await Promise.all([clonePii(character),loadStreetArt()]);
   step.replaceChildren(avatar);
-  const paint=createStreetArt(canvas,page.querySelector('.street-foreground'),art);
+  warmNpcDialog();
+  page.querySelector('.npc-targets')?.remove();
+  const targets=document.createElement('div');targets.className='npc-targets';
+  const buttons=['pink','blue','lime'].map((name,i)=>{const b=document.createElement('button');b.className='npc-target';b.setAttribute('aria-label',['BiBi와 대화','KAZUMA와 대화','PANPAN과 대화'][i]);b.onclick=()=>openNpcDialog(name,b,menu);targets.append(b);return b;});
+  page.append(targets);
+  const paint=createStreetArt(canvas,page.querySelector('.street-foreground'),art,(i,x,y,w,h)=>{
+    buttons[i].style.cssText=`left:${x*5}px;top:${y*5}px;width:${w*5}px;height:${h*5}px`;
+  });
   const centers=[-24,0,24];
   let x=centers[0],z=2.4,camX=x,direction=1;
   let destination=null;

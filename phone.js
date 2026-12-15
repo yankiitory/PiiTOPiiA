@@ -1,4 +1,5 @@
 import { connectPhoneVideo } from './phone-video.js';
+import {openTownMap,closeTownMap,exitTownMap} from './townmap.js';
 
 const menu = document.querySelector('.menu-page');
 const page = document.querySelector('.phone-page');
@@ -81,9 +82,12 @@ export function syncPhone() {
   if (requested === opened) return;
   opened = requested;
   trigger.setAttribute('aria-expanded', String(opened));
-  page.hidden = !opened;
+  const town=opened && history.state?.phoneOrigin==='#pii-street';
+  page.hidden = !opened || town;
+  closeTownMap();
   menu.inert = opened;
   if (opened) {
+    if(town){openTownMap(returnToWorld);return;}
     if (!page.querySelector('.phone-tray')) prepare();
     playCharacter();
     close.focus({ preventScroll: true });
@@ -107,7 +111,7 @@ trigger.addEventListener('click', async () => {
   ], { duration: reduced.matches ? 85 : 260, easing: 'ease-out' });
   await press.finished;
   press = null;
-  if (!['#pii-menu', '#pii-street'].includes(location.hash)) return;
+  if (!['#pii-menu', '#pii-street', '#pii-laboratory'].includes(location.hash)) return;
   history.pushState({ ...history.state, phoneFromMenu: true, phoneOrigin: location.hash }, '', '#pii-phone');
   syncPhone();
 });
@@ -115,7 +119,8 @@ trigger.addEventListener('click', async () => {
 async function returnToWorld() {
   if (!opened || closing) return;
   closing = true;
-  if (!reduced.matches) {
+  if(history.state?.phoneOrigin==='#pii-street')await exitTownMap();
+  if (!reduced.matches && history.state?.phoneOrigin!=='#pii-street') {
     close.animate([
       { scale: 1 },
       { scale: .76, rotate: '-7deg', offset: .4 },
@@ -133,10 +138,21 @@ async function returnToWorld() {
   if (!opened) return;
   if (history.state?.phoneFromMenu) history.back();
   else {
-    history.replaceState(history.state, '', '#pii-menu');
+    history.replaceState(history.state, '', history.state?.phoneOrigin || '#pii-menu');
     syncPhone();
   }
 }
+page.querySelector('.phone-first').addEventListener('click',async()=>{
+  if(!opened || closing)return;
+  closing=true;
+  const first=page.querySelector('.phone-first');
+  first.animate([{filter:'brightness(1)'},{filter:'brightness(1.7) drop-shadow(0 0 24px #fff)'}],{duration:450,fill:'forwards'});
+  const glow=document.createElement('div');glow.className='first-screen-glow';document.querySelector('.stage').append(glow);
+  await glow.animate([{opacity:0},{opacity:1}],{duration:reduced.matches?100:650,easing:'ease-in-out',fill:'forwards'}).finished;
+  sessionStorage.setItem('pii-first-glow','1');
+  stopCharacter();
+  window.location.assign(window.location.pathname+window.location.search);
+});
 close.addEventListener('click', returnToWorld);
 page.addEventListener('keydown', event => {
   if (event.key === 'Escape') returnToWorld();

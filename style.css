@@ -888,7 +888,7 @@ html:has(.card-pencil-indicator:not([hidden])) .hand-cursor { visibility: hidden
   .menu-page * { animation: none !important; }
 }
 
-.menu-world { filter: drop-shadow(4px 0 #62f8bd) drop-shadow(-4px 0 #62f8bd) drop-shadow(0 4px #62f8bd) drop-shadow(0 -4px #62f8bd) drop-shadow(0 5px 12px #78c9ffb8); }
+.menu-world { filter: drop-shadow(0 5px 12px #78c9ffb8); }
 
 
 .stage[data-state="leaving-id"] { background: white; }
@@ -1178,7 +1178,7 @@ html.has-hand-cursor .menu-world[data-target] { cursor: none; }
 .street-panorama { display:block; width:100%; height:100%; image-rendering:pixelated; }
 .street-foreground { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; image-rendering:pixelated; }
 .street-walker { position:absolute; top:0; left:0; pointer-events:none; }
-.street-step { position:absolute; width:196px; height:153px; left:-98px; bottom:0; transform-origin:50% 97%; }
+.street-step { position:absolute; width:216px; height:169px; left:-108px; bottom:0; transform-origin:50% 97%; }
 .street-step .card-pii { left:0; top:0; width:100%; }
 .street-walker::before { content:''; position:absolute; width:136px; height:19px; left:-68px; top:-13px;
   background:#78699c50; border-radius:50%; filter:blur(3px); }
@@ -1193,3 +1193,130 @@ html.has-hand-cursor .menu-world[data-target] { cursor: none; }
 @media (prefers-reduced-motion:reduce) { .street-walker.walking .street-step, .street-cloud-wipe i { animation:none; } }
 
 .menu-page:has(.street-cloud-wipe:not([hidden])) :is(.menu-phone,.menu-move) { z-index:13; pointer-events:none; }
+
+/* Street phone: original paper map, layered over the shared street sky. */
+.townmap-page { z-index:19; overflow:hidden; isolation:isolate; perspective:1800px; }
+.townmap-sky { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; }
+.townmap-banner { position:absolute; inset:100px -80px 170px; background:#ffffbe; clip-path:polygon(0 17%,100% 0,100% 82%,0 100%); animation:town-banner-in .55s cubic-bezier(.15,.8,.2,1) both; }
+.townmap-person { position:absolute; width:380px; height:750px; animation:town-person-in .6s .17s both; }
+.townmap-person-left { left:110px; top:170px; rotate:-12deg; }
+.townmap-person-right { right:40px; top:-10px; rotate:14deg; }
+.townmap-person span { position:absolute; display:block; background:#aaffdf; mask:var(--part) center/contain no-repeat; }
+.townmap-head { top:0; left:0; width:100%; height:330px; animation:town-face-bob 3.6s ease-in-out infinite alternate; }
+.townmap-body { top:275px; left:55px; width:270px; height:410px; }
+.townmap-person-right .townmap-head { height:310px; animation-delay:-1.8s; }
+.townmap-person-right .townmap-body { top:260px; left:110px; width:190px; height:440px; }
+.townmap-paper-enter { position:absolute; left:330px; top:40px; width:1240px; height:924px; perspective:1700px; animation:town-paper-in .75s cubic-bezier(.17,.85,.2,1) both; }
+.townmap-paper { position:absolute; inset:0; transform-style:preserve-3d; filter:drop-shadow(0 9px 8px #4c325c65); animation:town-paper-sway 5.8s 1s ease-in-out infinite alternate; }
+.townmap-fold { position:absolute; top:0; height:100%; width:33.34%; background:url('./assets/street/townmap/map.png') no-repeat; background-size:1240px 924px; backface-visibility:hidden; }
+.fold-left { left:0; background-position:left; transform-origin:right center; animation:town-fold-left .8s .1s both; }
+.fold-middle { left:33.333%; background-position:center; }
+.fold-right { left:66.666%; background-position:right; transform-origin:left center; animation:town-fold-right .85s .16s both; }
+.townmap-title { position:absolute; left:0; bottom:0; width:520px; z-index:3; filter:drop-shadow(0 4px 2px #79618170); animation:town-title-in .55s .48s cubic-bezier(.15,.8,.2,1) both; }
+.townmap-footer { position:absolute; left:0; right:0; bottom:0; height:44px; background:#aaffdf; animation:town-title-in .5s .6s both; }
+.townmap-footer img { position:absolute; right:12px; bottom:0; width:190px; }
+.townmap-close { z-index:5; }
+@keyframes town-banner-in { from {translate:-110% 0;opacity:0} to {translate:0;opacity:1} }
+@keyframes town-person-in { from {translate:120px 30px;opacity:0} to {translate:0;opacity:1} }
+@keyframes town-paper-in { from {transform:translate3d(-180px,80px,-650px) rotateX(38deg) rotateZ(-12deg);opacity:0} to {transform:translate3d(0,0,0);opacity:1} }
+@keyframes town-fold-left { from {transform:rotateY(105deg);filter:brightness(.55)} to {transform:rotateY(0);filter:brightness(1)} }
+@keyframes town-fold-right { from {transform:rotateY(-110deg);filter:brightness(.6)} to {transform:rotateY(0);filter:brightness(1)} }
+@keyframes town-title-in { from {translate:-150px 40px;opacity:0;rotate:-8deg} to {translate:0;opacity:1;rotate:0deg} }
+@keyframes town-paper-sway { from {transform:rotateZ(-.6deg) rotateY(-1.3deg) translateY(-5px)} to {transform:rotateZ(.7deg) rotateY(1.3deg) translateY(5px)} }
+@keyframes town-face-bob { from {translate:0 -7px;rotate:-1deg} to {translate:0 8px;rotate:1deg} }
+@media(prefers-reduced-motion:reduce){.townmap-page * {animation:none!important} }
+.townmap-title { width:750px; bottom:-90px; }
+.townmap-footer { overflow:hidden; }
+.townmap-footer img { width:1621px; right:-120px; top:0; bottom:auto; }
+.townmap-title { width:850px; height:150px; object-fit:none; object-position:left top; left:0; bottom:0; }
+.townmap-paper { animation:town-paper-sway 3.8s 1s ease-in-out infinite alternate; }
+@keyframes town-paper-sway { from {transform:rotateZ(-1.6deg) rotateY(-3deg) rotateX(1deg) translateY(-12px)} to {transform:rotateZ(1.6deg) rotateY(3deg) rotateX(-1deg) translateY(12px)} }
+.townmap-title { width:540px; height:205px; background:url('./assets/street/townmap/title.png') -210px -55px no-repeat; bottom:0; }
+.street-return { display:none; position:absolute; top:27px; right:27px; width:165px; height:165px; padding:0; border:0; background:none; }
+.menu-page[data-street] .street-return { display:block; }
+.street-return img { width:100%; height:100%; object-fit:contain; animation:phone-ring 4.5s ease-in-out infinite; }
+.menu-page:has(.street-cloud-wipe:not([hidden])) .street-return { pointer-events:none; }
+.townmap-page { will-change:opacity,translate; }
+.townmap-paper-enter { will-change:transform,opacity; }
+/* Enlarge the supplied bus artwork, including its lace, to balance the phone. */
+.street-return { width:210px; height:210px; top:10px; right:10px; }
+@font-face {font-family:Mona8x12;src:url('./assets/dialog/Mona8x12.ttf') format('truetype');font-display:swap;}
+.npc-target {position:absolute;padding:0;border:0;background:transparent;border-radius:40%;}
+.npc-target:focus-visible {outline:3px dashed #b489ce;outline-offset:5px;}
+.npc-targets {position:absolute;inset:0;pointer-events:none;}
+.npc-targets button {pointer-events:auto;}
+.npc-talking .menu-page * {animation-play-state:paused!important;}
+.npc-dialog {z-index:25;font-family:Mona8x12,monospace;outline:none;}
+.npc-dim {position:absolute;inset:0;background:#241e365c;animation:npc-fade .25s both;}
+.npc-portrait {position:absolute;left:-270px;top:35px;width:1200px;height:1200px;pointer-events:none;animation:npc-cut-in .48s cubic-bezier(.15,.9,.2,1) both;}
+.npc-portrait video {display:none;}
+.npc-portrait canvas {width:100%;height:100%;transform:scaleX(-1);filter:drop-shadow(1px 0 #514658) drop-shadow(-1px 0 #514658) drop-shadow(0 1px #514658) drop-shadow(0 -1px #514658);}
+.npc-box {position:absolute;left:535px;top:775px;width:1350px;height:266px;background:url('./assets/dialog/box.png') center/100% 100% no-repeat;filter:drop-shadow(2px 0 var(--npc-color)) drop-shadow(-2px 0 var(--npc-color)) drop-shadow(0 2px var(--npc-color)) drop-shadow(0 -2px var(--npc-color));animation:npc-box-in .38s .08s cubic-bezier(.15,.85,.2,1) both;}
+.npc-name {position:absolute;left:300px;top:-12px;width:255px;height:64px;color:#302938;text-align:center;padding-top:9px;font-size:38px;background:var(--npc-color);mask:url('./assets/dialog/name.png') center/100% 100% no-repeat;}
+.npc-line {position:absolute;left:245px;right:80px;top:78px;margin:0;color:var(--npc-color);font-size:32px;line-height:1.5;white-space:pre-line;}
+.npc-next {position:absolute;right:70px;bottom:38px;color:var(--npc-color);font-size:24px;animation:npc-fade .7s infinite alternate;}
+.npc-choices {position:absolute;right:70px;bottom:0;display:flex;gap:12px;}
+.npc-choices button {position:relative;min-width:230px;height:60px;padding:8px 25px;border:0;background:var(--npc-color);color:#302938;font:32px Mona8x12,monospace;mask:url('./assets/dialog/name.png') center/100% 100% no-repeat;}
+.npc-choices button:hover,.npc-choices button:focus-visible {background:#fff;transform:translateY(-5px);}
+@keyframes npc-cut-in {from{opacity:0;translate:-200px 25px;rotate:-8deg}to{opacity:1;translate:0;rotate:0deg}}
+@keyframes npc-box-in {from{opacity:0;translate:160px 55px;scale:.8 .6}to{opacity:1;translate:0;scale:1}}
+@keyframes npc-fade {from{opacity:.3}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.npc-dialog *{animation:none!important}}
+.npc-name { top:32px; }
+.npc-line { top:110px; bottom:65px; display:grid; place-items:center; text-align:center; }
+.npc-line-layout,.npc-line-ink { grid-area:1/1; width:100%; }
+.npc-line-layout { visibility:hidden; }
+.npc-line-ink { align-self:start; }
+.npc-choices { right:65px; bottom:40px; gap:0; align-items:flex-end; }
+.npc-choices button { background:#fff; min-width:220px; }
+.npc-choices button::before { content:'';position:absolute;inset:3px;background:#fff;z-index:-1; }
+.npc-choices button:first-child { rotate:3deg; }
+.npc-choices button+button { margin-left:-28px;translate:0 -24px;rotate:-3deg; }
+.npc-choices { filter:drop-shadow(2px 0 var(--npc-color)) drop-shadow(-2px 0 var(--npc-color)) drop-shadow(0 2px var(--npc-color)) drop-shadow(0 -2px var(--npc-color)); }
+.npc-choices button:hover,.npc-choices button:focus-visible { background:var(--npc-color); }
+/* Keep the decoder active in browsers that suspend display:none videos. */
+.npc-portrait video { display:block;position:absolute;width:1px;height:1px;opacity:.001;pointer-events:none; }
+.npc-portrait .npc-animation { display:block;width:100%;height:100%;object-fit:contain;transform:scaleX(-1);filter:drop-shadow(1px 0 #514658) drop-shadow(-1px 0 #514658) drop-shadow(0 1px #514658) drop-shadow(0 -1px #514658); }
+/* Keep the static panel's outline out of the typewriter repaint path. */
+.npc-box { background:none;filter:none;isolation:isolate;will-change:transform,opacity; }
+.npc-box::before { content:'';position:absolute;inset:0;z-index:-1;background:url('./assets/dialog/box.png') center/100% 100% no-repeat;filter:drop-shadow(2px 0 var(--npc-color)) drop-shadow(-2px 0 var(--npc-color)) drop-shadow(0 2px var(--npc-color)) drop-shadow(0 -2px var(--npc-color)); }
+.npc-name { filter:drop-shadow(2px 0 var(--npc-color)) drop-shadow(-2px 0 var(--npc-color)) drop-shadow(0 2px var(--npc-color)) drop-shadow(0 -2px var(--npc-color)); }
+.npc-portrait { will-change:transform,opacity; }
+.npc-portrait .npc-animation { backface-visibility:hidden; }
+/* A single fixed laboratory room shares the map's phone and return controls. */
+.menu-page[data-laboratory] {animation:none;}
+.menu-page[data-laboratory] :is(.menu-scenery,.menu-news,.menu-question,.menu-destination,.menu-move) {display:none;}
+.menu-page[data-laboratory] .street-return {display:block;}
+.laboratory-view {position:absolute;inset:0;overflow:hidden;outline:none;background:#cee8eb;touch-action:none;}
+.laboratory-canvas {position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;}
+.lab-walker {position:absolute;top:0;left:0;pointer-events:none;}
+.lab-walker::before {content:'';position:absolute;left:-66px;top:-12px;width:132px;height:18px;background:#4e64734d;border-radius:50%;filter:blur(3px);}
+.lab-walker.walking .street-step {animation:street-walk .39s ease-in-out infinite alternate;}
+.lab-title {position:absolute;left:755px;top:79px;font:20px Mona8x12,monospace;letter-spacing:3px;color:#63788a;pointer-events:none;}
+.lab-title small {display:block;text-align:center;font-size:12px;letter-spacing:4px;margin-top:4px;}
+.laboratory-wipe {position:absolute;inset:0;z-index:15;overflow:hidden;pointer-events:auto;}
+.laboratory-wipe i {position:absolute;width:var(--bubble-size);height:var(--bubble-size);background:#ecffff;box-shadow:inset 0 0 0 12px #9ddde3;
+ clip-path:polygon(25% 0,75% 0,75% 8%,88% 8%,88% 20%,100% 20%,100% 80%,88% 80%,88% 92%,75% 92%,75% 100%,25% 100%,25% 92%,12% 92%,12% 80%,0 80%,0 20%,12% 20%,12% 8%,25% 8%);
+ animation:lab-bubble-in .7s var(--delay) cubic-bezier(.16,.75,.25,1) both;}
+.laboratory-wipe i::before {content:'';position:absolute;inset:15px;background:#bcefe9;clip-path:inherit;}
+.laboratory-wipe i::after {content:'';position:absolute;left:22%;top:16%;width:20%;height:5%;background:#fff;box-shadow:-15px 18px 0 -2px #fff;}
+@keyframes lab-bubble-in {from{scale:.02;translate:0 170px;opacity:0}to{scale:1.8;translate:0;opacity:1}}
+@media(prefers-reduced-motion:reduce){.laboratory-wipe i,.lab-walker .street-step{animation:none!important}}
+.lab-title {left:1435px;top:718px;font-size:14px;letter-spacing:2px;}
+.lab-title small {font-size:10px;letter-spacing:2px;}
+.lab-title {left:280px;top:195px;}
+.laboratory-wipe i {background:var(--bubble-art) center/100% 100% no-repeat;box-shadow:none;clip-path:none;image-rendering:pixelated;}
+.laboratory-wipe i::before,.laboratory-wipe i::after {display:none;}
+@keyframes lab-bubble-in {from{scale:.08;translate:0 180px;opacity:0}to{scale:3.6;translate:0 -30px;opacity:1}}
+.laboratory-wipe {filter:drop-shadow(0 0 13px #ffffff) drop-shadow(0 0 25px #f3f1ff);}
+.laboratory-wipe i {animation:lab-bubble-in .8s var(--delay) cubic-bezier(.16,.75,.25,1) both;}
+@keyframes lab-bubble-in {0%{scale:.08;translate:0 190px;opacity:0}35%{opacity:.85}100%{scale:1.9;translate:var(--drift,0px) var(--rise,-70px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.laboratory-wipe i{animation:none!important}}
+
+/* Updated category copy is live text rather than the original text-image mask. */
+.menu-destination:is([data-site="land"],[data-site="club"],[data-site="laboratory"]) .destination-copy {
+ mask:none;background:none;color:var(--destination-color);height:auto;min-height:71px;
+ font:25px/1.55 Mona8x12,monospace;white-space:pre-line;text-align:center;word-break:keep-all;
+}
+.first-screen-glow {position:absolute;inset:0;z-index:90;background:#fbffff;pointer-events:auto;}
+.menu-destination:is([data-site="land"],[data-site="club"],[data-site="laboratory"]) .destination-copy {font-weight:400;font-synthesis:none;-webkit-font-smoothing:antialiased;filter:url('#category-regular');}

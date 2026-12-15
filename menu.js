@@ -27,6 +27,7 @@ function populateClouds() {
 }
 
 export async function revealMenu() {
+  if(page.querySelector('.world-ready')){page.hidden=false;page.querySelector('.menu-world').dispatchEvent(new Event('world-resume'));return;}
   populateClouds();
   for (const image of page.querySelectorAll('[data-src]')) image.src = image.dataset.src;
   page.hidden = false;

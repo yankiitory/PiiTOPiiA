@@ -9,15 +9,15 @@ const locations = {
   },
   club: {
     title: 'Pii-C.L.U.B',
-    copy: '누구보다 음악에 진심인 Pii들이 모여있는 곳! 같이 춤을 추고 친구가 되자!',
+    copy: 'Piitopia 에서는 매일매일이 파티!\n내일 출근은 걱정 말고 일단 춤 춰!',
   },
   land: {
     title: 'Pii-LAND',
-    copy: '마치 꿈을 꾸는 것 같은 공간. 스트레스를 날려보자!',
+    copy: '마치 꿈을 꾸는 것 같은 공간.\n하루종일 놀 준비 됐어?',
   },
   laboratory: {
     title: 'Pii-laboratory',
-    copy: 'piitopia 속 제일 가는 박사들의 실험 공간. 근데, 왜인지 무서운 기분이 든다...',
+    copy: '이 곳에서 지구와 piitopia 를 연결시키는 것 같다.\n현실로 돌아가는 게 좋을까?',
   },
 };
 
@@ -76,8 +76,8 @@ export function destinationPanel(page, motion) {
       image.src = art + site + '-scene.webp';
       friends.hidden = site === 'house';
       clothes.hidden = site !== 'house';
-      button.hidden = site !== 'street';
-      lock.hidden = site === 'street';
+      button.hidden = !['street','laboratory'].includes(site);
+      lock.hidden = ['street','laboratory'].includes(site);
       element.dataset.site = site;
       element.classList.add('is-open');
       element.inert = false;
