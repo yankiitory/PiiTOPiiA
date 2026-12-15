@@ -1345,7 +1345,8 @@ html.has-hand-cursor .menu-world[data-target] { cursor: none; }
 @keyframes bgm-note-float {from{translate:0 3px;rotate:-10deg;opacity:.55}to{translate:-4px -7px;rotate:9deg;opacity:1}}
 @media(prefers-reduced-motion:reduce){.bgm-disc,.bgm-note{animation:none!important}.bgm-toggle{transition:none}}
 /* Music keeps playing before the map; its CD control appears from the globe onward. */
-.stage:not(:is([data-state="menu"],[data-state="street"],[data-state="laboratory"])) .bgm-toggle,
+.stage:not([data-state="menu"]) .bgm-toggle,
+.stage:has(.menu-page[inert],.phone-page:not([hidden]),.townmap-page:not([hidden]),.npc-dialog) .bgm-toggle,
 .stage[data-state="menu"]:has(.menu-page:not([inert]) .menu-destination.is-open) .bgm-toggle,
 .stage:has(.doors:not([hidden]),.street-cloud-wipe:not([hidden]),.laboratory-wipe:not([hidden]),.first-screen-glow) .bgm-toggle,
 .stage.npc-talking .bgm-toggle,
