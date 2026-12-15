@@ -1,0 +1,1 @@
+async function c(r){let e=r.cloneNode(!0);e.classList.replace("custom-pii","card-pii"),e.querySelector(".hair-sparkles")?.remove();let l=[...r.querySelectorAll("canvas")];return e.querySelectorAll("canvas").forEach((o,a)=>{o.getContext("2d").drawImage(l[a],0,0)}),await Promise.all([...e.querySelectorAll("img")].map(o=>o.decode())),e}export{c as a};
