@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#d7ffff" />
+    <meta name="description" content="PIITOPIA에서 도착한 초대장." />
+    <title>PIITOPIA</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="preload" href="./assets/envelope-closed.png" as="image" />
+    <link rel="preload" href="./assets/sticker.png" as="image" />
+    <link rel="preload" href="./assets/color/table-stars.png" as="image" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <svg class="material-filters" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
+      <filter id="clay-wiggle" x="-8%" y="-12%" width="116%" height="124%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".008 .013" numOctaves="2" seed="8" result="grain"/>
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="15" xChannelSelector="R" yChannelSelector="G">
+          <animate attributeName="scale" values="12;23;16;12" dur="5.6s" calcMode="spline"
+            keyTimes="0;0.35;0.68;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"/>
+        </feDisplacementMap>
+      </filter>
+      <filter id="category-regular" x="-2%" y="-5%" width="104%" height="110%"><feMorphology in="SourceGraphic" operator="erode" radius=".16"/></filter>
+      <filter id="sketch-wiggle" x="-9%" y="-12%" width="118%" height="124%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".024" numOctaves="2" seed="5" result="grain"/>
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </svg>
+    <main class="viewport" aria-label="PIITOPIA">
+      <div class="stage" data-state="loading">
+        <div class="dots" aria-hidden="true"></div>
+        <div class="scene">
+          <div class="envelope-position">
+            <div class="envelope-art">
+              <img class="envelope-back" src="./assets/envelope-back.png" alt="" draggable="false" />
+              <div class="paper-slot">
+                <div class="paper-position">
+                  <div class="paper-flex">
+                    <img class="letter" src="./assets/letter.png" alt="PIITOPIA에서 온 편지" draggable="false" />
+                  </div>
+                </div>
+              </div>
+              <img class="envelope-front" src="./assets/envelope-front.png" alt="" draggable="false" />
+              <div class="closed-envelope">
+                <img class="envelope-closed" src="./assets/envelope-closed.png" alt="" draggable="false" />
+                <img class="sticker" src="./assets/sticker.png" alt="" draggable="false" />
+              </div>
+            </div>
+          </div>
+          <button class="envelope-hit" aria-label="스티커를 떼고 봉투 열기" disabled></button>
+          <button class="letter-hit" aria-label="편지 꺼내서 크게 읽기" disabled></button>
+          <button class="continue-hit continue-envelope" aria-label="봉투에서 Pii 컬러 선택으로 이동" disabled></button>
+          <button class="continue-hit continue-letter" aria-label="편지에서 Pii 컬러 선택으로 이동" disabled></button>
+        </div>
+        <section class="scene color-page" aria-label="Pii 컬러 선택" hidden>
+          <img class="color-background" src="./assets/color/background.png" alt="" draggable="false">
+          <div class="table-pattern" aria-hidden="true">
+            <img src="./assets/color/table.png" alt="" draggable="false">
+            <div class="table-stars"></div>
+          </div>
+          <img class="pii-plate" src="./assets/color/plate.png" alt="" draggable="false">
+          <div class="clay-character" aria-label="색을 고르는 점토" role="img">
+            <div class="clay-hop">
+              <div class="clay-motion">
+                <img src="./assets/materials/clay.webp" alt="" draggable="false">
+              </div>
+            </div>
+          </div>
+          <div class="color-prompt" aria-live="polite">
+            <img class="favorite-question" src="./assets/color/question.png" alt="좋아하는 컬러가 뭐야?" draggable="false">
+            <img class="confirm-question" src="./assets/color/confirm-question.png" alt="이 색으로 할까?" draggable="false" hidden>
+          </div>
+          <div class="color-options" role="group" aria-label="Pii 컬러">
+            <button class="color-star star-yellow" data-color="yellow" aria-label="노란색" aria-pressed="false" disabled><img src="./assets/color/yellow.png" alt="" draggable="false"></button>
+            <button class="color-star star-green" data-color="green" aria-label="초록색" aria-pressed="false" disabled><img src="./assets/color/green.png" alt="" draggable="false"></button>
+            <button class="color-star star-blue" data-color="blue" aria-label="하늘색" aria-pressed="false" disabled><img src="./assets/color/blue.png" alt="" draggable="false"></button>
+            <button class="color-star star-pink" data-color="pink" aria-label="분홍색" aria-pressed="false" disabled><img src="./assets/color/pink.png" alt="" draggable="false"></button>
+          </div>
+          <button class="color-decision" type="button" aria-label="결정" hidden>
+            <img src="./assets/color/decision.png" alt="" draggable="false">
+          </button>
+          <div class="color-sparkles" aria-hidden="true"></div>
+        </section>
+        <section class="scene customize-page" aria-label="Pii 커스터마이징" hidden>
+          <div class="dots customize-dots" aria-hidden="true"></div>
+          <img class="custom-lace" data-src="./assets/customize/lace-2.png" alt="" draggable="false">
+          <div class="custom-plate"><img data-src="./assets/customize/bowl-2.png" alt="" draggable="false"></div>
+          <div class="pii-character custom-pii" aria-label="선택한 색의 Pii" role="img">
+            <div class="pii-legs"><img src="./assets/color/legs.png" alt="" draggable="false"></div>
+            <div class="pii-face"><img src="./assets/color/face.png" alt="" draggable="false"></div>
+          </div>
+          <img class="custom-spoon" data-src="./assets/customize/spoon.png" alt="" draggable="false">
+          <img class="custom-fork" data-src="./assets/customize/fork.png" alt="" draggable="false">
+          <button class="custom-bubble preview-eyes" type="button" data-category="eye" aria-label="눈 꾸미기" aria-controls="pii-editor" inert>
+            <span class="bubble-float">
+              <img class="bubble-frame" data-src="./assets/customize/bubble-eyes.png" alt="" draggable="false">
+              <span class="bubble-items">
+                <img class="bubble-item" data-src="./assets/customize/icon-eyes.png" alt="" draggable="false">
+              </span>
+            </span>
+          </button>
+          <button class="custom-bubble preview-hair" type="button" data-category="hair" aria-label="머리 꾸미기" aria-controls="pii-editor" inert>
+            <span class="bubble-float">
+              <img class="bubble-frame" data-src="./assets/customize/bubble-hair.png" alt="" draggable="false">
+              <span class="bubble-items">
+                <img class="bubble-item" data-src="./assets/customize/icon-hair.png" alt="" draggable="false">
+              </span>
+            </span>
+          </button>
+          <button class="custom-bubble preview-bottom" type="button" data-category="cloth" aria-label="하의 꾸미기" aria-controls="pii-editor" inert>
+            <span class="bubble-float">
+              <img class="bubble-frame" data-src="./assets/customize/bubble-bottom.png" alt="" draggable="false">
+              <span class="bubble-items">
+                <img class="bubble-item" data-src="./assets/customize/icon-bottom.png" alt="" draggable="false">
+              </span>
+            </span>
+          </button>
+          <button class="custom-bubble preview-accessory" type="button" data-category="acc" aria-label="악세서리 꾸미기" aria-controls="pii-editor" inert>
+            <span class="bubble-float">
+              <img class="bubble-frame" data-src="./assets/customize/bubble-accessory.png" alt="" draggable="false">
+              <span class="bubble-items">
+                <img class="bubble-item" data-src="./assets/customize/icon-accessory.png" alt="" draggable="false">
+              </span>
+            </span>
+          </button>
+          <button class="customize-complete" type="button" aria-label="커스터마이징 완료" hidden>
+            <span class="complete-bloom"><img data-src="./assets/customize/complete.png" alt="" draggable="false"></span>
+          </button>
+          <div class="hair-palette" inert>
+            <img class="palette-frame" data-src="./assets/editor/palette.png" alt="" draggable="false">
+            <div class="palette-actions" role="group" aria-label="헤어 컬러">
+              <button type="button" aria-label="연두색 헤어" aria-pressed="false"><span aria-hidden="true"></span></button>
+              <button type="button" aria-label="하늘색 헤어" aria-pressed="false"><span aria-hidden="true"></span></button>
+              <button type="button" aria-label="분홍색 헤어" aria-pressed="false"><span aria-hidden="true"></span></button>
+              <button type="button" aria-label="노란색 헤어" aria-pressed="false"><span aria-hidden="true"></span></button>
+              <button type="button" aria-label="연보라색 헤어" aria-pressed="false"><span aria-hidden="true"></span></button>
+            </div>
+          </div>
+          <section class="custom-editor" id="pii-editor" aria-label="Pii 편집창" hidden inert>
+            <div class="editor-tabs" role="group" aria-label="꾸미기 카테고리">
+              <button type="button" data-category="eye" aria-label="눈" aria-pressed="false"></button>
+              <button type="button" data-category="hair" aria-label="머리" aria-pressed="false"></button>
+              <button type="button" data-category="cloth" aria-label="하의" aria-pressed="false"></button>
+              <button type="button" data-category="acc" aria-label="악세서리" aria-pressed="false"></button>
+            </div>
+            <img class="editor-frame" data-src="./assets/editor/panel.png" alt="" draggable="false">
+            <div class="editor-title" aria-live="polite">
+              <img data-title="eye" data-src="./assets/editor/title-eye.png" alt="eye" draggable="false" hidden>
+              <img data-title="hair" data-src="./assets/editor/title-hair.png" alt="hair" draggable="false" hidden>
+              <img data-title="cloth" data-src="./assets/editor/title-cloth.png" alt="cloth" draggable="false" hidden>
+              <img data-title="acc" data-src="./assets/editor/title-acc.png" alt="acc" draggable="false" hidden>
+            </div>
+            <button class="editor-close" type="button" aria-label="편집창 닫기">
+              <img data-src="./assets/editor/close.png" alt="" draggable="false">
+            </button>
+            <div class="editor-scroll" id="editor-scroll" tabindex="0" aria-label="파츠 목록">
+              <div class="editor-boxes"></div>
+            </div>
+            <div class="editor-track">
+              <img data-src="./assets/editor/track.png" alt="" draggable="false">
+              <button class="editor-thumb" type="button" role="slider" aria-label="파츠 목록 스크롤"
+                aria-orientation="vertical" aria-controls="editor-scroll" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <img data-src="./assets/editor/thumb.png" alt="" draggable="false">
+              </button>
+            </div>
+          </section>
+        </section>
+        <section class="scene id-page" aria-label="Pii ID 카드" hidden>
+          <div class="dots customize-dots" aria-hidden="true"></div>
+          <img class="id-npc" data-src="./assets/card/npc.webp" data-still="./assets/card/npc-still.webp" alt="" draggable="false">
+          <div class="id-guide">
+            <img class="id-guide-icon" data-src="./assets/card/guide-portrait.png" alt="" draggable="false">
+            <img class="id-guide-bubble" data-src="./assets/card/guide-bubble.png" alt="" draggable="false">
+            <img class="id-guide-text" data-src="./assets/card/guide-text.png" alt="멋진 pii가 완성되었네! 입주에 필요한 ID CARD를 자유롭게 작성해봐 ♫" draggable="false">
+          </div>
+          <div class="id-rotate-hints" aria-hidden="true">
+            <img class="id-rotate-left" data-src="./assets/card/rotate.png" alt="" draggable="false">
+            <img class="id-rotate-right" data-src="./assets/card/rotate.png" alt="" draggable="false">
+          </div>
+          <div class="id-card-space" tabindex="0" aria-label="ID 카드. 드래그하거나 방향키로 앞뒤 보기">
+            <div class="id-card-entry">
+              <div class="id-card-object">
+                <div class="id-card-core" aria-hidden="true"></div>
+                <div class="id-card-side id-card-front">
+                  <img class="id-card-art" data-src="./assets/card/front.png" alt="" draggable="false">
+                  <div class="id-portrait character-ready"></div>
+                  <canvas class="id-ink" width="1299" height="792" aria-hidden="true"></canvas>
+                  <div class="id-fields">
+                    <input class="id-field id-name" type="text" aria-label="이름" maxlength="28" autocomplete="off" readonly tabindex="-1">
+                    <input class="id-field id-birth" type="text" aria-label="생일" maxlength="28" autocomplete="off" readonly tabindex="-1">
+                    <input class="id-field id-address" type="text" aria-label="주소" maxlength="28" autocomplete="off" readonly tabindex="-1">
+                    <input class="id-field id-like" type="text" aria-label="좋아하는 것" maxlength="30" autocomplete="off" readonly tabindex="-1">
+                  </div>
+                  <img class="id-stamp" data-src="./assets/card/stamp.png" alt="Pii 도장" draggable="false" hidden>
+                  <div class="id-card-sheen"><div class="id-card-glint"></div></div>
+                  <div class="id-stamp-stars" aria-hidden="true"></div>
+                </div>
+                <div class="id-card-side id-card-back">
+                  <img class="id-card-art" data-src="./assets/card/back.png" alt="" draggable="false">
+                  <canvas class="id-ink" width="1299" height="792" aria-hidden="true"></canvas>
+                  <div class="id-card-sheen"><div class="id-card-glint"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="card-pencil-indicator" hidden aria-hidden="true"></div>
+          </div>
+          <div class="id-card-effects" aria-hidden="true"></div>
+          <div class="id-toolbar" role="group" aria-label="ID 카드 편집 도구" inert>
+            <img class="id-toolbar-base" data-src="./assets/card/toolbar.png" alt="" draggable="false">
+            <button type="button" class="id-tool id-pen" data-mode="pen" aria-label="펜" aria-pressed="false"><img data-src="./assets/card/pen.png" alt="" draggable="false"></button>
+            <button type="button" class="id-tool id-text" data-mode="text" aria-label="텍스트" aria-pressed="false"><img data-src="./assets/card/text.png" alt="" draggable="false"></button>
+            <button type="button" class="id-tool id-eraser" data-mode="eraser" aria-label="지우개" aria-pressed="false"><img data-src="./assets/card/eraser.png" alt="" draggable="false"></button>
+            <button type="button" class="id-tool id-complete" aria-label="ID 카드 작성 완료" disabled><img data-src="./assets/card/complete.png" alt="" draggable="false"></button>
+          </div>
+        </section>
+        <section class="scene menu-page" aria-label="PIITOPIA 메인 메뉴" hidden>
+          <section class="street-view" hidden tabindex="-1" aria-label="Pii-street. 화살표 키로 거리를 걸어보세요">
+            <canvas class="street-panorama" aria-hidden="true"></canvas>
+            <div class="street-walker"><div class="street-step"></div></div>
+            <canvas class="street-foreground" aria-hidden="true"></canvas>
+          </section>
+          <div class="street-cloud-wipe" hidden aria-hidden="true"></div>
+          <div class="menu-scenery">
+            <canvas class="menu-park" aria-hidden="true"></canvas>
+            <img class="menu-world-poster" data-src="./assets/menu/world-front.webp" alt="PIITOPIA 월드">
+            <canvas class="menu-world" tabindex="0" aria-label="PIITOPIA 월드. 드래그하거나 방향키로 회전하고 건물을 선택"></canvas>
+            <div class="menu-clouds" aria-hidden="true"></div>
+            <div class="menu-spin-sparks" aria-hidden="true"></div>
+          </div>
+          <div class="menu-news" aria-label="★★★Today's PIITOPIA News!★★★ A new resident has moved in. Welcome!">
+            <div class="news-track"><img data-src="./assets/menu/news-copy.png" alt=""><img data-src="./assets/menu/news-copy.png" alt=""></div>
+          </div>
+          <div class="menu-question">
+            <img class="question-copy" data-src="./assets/menu/question-copy.png" alt="Where should we go today?" draggable="false">
+          </div>
+          <button type="button" class="menu-move menu-move-left" aria-label="이전 건물로 이동">
+            <img data-src="./assets/menu/move-arrow.png" alt="" draggable="false">
+          </button>
+          <button type="button" class="menu-move menu-move-right" aria-label="다음 건물로 이동">
+            <img data-src="./assets/menu/move-arrow.png" alt="" draggable="false">
+          </button>
+          <button type="button" class="menu-phone" aria-label="휴대폰 메뉴 열기" aria-haspopup="dialog" aria-expanded="false">
+            <img class="phone-lace" data-src="./assets/customize/lace-2.png" alt="">
+            <img class="phone-art" data-src="./assets/menu/phone.webp" alt="" draggable="false">
+          </button>
+          <button type="button" class="street-return" aria-label="버스를 타고 3D 지구로 돌아가기"><img src="./assets/street/return-bus.png" alt="" draggable="false"></button>
+          <aside class="menu-destination" aria-labelledby="destination-title" aria-hidden="true" inert>
+            <div class="destination-surface">
+              <img class="destination-scene" alt="" draggable="false">
+              <div class="destination-content">
+                <h2 class="destination-title" id="destination-title"></h2>
+                <div class="destination-friends" aria-label="Friend pii. 아직 만나지 않은 친구 세 명">
+                  <span class="destination-friends-label" aria-hidden="true"></span>
+                  <div class="destination-friend-row">
+                    <img data-src="./assets/menu/destinations/friend.webp" alt="" draggable="false">
+                    <img data-src="./assets/menu/destinations/friend.webp" alt="" draggable="false">
+                    <img data-src="./assets/menu/destinations/friend.webp" alt="" draggable="false">
+                  </div>
+                </div>
+                <img class="destination-clothes" data-src="./assets/menu/destinations/clothes.webp" alt="옷" draggable="false" hidden>
+                <p class="destination-copy"></p>
+                <button type="button" class="destination-go" aria-label="Let’s go ♪" hidden>
+                  <span><img data-src="./assets/menu/destinations/go.webp" alt="" draggable="false"></span>
+                </button>
+                <button type="button" class="destination-lock" aria-label="잠긴 장소" hidden>
+                  <img data-src="./assets/menu/destinations/lock.webp" alt="" draggable="false">
+                </button>
+              </div>
+            </div>
+          </aside>
+        </section>
+        <section class="scene phone-page" role="dialog" aria-modal="true" aria-label="Pii 휴대폰 메뉴" hidden>
+          <img class="phone-shoe" data-src="./assets/phone/shoe.webp" alt="" draggable="false">
+          <div class="phone-belt" aria-hidden="true">
+            <img class="phone-rail" data-src="./assets/phone/rail.webp" alt="" draggable="false">
+            <div class="phone-cargo"></div>
+          </div>
+          <div class="phone-character" aria-hidden="true"></div>
+          <div class="phone-actions" role="group" aria-label="휴대폰 메뉴">
+            <button type="button" class="phone-choice phone-first" aria-label="First screen"><img data-src="./assets/phone/first.webp" alt="" draggable="false"></button>
+            <button type="button" class="phone-choice phone-id" aria-label="My ID card"><img data-src="./assets/phone/id.webp" alt="" draggable="false"></button>
+            <button type="button" class="phone-choice phone-collection" aria-label="Collection"><img data-src="./assets/phone/collection.webp" alt="" draggable="false"></button>
+          </div>
+          <button type="button" class="phone-close" aria-label="휴대폰 닫기"><img data-src="./assets/phone/close.webp" alt="" draggable="false"></button>
+        </section>
+        <div class="doors" aria-hidden="true" hidden>
+          <img class="door door-left" src="./assets/door.png" alt="">
+          <img class="door door-right" src="./assets/door.png" alt="">
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
