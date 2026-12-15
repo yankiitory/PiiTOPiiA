@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "npm run build && node serve.mjs",
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "deploy:pages": "node deploy-pages.mjs"
   },
   "dependencies": {
     "three": "0.180.0"
