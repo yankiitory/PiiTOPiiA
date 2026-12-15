@@ -104,6 +104,7 @@ export function syncPhone() {
 
 trigger.addEventListener('click', async () => {
   if (opened || press) return;
+  window.dispatchEvent(new CustomEvent('pii-transition',{detail:900}));
   press = trigger.animate([
     { scale: 1, filter: 'brightness(1)' },
     { scale: .89, filter: 'brightness(1.6) drop-shadow(0 0 18px #d7ffff)', offset: .36 },
@@ -119,6 +120,7 @@ trigger.addEventListener('click', async () => {
 async function returnToWorld() {
   if (!opened || closing) return;
   closing = true;
+  window.dispatchEvent(new CustomEvent('pii-transition',{detail:700}));
   if(history.state?.phoneOrigin==='#pii-street')await exitTownMap();
   if (!reduced.matches && history.state?.phoneOrigin!=='#pii-street') {
     close.animate([

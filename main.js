@@ -1,3 +1,4 @@
+import './audio.js';
 import { createIdPage } from './id-card.js';
 import { createColorPage } from './color.js';
 import { createCustomizePage } from './customize.js';
