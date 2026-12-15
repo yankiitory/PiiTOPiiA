@@ -1348,6 +1348,7 @@ html.has-hand-cursor .menu-world[data-target] { cursor: none; }
 .stage:not(:is([data-state="menu"],[data-state="street"],[data-state="laboratory"])) .bgm-toggle,
 .stage[data-state="menu"]:has(.menu-page:not([inert]) .menu-destination.is-open) .bgm-toggle,
 .stage:has(.doors:not([hidden]),.street-cloud-wipe:not([hidden]),.laboratory-wipe:not([hidden]),.first-screen-glow) .bgm-toggle,
+.stage.npc-talking .bgm-toggle,
 .stage[data-bgm-transition] .bgm-toggle {
  visibility:hidden;opacity:0;pointer-events:none;translate:145% 0;
  transition:translate .28s cubic-bezier(.4,0,1,1),opacity .2s ease,visibility 0s .28s,scale .22s ease;
