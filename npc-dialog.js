@@ -27,6 +27,7 @@ export function warmNpcDialog(){
 }
 export async function openNpcDialog(name,trigger,menu){
  if(busy)return;busy=true;
+ window.dispatchEvent(new CustomEvent('pii-transition',{detail:850}));
  const prepared=preparePortrait(name);
  const data=scripts[name],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  menu.inert=true;document.querySelector('.stage').classList.add('npc-talking');
@@ -62,7 +63,7 @@ export async function openNpcDialog(name,trigger,menu){
    function type(){if(closing)return;glyphs[count++].style.visibility='visible';if(count>=chars.length){finishLine();return;}timer=setTimeout(type,chars[count-1]==='\n'?130:/[.,?!♪]/.test(chars[count-1])?125:32);}
    timer=setTimeout(type,100);
  }
- async function advance(){if(closing)return;if(typing){finishLine();return;}if(selecting)return;if(index<lines.length-1){index++;render();return;}closing=true;clearTimeout(timer);
+ async function advance(){if(closing)return;if(typing){finishLine();return;}if(selecting)return;if(index<lines.length-1){index++;render();return;}closing=true;clearTimeout(timer);window.dispatchEvent(new CustomEvent('pii-transition',{detail:400}));
  if(!reduced)await page.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'-55px 25px'}],{duration:350,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished;
  page.remove();menu.inert=false;document.querySelector('.stage').classList.remove('npc-talking');busy=false;trigger.focus({preventScroll:true});
  }

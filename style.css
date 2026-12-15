@@ -1320,3 +1320,51 @@ html.has-hand-cursor .menu-world[data-target] { cursor: none; }
 }
 .first-screen-glow {position:absolute;inset:0;z-index:90;background:#fbffff;pointer-events:auto;}
 .menu-destination:is([data-site="land"],[data-site="club"],[data-site="laboratory"]) .destination-copy {font-weight:400;font-synthesis:none;-webkit-font-smoothing:antialiased;filter:url('#category-regular');}
+.bgm-toggle {position:absolute;top:12px;left:50%;translate:-50% 0;z-index:45;padding:6px 10px;border:1px solid #b9a8cd;background:#f4fffae6;color:#756387;font:12px Mona8x12,monospace;box-shadow:2px 2px 0 #c6b8da66;}
+.bgm-toggle:hover {background:#fff;}
+
+.bgm-toggle {top:auto;left:auto;right:8px;bottom:8px;translate:none;width:24px;height:24px;padding:4px;display:grid;place-items:center;border-radius:0;box-shadow:2px 2px 0 #c6b8da88;}
+.bgm-toggle svg {display:block;image-rendering:pixelated;}
+.bgm-toggle.is-muted {color:#a496b0;}
+
+/* Phone branding and the rotating, persistent soundtrack disc. */
+.phone-brand {position:absolute;left:18px;top:18px;width:100px;height:auto;z-index:10;pointer-events:none;}
+.bgm-toggle {width:12%;height:auto;aspect-ratio:1;right:-2%;bottom:-1.5%;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;display:block;color:#b4a1d8;transform-origin:65% 65%;transition:scale .22s ease;}
+.bgm-toggle:hover,.bgm-toggle:focus-visible {background:none;scale:1.07;}
+.bgm-disc {position:absolute;inset:0;border-radius:50%;animation:bgm-spin 12s linear infinite;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 7px #c4b0e8);pointer-events:none;}
+.bgm-disc img {display:block;width:100%;height:100%;object-fit:contain;}
+.bgm-notes {position:absolute;inset:0;pointer-events:none;}
+.bgm-note {position:absolute;width:12%;height:12%;color:#b5a0df;animation:bgm-note-float 3.7s ease-in-out infinite alternate;}
+.bgm-note svg {display:block;width:100%;height:100%;}
+.bgm-note.note-0 {left:-10%;top:32%;color:#c4b0ea;animation-delay:-.6s;}
+.bgm-note.note-1 {left:15%;top:-8%;color:#a5e6db;animation-delay:-1.6s;}
+.bgm-note.note-2 {left:-8%;top:77%;color:#efb6da;animation-delay:-2.6s;}
+.bgm-note.note-3 {left:58%;top:-17%;color:#b7d9f1;animation-delay:-.9s;}
+.bgm-toggle.is-muted .bgm-disc,.bgm-toggle.is-muted .bgm-note {animation-play-state:paused;}
+@keyframes bgm-spin {to{rotate:360deg}}
+@keyframes bgm-note-float {from{translate:0 3px;rotate:-10deg;opacity:.55}to{translate:-4px -7px;rotate:9deg;opacity:1}}
+@media(prefers-reduced-motion:reduce){.bgm-disc,.bgm-note{animation:none!important}.bgm-toggle{transition:none}}
+/* Music keeps playing before the map; its CD control appears from the globe onward. */
+.stage:not(:is([data-state="menu"],[data-state="street"],[data-state="laboratory"])) .bgm-toggle,
+.stage[data-state="menu"]:has(.menu-page:not([inert]) .menu-destination.is-open) .bgm-toggle,
+.stage:has(.doors:not([hidden]),.street-cloud-wipe:not([hidden]),.laboratory-wipe:not([hidden]),.first-screen-glow) .bgm-toggle,
+.stage[data-bgm-transition] .bgm-toggle {
+ visibility:hidden;opacity:0;pointer-events:none;translate:145% 0;
+ transition:translate .28s cubic-bezier(.4,0,1,1),opacity .2s ease,visibility 0s .28s,scale .22s ease;
+}
+.bgm-note {animation:bgm-note-pop 3.6s ease-out infinite;opacity:0;}
+.bgm-note.note-0 {left:2%;top:27%;--note-x:-13px;--note-y:-20px;animation-delay:0s;}
+.bgm-note.note-1 {left:23%;top:13%;--note-x:-5px;--note-y:-28px;animation-delay:.17s;}
+.bgm-note.note-2 {left:45%;top:7%;--note-x:9px;--note-y:-24px;animation-delay:.34s;}
+@keyframes bgm-note-pop {
+ 0%,4% {opacity:0;scale:.25;translate:0 5px;rotate:-8deg;}
+ 9% {opacity:1;scale:1.1;translate:0 0;rotate:0deg;}
+ 26% {opacity:0;scale:.7;translate:var(--note-x) var(--note-y);rotate:12deg;}
+ 100% {opacity:0;scale:.7;translate:var(--note-x) var(--note-y);rotate:12deg;}
+}
+.bgm-toggle.is-muted .bgm-note {animation-play-state:paused;}
+@media(prefers-reduced-motion:reduce){.bgm-note{animation:none!important;opacity:0;}}
+
+/* Slide the whole control; the CD's independent spin keeps its current angle. */
+.bgm-toggle {translate:0 0;will-change:translate,opacity;transition:translate .58s cubic-bezier(.16,1,.3,1),opacity .32s ease,visibility 0s,scale .22s ease;}
+@media(prefers-reduced-motion:reduce){.bgm-toggle{transition:none!important;}}
